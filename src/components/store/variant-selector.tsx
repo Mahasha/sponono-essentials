@@ -1,0 +1,79 @@
+"use client";
+
+import { cn } from "@/components/ui/cn";
+import { humanizeKey } from "@/lib/format";
+import type { CatalogVariant, VariantAttributes } from "@/lib/types";
+import { attributeValues, matchesSelection } from "@/lib/variants";
+
+type VariantSelectorProps = {
+  productId: string;
+  attributeKeys: string[];
+  variants: CatalogVariant[];
+  selection: VariantAttributes;
+  onSelect: (key: string, value: string) => void;
+};
+
+/**
+ * One radio group per attribute key (Weight, Flavour, Size, ...), generated
+ * from the variants' JSONB attributes. Values that don't combine with the
+ * current selection stay clickable and switch to the closest variant.
+ */
+export function VariantSelector({ productId, attributeKeys, variants, selection, onSelect }: VariantSelectorProps) {
+  return (
+    <div className="space-y-5">
+      {attributeKeys.map((key) => {
+        const values = attributeValues(variants, key);
+        const groupName = `${productId}-${key}`;
+        return (
+          <fieldset key={key}>
+            <legend className="mb-2 text-sm font-semibold text-ink">
+              {humanizeKey(key)}
+              {selection[key] ? <span className="font-normal text-ink-soft">: {selection[key]}</span> : null}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {values.map((value) => {
+                const candidates = variants.filter(
+                  (variant) => variant.attributes[key] === value && matchesSelection(variant, selection, key),
+                );
+                const combinable = candidates.length > 0;
+                const inStock = candidates.some((variant) => variant.stockQuantity > 0);
+                const checked = selection[key] === value;
+                const id = `${groupName}-${value}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+                return (
+                  <div key={value}>
+                    <input
+                      type="radio"
+                      id={id}
+                      name={groupName}
+                      value={value}
+                      checked={checked}
+                      onChange={() => onSelect(key, value)}
+                      className="peer sr-only"
+                    />
+                    <label
+                      htmlFor={id}
+                      className={cn(
+                        "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors select-none",
+                        "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-400",
+                        checked
+                          ? "border-spice-700 bg-spice-700 text-white shadow-sm"
+                          : "border-stone-300 bg-white text-ink hover:border-spice-600",
+                        !checked && (!combinable || !inStock) && "border-dashed text-ink-soft",
+                        !checked && combinable && !inStock && "line-through decoration-1",
+                      )}
+                    >
+                      {value}
+                      {!checked && combinable && !inStock ? <span className="sr-only"> (out of stock)</span> : null}
+                      {!checked && !combinable ? <span className="sr-only"> (other options will change)</span> : null}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
+        );
+      })}
+    </div>
+  );
+}
