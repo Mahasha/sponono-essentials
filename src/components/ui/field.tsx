@@ -25,8 +25,9 @@ const INPUT_WIDTHS = {
 export function inputClasses({
   size = "md",
   width = "full",
-}: { size?: keyof typeof INPUT_SIZES; width?: keyof typeof INPUT_WIDTHS } = {}) {
-  return cn(INPUT_BASE, INPUT_SIZES[size], INPUT_WIDTHS[width]);
+  className,
+}: { size?: keyof typeof INPUT_SIZES; width?: keyof typeof INPUT_WIDTHS; className?: string } = {}) {
+  return cn(INPUT_BASE, INPUT_SIZES[size], INPUT_WIDTHS[width], className);
 }
 
 /** Default input classes (medium, full width). */

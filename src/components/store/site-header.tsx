@@ -1,28 +1,88 @@
 import Link from "next/link";
-import { PackageSearch } from "lucide-react";
-import { BrandEmblem } from "@/components/brand/brand-emblem";
+import { MessageCircle, PackageSearch, Store, Truck } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { Container } from "@/components/ui/container";
+import type { NavCategory } from "@/lib/types";
 import { CartButton } from "./cart-button";
+import { MobileNav } from "./mobile-nav";
 
-export function SiteHeader({ storeName }: { storeName: string }) {
+type HeaderProps = {
+  storeName: string;
+  categories: NavCategory[];
+  whatsappNumber: string | null;
+  freeDeliveryArea: string;
+};
+
+export function SiteHeader({ storeName, categories, whatsappNumber, freeDeliveryArea }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
-      <div className="page-container flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`${storeName} home`}>
-          <BrandEmblem className="size-10" />
-          <span className="truncate font-display text-lg font-semibold tracking-tight sm:text-xl">{storeName}</span>
-        </Link>
-        <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-3">
-          <Link
-            href="/track"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink hover:bg-sand"
-          >
-            <PackageSearch className="size-5" aria-hidden="true" />
-            <span className="hidden sm:inline">Track order</span>
-            <span className="sr-only sm:hidden">Track order</span>
+    <header>
+      {/* Utility bar: the delivery promise, order tracking and WhatsApp. */}
+      <div className="surface-inverse hidden bg-spice-800 text-cream md:block">
+        <Container className="flex h-9 items-center justify-between gap-4 text-sm">
+          <p className="flex items-center gap-2 font-medium">
+            <Truck className="size-4 text-gold-300" aria-hidden="true" />
+            Free delivery around {freeDeliveryArea}
+          </p>
+          <p className="flex items-center gap-2 font-medium">
+            <Store className="size-4 text-gold-300" aria-hidden="true" />
+            Collection available in {freeDeliveryArea}
+          </p>
+        </Container>
+      </div>
+
+      {/* Main bar: sticky, so the utility bar scrolls away but navigation stays. */}
+      <div className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
+        <Container className="flex h-header items-center justify-between gap-4">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-control" aria-label={`${storeName} home`}>
+            <Logo name={storeName} size="sm" />
           </Link>
-          <CartButton />
-        </nav>
+
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            <NavLink href="/#catalogue">Shop</NavLink>
+            {categories.map((category) => (
+              <NavLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
+                {category.name}
+              </NavLink>
+            ))}
+            <NavLink href="/track">Track order</NavLink>
+          </nav>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {whatsappNumber ? (
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-sm font-semibold text-whatsapp hover:bg-sand"
+                aria-label="Chat on WhatsApp"
+              >
+                <MessageCircle className="size-5" aria-hidden="true" />
+                <span className="hidden xl:inline">WhatsApp</span>
+              </a>
+            ) : null}
+            <Link
+              href="/track"
+              className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-sand lg:hidden"
+              aria-label="Track order"
+            >
+              <PackageSearch className="size-5" aria-hidden="true" />
+            </Link>
+            <CartButton />
+            <MobileNav categories={categories} whatsappNumber={whatsappNumber} freeDeliveryArea={freeDeliveryArea} />
+          </div>
+        </Container>
       </div>
     </header>
+  );
+}
+
+function NavLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-ink transition-colors hover:bg-sand hover:text-spice-800"
+    >
+      {children}
+    </Link>
   );
 }

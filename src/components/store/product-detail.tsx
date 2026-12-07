@@ -81,7 +81,13 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
       <div className="relative aspect-square overflow-hidden rounded-3xl bg-sand md:sticky md:top-24 md:self-start">
-        <ProductImage src={imageUrl} alt={product.name} sizes="(max-width: 768px) 100vw, 50vw" preload />
+        <ProductImage
+          src={imageUrl}
+          productSlug={product.slug}
+          alt={product.name}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          preload
+        />
       </div>
 
       <div>

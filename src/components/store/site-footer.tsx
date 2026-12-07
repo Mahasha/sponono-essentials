@@ -1,42 +1,116 @@
 import Link from "next/link";
-import { MessageCircle, Truck } from "lucide-react";
+import { cacheLife } from "next/cache";
+import { MapPin, MessageCircle, PackageSearch, Truck } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { Container } from "@/components/ui/container";
 import { formatSaPhone } from "@/lib/phone";
-import type { PublicStoreSettings } from "@/lib/types";
+import type { NavCategory, PublicStoreSettings } from "@/lib/types";
 
-export function SiteFooter({ settings }: { settings: PublicStoreSettings }) {
+// The year for the copyright line. Cached so the page can still be prerendered.
+async function currentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+export async function SiteFooter({ settings, categories }: { settings: PublicStoreSettings; categories: NavCategory[] }) {
+  const year = await currentYear();
+  // Only name payment methods that are actually set up (mirrors checkout).
+  const payments = [
+    settings.eft ? "bank transfer (EFT)" : null,
+    "cash on delivery",
+    settings.whatsappNumber ? "WhatsApp" : null,
+  ].filter(Boolean);
+
   return (
-    <footer className="mt-16 border-t border-stone-200 bg-sand/60">
-      <div className="page-container grid grid-cols-1 gap-8 py-10 sm:grid-cols-3">
-        <div>
-          <p className="font-display text-lg font-semibold">{settings.storeName}</p>
-          {settings.tagline ? <p className="mt-2 text-sm text-ink-soft">{settings.tagline}</p> : null}
-        </div>
-        <div className="space-y-2 text-sm">
-          <p className="flex items-center gap-2 font-semibold">
-            <Truck className="size-4 text-spice-700" aria-hidden="true" />
-            Free delivery around {settings.freeDeliveryArea}
+    <footer className="surface-inverse mt-section border-t border-spice-900 bg-spice-800 text-cream">
+      <Container className="grid gap-10 py-section sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Logo name={settings.storeName} size="md" tone="inverse" />
+          <p className="mt-4 max-w-xs type-secondary text-spice-100">
+            {settings.tagline ?? "Everyday essentials. Close to home."}
           </p>
-          <p className="text-ink-soft">Collection available. Courier quotes on request for other areas.</p>
         </div>
-        <div className="space-y-2 text-sm">
-          {settings.whatsappNumber ? (
-            <a
-              href={`https://wa.me/${settings.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 font-semibold text-spice-800 hover:underline"
-            >
-              <MessageCircle className="size-4" aria-hidden="true" />
-              WhatsApp {formatSaPhone(`+${settings.whatsappNumber}`)}
-            </a>
-          ) : null}
-          <p>
-            <Link href="/track" className="font-semibold text-spice-800 hover:underline">
+
+        <FooterColumn title="Shop">
+          <FooterLink href="/#catalogue">All products</FooterLink>
+          {categories.map((category) => (
+            <FooterLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
+              {category.name}
+            </FooterLink>
+          ))}
+        </FooterColumn>
+
+        <FooterColumn title="Customer care">
+          <li>
+            <Link href="/track" className="inline-flex items-center gap-2 hover:text-gold-300">
+              <PackageSearch className="size-4" aria-hidden="true" />
               Track your order
             </Link>
+          </li>
+          {settings.whatsappNumber ? (
+            <li>
+              <a
+                href={`https://wa.me/${settings.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-gold-300"
+              >
+                <MessageCircle className="size-4" aria-hidden="true" />
+                WhatsApp {formatSaPhone(`+${settings.whatsappNumber}`)}
+              </a>
+            </li>
+          ) : null}
+          {payments.length > 0 ? (
+            <li className="type-secondary text-spice-100">Pay by {joinWithAnd(payments as string[])}.</li>
+          ) : null}
+        </FooterColumn>
+
+        <FooterColumn title="Delivery">
+          <li className="flex items-start gap-2">
+            <Truck className="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />
+            <span>Free delivery around {settings.freeDeliveryArea}</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />
+            <span>Collection available in {settings.freeDeliveryArea}</span>
+          </li>
+          <li className="type-secondary text-spice-100">Courier quotes on request for other areas.</li>
+        </FooterColumn>
+      </Container>
+
+      <div className="border-t border-spice-900">
+        <Container className="flex flex-col gap-1 py-5 type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {settings.storeName}
           </p>
-        </div>
+          <p>Prices in South African Rand (ZAR).</p>
+        </Container>
       </div>
     </footer>
   );
+}
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h2 className="type-eyebrow text-gold-300">{title}</h2>
+      <ul className="mt-3 space-y-2 text-sm font-medium">{children}</ul>
+    </div>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: string }) {
+  return (
+    <li>
+      <Link href={href} className="hover:text-gold-300">
+        {children}
+      </Link>
+    </li>
+  );
+}
+
+function joinWithAnd(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }

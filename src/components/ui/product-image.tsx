@@ -1,40 +1,32 @@
 import Image from "next/image";
-import { initials } from "@/lib/format";
 import { cn } from "./cn";
+import { ProductPlaceholder } from "./placeholders/product-placeholder";
 
 /**
- * Product photo that fills its (relatively positioned) parent, or a warm
- * branded placeholder when no photo has been uploaded yet.
+ * Product photo that fills its (relatively positioned, sized) parent. When no
+ * photo has been uploaded yet, it shows a branded placeholder chosen by the
+ * product slug. Uploading a real photo to Supabase Storage replaces it with no
+ * data or code change.
  */
 export function ProductImage({
   src,
   alt,
   sizes,
   preload,
+  productSlug,
   className,
 }: {
   src: string | null;
   alt: string;
   sizes: string;
   preload?: boolean;
+  /** Picks the placeholder motif. Ignored when `src` is set. */
+  productSlug?: string;
   className?: string;
 }) {
   if (src) {
     return <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className={cn("object-cover", className)} />;
   }
 
-  return (
-    <div
-      role="img"
-      aria-label={alt}
-      className={cn(
-        "absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gold-200 via-gold-100 to-spice-200",
-        className,
-      )}
-    >
-      <span className="font-display text-4xl font-semibold text-spice-800/80" aria-hidden="true">
-        {initials(alt)}
-      </span>
-    </div>
-  );
+  return <ProductPlaceholder slug={productSlug} alt={alt} className={className} />;
 }

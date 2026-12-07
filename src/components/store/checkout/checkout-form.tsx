@@ -371,7 +371,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
             {items.map((item) => (
               <li key={item.variantId} className="flex gap-3 px-5 py-3">
                 <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-sand">
-                  <ProductImage src={item.imageUrl} alt={item.productName} sizes="56px" />
+                  <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt={item.productName} sizes="56px" />
                 </div>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold">{item.productName}</p>

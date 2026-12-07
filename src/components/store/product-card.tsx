@@ -9,30 +9,31 @@ export function ProductCard({ product }: { product: ProductSummary }) {
     <li>
       <Link
         href={`/products/${product.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+        className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-shadow hover:shadow-raised"
       >
-        <div className="relative aspect-square bg-sand">
+        <div className="relative aspect-square overflow-hidden">
           <ProductImage
             src={product.imageUrl}
+            productSlug={product.slug}
             alt={product.name}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="transition duration-300 group-hover:scale-[1.03]"
+            className="transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
           />
           {!product.inStock ? (
-            <Badge tone="error" className="absolute top-2 left-2">
-              Out of Stock
-            </Badge>
+            <span className="absolute top-2 left-2">
+              <Badge tone="error">Out of stock</Badge>
+            </span>
           ) : null}
         </div>
-        <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-          <p className="text-xs font-semibold tracking-wide text-spice-700 uppercase">{product.categoryName}</p>
-          <h3 className="line-clamp-2 font-semibold leading-snug text-ink">{product.name}</h3>
-          <div className="mt-auto pt-2">
-            <p className="text-base font-bold text-ink">
-              <span className="text-sm font-medium text-ink-soft">From </span>
-              {formatZAR(product.fromPrice)}
+        <div className="flex flex-1 flex-col p-3 sm:p-4">
+          <p className="type-eyebrow text-spice-700">{product.categoryName}</p>
+          <h3 className="mt-1 line-clamp-2 type-card text-ink group-hover:text-spice-800">{product.name}</h3>
+          <div className="mt-auto pt-3">
+            <p className="text-ink">
+              <span className="type-secondary text-ink-soft">From </span>
+              <span className="type-price">{formatZAR(product.fromPrice)}</span>
             </p>
-            <p className="text-xs text-ink-soft">
+            <p className="type-secondary text-ink-soft">
               {product.variantCount} {product.variantCount === 1 ? "option" : "options"}
             </p>
           </div>

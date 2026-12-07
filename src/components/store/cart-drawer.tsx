@@ -61,7 +61,7 @@ export function CartDrawer({ freeDeliveryArea }: { freeDeliveryArea: string }) {
           {items.map((item) => (
             <li key={item.variantId} className="flex gap-3 py-4">
               <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-sand">
-                <ProductImage src={item.imageUrl} alt={item.productName} sizes="80px" />
+                <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt={item.productName} sizes="80px" />
               </div>
               <div className="min-w-0 flex-1">
                 <Link

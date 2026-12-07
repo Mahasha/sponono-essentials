@@ -139,7 +139,7 @@ function ProductRow({ product }: { product: AdminProductRow }) {
     <li className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-sand">
-          <ProductImage src={product.imageUrl} alt={product.name} sizes="64px" />
+          <ProductImage src={product.imageUrl} productSlug={product.slug} alt={product.name} sizes="64px" />
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

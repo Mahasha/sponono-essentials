@@ -10,6 +10,7 @@ import { Button, IconButton } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { FormMessage, SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { ProductImage } from "@/components/ui/product-image";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FailedBadge, OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { StockBadge } from "@/components/ui/stock-badge";
@@ -355,6 +356,40 @@ export default function DesignSystemPage() {
           <div className="mt-6 space-y-6">
             <SectionHeading as="h3" level="page" eyebrow="Page heading" title="Your order" description="SectionHeading with level page." actions={<Button size="sm">Action</Button>} />
             <SectionHeading as="h3" level="section" title="Section heading" description="Used for admin page titles too." />
+          </div>
+        </Section>
+
+        <Section title="Product placeholders" description="Shown until a real photo is uploaded. A photo always replaces them, with no data change.">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              ["mango-atchar", "Mango Atchar"],
+              ["boyne-mabele-maize-meal", "Boyne Mabele Maize Meal"],
+              ["religious-dust-coats", "Religious Dust Coats"],
+              ["religious-vests", "Religious Vests"],
+              ["church-boots", "Boots"],
+              ["unknown-product", "Generic fallback"],
+            ].map(([slug, label]) => (
+              <figure key={slug}>
+                <div className="relative aspect-square overflow-hidden rounded-media border border-line">
+                  <ProductImage src={null} productSlug={slug} alt={label} sizes="200px" />
+                </div>
+                <figcaption className="mt-1.5 type-secondary text-ink-soft">{label}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-4 flex items-end gap-4">
+            {["56px", "64px", "80px"].map((size) => (
+              <div key={size} className="text-center">
+                <div
+                  className="relative overflow-hidden rounded-control border border-line"
+                  style={{ width: size, height: size }}
+                >
+                  <ProductImage src={null} productSlug="mango-atchar" alt="Mango Atchar thumbnail" sizes={size} />
+                </div>
+                <p className="mt-1 font-mono text-xs text-ink-soft">{size}</p>
+              </div>
+            ))}
+            <p className="type-secondary text-ink-soft">Readable at cart and admin thumbnail sizes.</p>
           </div>
         </Section>
 
