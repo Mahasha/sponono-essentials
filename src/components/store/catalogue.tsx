@@ -152,8 +152,9 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
 
         {visible.length > 0 ? (
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {visible.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {visible.map((product, index) => (
+              // The first row is often on screen (category links land on #catalogue), so load it eagerly.
+              <ProductCard key={product.id} product={product} eager={index < 4} />
             ))}
           </ul>
         ) : (

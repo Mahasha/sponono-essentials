@@ -15,8 +15,10 @@ type HeaderProps = {
 
 export function SiteHeader({ storeName, categories, whatsappNumber, freeDeliveryArea }: HeaderProps) {
   return (
-    <header>
-      {/* Utility bar: the delivery promise, order tracking and WhatsApp. */}
+    // The whole header is sticky (a sticky child could only stick inside the header's own box).
+    // From md it sticks 2.25rem above the top, so the h-9 utility bar scrolls away and the main bar stays.
+    <header className="sticky top-0 z-30 md:-top-9">
+      {/* Utility bar: delivery and collection. */}
       <div className="surface-inverse hidden bg-spice-800 text-cream md:block">
         <Container className="flex h-9 items-center justify-between gap-4 text-sm">
           <p className="flex items-center gap-2 font-medium">
@@ -30,8 +32,8 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
         </Container>
       </div>
 
-      {/* Main bar: sticky, so the utility bar scrolls away but navigation stays. */}
-      <div className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
+      {/* Main bar: stays on screen while scrolling. */}
+      <div className="border-b border-line bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
         <Container className="flex h-header items-center justify-between gap-4">
           <Link href="/" className="inline-flex min-h-11 items-center rounded-control" aria-label={`${storeName} home`}>
             <Logo name={storeName} size="sm" />
