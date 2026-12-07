@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { IconButton } from "./button";
 import { cn } from "./cn";
 
 type DialogProps = {
@@ -58,32 +59,32 @@ export function Dialog({ open, onClose, title, description, variant = "modal", f
     >
       <div
         className={cn(
-          "flex flex-col bg-white shadow-2xl",
-          variant === "drawer" ? "h-full" : "max-h-[85dvh] rounded-2xl",
+          "flex flex-col bg-white shadow-overlay",
+          variant === "drawer" ? "h-full" : "max-h-[85dvh] rounded-card",
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4">
-          <div>
-            <h2 id={titleId} className="font-display text-xl font-semibold text-ink">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="min-w-0">
+            <h2 id={titleId} className="type-section text-ink">
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="mt-1 text-sm text-ink-soft">
+              <p id={descriptionId} className="mt-0.5 type-secondary text-ink-soft">
                 {description}
               </p>
             ) : null}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="-mr-2 rounded-lg p-2 text-ink-soft hover:bg-stone-100 hover:text-ink"
-            aria-label="Close"
-          >
+          <IconButton label="Close" onClick={onClose} className="-mt-1 -mr-2">
             <X className="size-5" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer ? <div className="border-t border-stone-200 px-5 py-4">{footer}</div> : null}
+        {footer ? (
+          // Clears the home indicator on phones without a home button.
+          <div className="border-t border-line bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </dialog>
   );

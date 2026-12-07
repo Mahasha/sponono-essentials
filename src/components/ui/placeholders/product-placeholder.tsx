@@ -115,8 +115,8 @@ function MotifFrame({ placeholder, label, className }: { placeholder: Placeholde
   const { Motif } = placeholder;
   return (
     <div
-      role="img"
-      aria-label={label}
+      // An empty label means the art is decorative (the name is shown beside it).
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       className={cn("absolute inset-0 flex items-center justify-center overflow-hidden", placeholder.bg, className)}
     >
       <svg viewBox="0 0 120 120" className="h-2/3 w-2/3" aria-hidden="true">

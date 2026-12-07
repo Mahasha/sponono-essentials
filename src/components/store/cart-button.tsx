@@ -12,7 +12,8 @@ export function CartButton() {
     <button
       type="button"
       onClick={openCart}
-      className="relative inline-flex min-h-11 items-center gap-2 rounded-xl bg-spice-700 px-3.5 font-semibold text-white shadow-sm hover:bg-spice-800"
+      aria-haspopup="dialog"
+      className="relative inline-flex min-h-11 items-center gap-2 rounded-control bg-spice-700 px-3.5 font-semibold text-white shadow-control hover:bg-spice-800 active:bg-spice-900"
       aria-label={count > 0 ? `Open cart, ${count} item${count === 1 ? "" : "s"}` : "Open cart"}
     >
       <ShoppingBag className="size-5" aria-hidden="true" />

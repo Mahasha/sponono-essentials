@@ -507,11 +507,33 @@
   animation: fade-in 200ms ease-out;
 }
 
+/* Progress bar while the amount of work is unknown (ui/progress-bar). */
+@keyframes progress-indeterminate {
+  from {
+    left: -33%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drawer[open],
   .modal[open],
   .drawer[open]::backdrop,
   .modal[open]::backdrop {
     animation: none;
+  }
+
+  /* A still, full-width bar instead of the moving segment. */
+  .progress-indeterminate {
+    left: 0;
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
   }
 }

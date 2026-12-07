@@ -11,12 +11,12 @@ Everything the shop shows comes from the database: store name, tagline, categori
 - Hero banner with the store name, tagline and a "Free Delivery around Ermelo" badge
 - Category filter pills, live search, product cards with "From R 50.00" and the number of options
 - Product pages with selectors generated from each variant's `attributes` JSONB (e.g. Weight + Flavour, Denomination + Size), live price and `In Stock` / `Only X left` / `Out of Stock` badges
-- Slide-out cart that persists in the browser
+- Slide-out cart that persists in the browser, with line totals, remove/undo and the delivery choice (carried into checkout)
 - Checkout with Free Delivery (Ermelo), Local Collection, or Outside Ermelo (courier quote via WhatsApp)
 - Three ways to pay:
   - **Order via WhatsApp**: saves the order, clears the cart and opens `wa.me` with an itemised summary
-  - **Manual EFT**: banking details with copy buttons, then a proof-of-payment upload (image or PDF)
-  - **Cash on Delivery / Collection**: confirmation page with the order number
+  - **Manual EFT**: banking details with copy buttons, then a proof-of-payment upload (image or PDF) with a progress bar
+  - **Cash on Delivery / Collection**: confirmation page with the order number and next steps
 - Order tracking at `/track` with the order number and phone number
 
 **Owner (`/admin`, Supabase Auth email/password)**

@@ -1,100 +1,190 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Trash2, Truck } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { ArrowRight, ShoppingBag, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ProductImage } from "@/components/ui/product-image";
-import { cart, cartTotals, MAX_LINE_QUANTITY, useCartItems } from "@/lib/cart/store";
+import { setDeliveryChoice, useDeliveryChoice } from "@/lib/cart/delivery-choice";
+import { cart, cartTotals, lineTotal, MAX_LINE_QUANTITY, useCartItems, type CartItem } from "@/lib/cart/store";
+import { deliveryOption } from "@/lib/delivery";
 import { formatZAR } from "@/lib/format";
 import { useCartUI } from "./cart-provider";
+import { DeliveryOptions } from "./delivery-options";
 import { QuantityStepper } from "./quantity-stepper";
 
 export function CartDrawer({ freeDeliveryArea }: { freeDeliveryArea: string }) {
   const { isOpen, closeCart } = useCartUI();
   const items = useCartItems();
+  const delivery = useDeliveryChoice();
   const { count, subtotal } = cartTotals(items);
+  const option = deliveryOption(delivery, freeDeliveryArea);
+  // The last removed line, so an accidental tap can be undone.
+  const [removed, setRemoved] = useState<CartItem | null>(null);
+  const undoRef = useRef<HTMLButtonElement>(null);
+
+  // The removed line's button is gone: move focus to Undo so it stays in the drawer.
+  useEffect(() => {
+    if (removed) undoRef.current?.focus();
+  }, [removed]);
+
+  function close() {
+    setRemoved(null);
+    closeCart();
+  }
+
+  function remove(item: CartItem) {
+    cart.remove(item.variantId);
+    setRemoved(item);
+  }
+
+  function undo() {
+    if (!removed) return;
+    const { quantity, ...line } = removed;
+    cart.add(line, quantity);
+    setRemoved(null);
+  }
 
   return (
     <Dialog
       open={isOpen}
-      onClose={closeCart}
+      onClose={close}
       variant="drawer"
       title="Your cart"
       description={count > 0 ? `${count} item${count === 1 ? "" : "s"}` : undefined}
       footer={
         items.length > 0 ? (
-          <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-              <span className="text-base font-semibold">Subtotal</span>
-              <span className="text-xl font-bold">{formatZAR(subtotal)}</span>
-            </div>
-            <p className="flex items-center gap-2 text-sm text-ink-soft">
-              <Truck className="size-4 shrink-0 text-spice-700" aria-hidden="true" />
-              Free delivery around {freeDeliveryArea}. Courier quotes for other areas.
+          <div className="space-y-4">
+            <dl className="space-y-1.5 type-secondary">
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-soft">Subtotal</dt>
+                <dd className="font-semibold text-ink tabular-nums">{formatZAR(subtotal)}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-soft">Delivery</dt>
+                <dd className="font-semibold text-ink">{option.totalLabel}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2.5">
+                <dt className="type-label text-ink">Total</dt>
+                <dd className="text-xl font-bold text-ink tabular-nums">{formatZAR(subtotal)}</dd>
+              </div>
+            </dl>
+            {delivery === "outside_area_quote" ? (
+              <p className="-mt-2 type-secondary text-ink-soft">Plus the courier fee, which we&apos;ll quote on WhatsApp.</p>
+            ) : null}
+            <p className="sr-only" aria-live="polite">
+              {`Cart total ${formatZAR(subtotal)}`}
             </p>
-            <ButtonLink href="/checkout" onClick={closeCart} size="lg" fullWidth>
-              Checkout
-            </ButtonLink>
-            <button
-              type="button"
-              onClick={closeCart}
-              className="w-full py-2 text-sm font-semibold text-spice-800 underline-offset-4 hover:underline"
-            >
-              Continue shopping
-            </button>
+            <div className="space-y-1">
+              <ButtonLink href="/checkout" onClick={close} size="lg" fullWidth>
+                Proceed to checkout
+                <ArrowRight className="size-5" aria-hidden="true" />
+              </ButtonLink>
+              <Button variant="ghost" fullWidth onClick={close}>
+                Continue shopping
+              </Button>
+            </div>
           </div>
         ) : null
       }
     >
+      {removed ? (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-control border border-line bg-sand px-3 py-2">
+          <p role="status" className="min-w-0 type-secondary text-ink">
+            Removed {removed.productName} ({removed.variantLabel}).
+          </p>
+          <Button ref={undoRef} variant="secondary" size="sm" onClick={undo}>
+            <Undo2 className="size-4" aria-hidden="true" />
+            Undo
+          </Button>
+        </div>
+      ) : null}
+
       {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <ShoppingBag className="size-10 text-stone-400" aria-hidden="true" />
-          <p className="font-semibold">Your cart is empty</p>
-          <p className="text-sm text-ink-soft">Browse the shop and add something you like.</p>
-          <ButtonLink href="/" onClick={closeCart} variant="secondary">
+        <div className="flex flex-col items-center px-4 py-14 text-center">
+          <span className="grid size-16 place-items-center rounded-full bg-sand text-spice-700">
+            <ShoppingBag className="size-8" aria-hidden="true" />
+          </span>
+          <p className="mt-4 type-card text-ink">Your cart is empty</p>
+          <p className="mt-1 type-secondary text-ink-soft">Browse the shop and add something you like.</p>
+          <ButtonLink href="/#catalogue" onClick={close} variant="secondary" className="mt-5">
             Start shopping
           </ButtonLink>
         </div>
       ) : (
-        <ul className="divide-y divide-stone-200">
-          {items.map((item) => (
-            <li key={item.variantId} className="flex gap-3 py-4">
-              <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-sand">
-                <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt={item.productName} sizes="80px" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={`/products/${item.productSlug}`}
-                  onClick={closeCart}
-                  className="line-clamp-2 font-semibold hover:underline"
-                >
-                  {item.productName}
-                </Link>
-                <p className="text-sm text-ink-soft">{item.variantLabel}</p>
-                <p className="mt-0.5 text-sm font-semibold">{formatZAR(item.unitPrice)} each</p>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <QuantityStepper
-                    size="sm"
-                    value={item.quantity}
-                    max={Math.min(item.maxQuantity, MAX_LINE_QUANTITY)}
-                    onChange={(quantity) => cart.setQuantity(item.variantId, quantity)}
-                    label={`Quantity for ${item.productName} ${item.variantLabel}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => cart.remove(item.variantId)}
-                    className="rounded-lg p-2 text-ink-soft hover:bg-red-50 hover:text-red-700"
-                    aria-label={`Remove ${item.productName} ${item.variantLabel}`}
-                  >
-                    <Trash2 className="size-5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul aria-label="Items in your cart" className="divide-y divide-line">
+            {items.map((item) => (
+              <CartLine key={item.variantId} item={item} onRemove={remove} onNavigate={close} />
+            ))}
+          </ul>
+          <div className="mt-2 border-t border-line pt-4">
+            <DeliveryOptions
+              name="cart-delivery"
+              idPrefix="cart-delivery"
+              area={freeDeliveryArea}
+              value={delivery}
+              onChange={setDeliveryChoice}
+              legend="Delivery"
+              compact
+            />
+          </div>
+        </>
       )}
     </Dialog>
+  );
+}
+
+function CartLine({
+  item,
+  onRemove,
+  onNavigate,
+}: {
+  item: CartItem;
+  onRemove: (item: CartItem) => void;
+  onNavigate: () => void;
+}) {
+  const max = Math.min(item.maxQuantity, MAX_LINE_QUANTITY);
+  const name = `${item.productName} (${item.variantLabel})`;
+
+  return (
+    <li className="flex gap-3 py-4 first:pt-0">
+      <div className="relative size-20 shrink-0 overflow-hidden rounded-control border border-line bg-white">
+        <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt="" sizes="80px" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <Link
+              href={`/products/${item.productSlug}`}
+              onClick={onNavigate}
+              className="line-clamp-2 type-label text-ink hover:text-spice-800 hover:underline"
+            >
+              {item.productName}
+            </Link>
+            <p className="type-secondary text-ink-soft">{item.variantLabel}</p>
+          </div>
+          <p className="type-price whitespace-nowrap text-ink">{formatZAR(lineTotal(item))}</p>
+        </div>
+        <p className="type-secondary text-ink-soft">{formatZAR(item.unitPrice)} each</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <QuantityStepper
+            size="sm"
+            value={item.quantity}
+            max={max}
+            onChange={(quantity) => cart.setQuantity(item.variantId, quantity)}
+            label={`Quantity of ${name}`}
+          />
+          <Button variant="ghost" size="sm" onClick={() => onRemove(item)} aria-label={`Remove ${name} from your cart`}>
+            <Trash2 className="size-4" aria-hidden="true" />
+            Remove
+          </Button>
+        </div>
+        {item.quantity >= max && max < MAX_LINE_QUANTITY ? (
+          <p className="mt-1.5 type-secondary text-warning">Only {max} available</p>
+        ) : null}
+      </div>
+    </li>
   );
 }
