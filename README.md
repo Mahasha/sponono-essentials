@@ -85,7 +85,13 @@ Both Supabase values are public by design; RLS protects the data. The app never 
 
 ### 4. Make it yours
 
-Sign in at `/admin/login`, then in **Settings** replace the seeded placeholder WhatsApp number (`27000000000`) and banking details (`Example Bank`, account `0000000000`), and adjust the tagline. The placeholders are deliberately fake so test orders can't reach a real person. Add product photos from **Products**.
+Sign in at `/admin/login`, then in **Settings**:
+
+- **WhatsApp number**: the seed leaves it empty, so WhatsApp ordering, the WhatsApp checkout option and all WhatsApp links stay hidden until you enter the business number (for example `082 123 4567`).
+- **Banking details**: replace the seeded placeholders (`Example Bank`, account `0000000000`). They are deliberately fake so test orders can't reach a real account.
+- **Tagline**: the seed uses the brand tagline "Everyday essentials. Close to home."
+
+Add product photos from **Products**.
 
 ## Scripts
 

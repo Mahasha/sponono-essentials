@@ -13,7 +13,9 @@ insert into public.store_settings (id) values (1) on conflict (id) do nothing;
 update public.store_settings
    set store_name                  = 'Sponono Essentials',
        tagline                     = 'Everyday essentials. Close to home.',
-       whatsapp_number             = '27000000000',  -- placeholder (not a real number)
+       -- Not configured: WhatsApp ordering and links stay hidden until the owner
+       -- enters the business number in /admin/settings.
+       whatsapp_number             = null,
        eft_bank_name               = 'Example Bank',
        eft_account_holder          = 'Sponono Essentials',
        eft_account_number          = '0000000000',   -- placeholder
