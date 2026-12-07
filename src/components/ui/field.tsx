@@ -1,13 +1,38 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
-export const inputClass = cn(
-  "block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-ink shadow-sm",
-  "placeholder:text-stone-500 focus:border-spice-600 focus:ring-2 focus:ring-spice-600/25 focus:outline-none",
-  "disabled:cursor-not-allowed disabled:bg-stone-100 aria-invalid:border-red-600 aria-invalid:ring-red-600/20",
+const INPUT_BASE = cn(
+  "block rounded-control border border-line-strong bg-white text-ink shadow-control transition-colors",
+  "placeholder:text-ink-soft focus:border-spice-700",
+  "disabled:cursor-not-allowed disabled:bg-sand disabled:text-ink-soft aria-invalid:border-error",
 );
 
-export const labelClass = "mb-1.5 block text-sm font-semibold text-ink";
+const INPUT_SIZES = {
+  sm: "px-3 py-1.5 text-sm",
+  md: "px-3.5 py-2.5 text-base",
+} as const;
+
+const INPUT_WIDTHS = {
+  full: "w-full",
+  auto: "w-auto",
+} as const;
+
+/**
+ * Classes for text inputs, textareas and selects. Use the size and width
+ * options instead of adding conflicting classes (rule 3 in globals.css).
+ * Focus shows the global focus ring plus a Spice Brown border.
+ */
+export function inputClasses({
+  size = "md",
+  width = "full",
+}: { size?: keyof typeof INPUT_SIZES; width?: keyof typeof INPUT_WIDTHS } = {}) {
+  return cn(INPUT_BASE, INPUT_SIZES[size], INPUT_WIDTHS[width]);
+}
+
+/** Default input classes (medium, full width). */
+export const inputClass = inputClasses();
+
+export const labelClass = "mb-1.5 block type-label text-ink";
 
 type FieldShellProps = {
   id: string;
@@ -33,12 +58,12 @@ function FieldShell({ id, label, hint, error, required, className, children }: F
       </label>
       {children}
       {hint && !error ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-ink-soft">
+        <p id={`${id}-hint`} className="mt-1.5 type-secondary text-ink-soft">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-700">
+        <p id={`${id}-error`} className="mt-1.5 type-secondary font-medium text-error">
           {error}
         </p>
       ) : null}
@@ -137,14 +162,18 @@ export function SelectField({
   );
 }
 
-export function FormMessage({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
-  const styles = {
-    error: "border-red-200 bg-red-50 text-red-800",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    info: "border-gold-200 bg-gold-50 text-gold-900",
-  }[tone];
+const MESSAGE_TONES = {
+  error: "border-error-line bg-error-soft text-error",
+  success: "border-success-line bg-success-soft text-success",
+  info: "border-gold-200 bg-gold-50 text-gold-900",
+} as const;
+
+export function FormMessage({ tone, children }: { tone: keyof typeof MESSAGE_TONES; children: ReactNode }) {
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("rounded-xl border px-4 py-3 text-sm", styles)}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cn("rounded-control border px-4 py-3 type-secondary", MESSAGE_TONES[tone])}
+    >
       {children}
     </div>
   );

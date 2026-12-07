@@ -44,7 +44,7 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
             <div key={category.id} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <p className="font-semibold">{category.name}</p>
-                <Badge tone={category.isActive ? "green" : "neutral"}>{category.isActive ? "Active" : "Hidden"}</Badge>
+                <Badge tone={category.isActive ? "success" : "neutral"}>{category.isActive ? "Active" : "Hidden"}</Badge>
                 <span className="text-sm text-ink-soft">
                   {category.productCount} product{category.productCount === 1 ? "" : "s"}
                 </span>

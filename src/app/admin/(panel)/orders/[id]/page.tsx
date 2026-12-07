@@ -6,18 +6,11 @@ import { ChevronLeft, FileText, MessageCircle, Phone } from "lucide-react";
 import { OrderActions } from "@/components/admin/order-actions";
 import { PageHeader, Panel, PanelSkeleton } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
+import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getStoreSettings } from "@/lib/catalog";
 import { formatDateTime, formatZAR } from "@/lib/format";
-import {
-  deliveryMethodLabel,
-  ORDER_STATUS_TONES,
-  orderStatusLabel,
-  PAYMENT_METHOD_LABELS,
-  PAYMENT_STATUS_LABELS,
-  PAYMENT_STATUS_TONES,
-  STOCK_REASON_LABELS,
-} from "@/lib/labels";
+import { deliveryMethodLabel, PAYMENT_METHOD_LABELS, STOCK_REASON_LABELS } from "@/lib/labels";
 import { formatSaPhone } from "@/lib/phone";
 
 export const metadata: Metadata = { title: "Order" };
@@ -86,12 +79,10 @@ async function OrderContent({ params }: Pick<PageProps<"/admin/orders/[id]">, "p
       />
 
       <div className="flex flex-wrap gap-2">
-        <Badge tone={ORDER_STATUS_TONES[order.order_status]}>
-          {orderStatusLabel(order.order_status, order.delivery_method)}
-        </Badge>
-        <Badge tone={PAYMENT_STATUS_TONES[order.payment_status]}>{PAYMENT_STATUS_LABELS[order.payment_status]}</Badge>
+        <OrderStatusBadge status={order.order_status} deliveryMethod={order.delivery_method} />
+        <PaymentStatusBadge status={order.payment_status} />
         <Badge tone="neutral">{PAYMENT_METHOD_LABELS[order.payment_method]}</Badge>
-        {order.stock_deducted ? <Badge tone="blue">Stock deducted</Badge> : null}
+        {order.stock_deducted ? <Badge tone="info">Stock deducted</Badge> : null}
       </div>
 
       <Panel title="Actions">
@@ -209,7 +200,7 @@ async function OrderContent({ params }: Pick<PageProps<"/admin/orders/[id]">, "p
             {movementsResult.data.map((movement) => (
               <li key={movement.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                 <span>
-                  <Badge tone={movement.change_amount < 0 ? "blue" : "gold"}>{STOCK_REASON_LABELS[movement.reason]}</Badge>{" "}
+                  <Badge tone={movement.change_amount < 0 ? "info" : "accent"}>{STOCK_REASON_LABELS[movement.reason]}</Badge>{" "}
                   <span className="font-mono text-xs">{movement.product_variants?.sku}</span>
                 </span>
                 <span className="text-ink-soft">

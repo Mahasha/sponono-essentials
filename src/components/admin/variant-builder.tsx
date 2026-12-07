@@ -430,7 +430,7 @@ function VariantBuilder({
                     {row.id ? (
                       <Badge tone="neutral">In stock: {row.stockQuantity}</Badge>
                     ) : (
-                      <Badge tone="gold">New</Badge>
+                      <Badge tone="accent">New</Badge>
                     )}
                     {!row.isActive ? <Badge tone="neutral">Inactive</Badge> : null}
                   </div>

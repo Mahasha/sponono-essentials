@@ -18,10 +18,10 @@ export const metadata: Metadata = { title: "Stock repository" };
 const LOG_PAGE_SIZE = 50;
 const REASONS = Object.keys(STOCK_REASON_LABELS) as StockMovementReason[];
 const REASON_TONES: Record<StockMovementReason, Tone> = {
-  restock: "green",
-  order_confirmed: "blue",
-  order_cancelled: "gold",
-  damaged: "red",
+  restock: "success",
+  order_confirmed: "info",
+  order_cancelled: "accent",
+  damaged: "error",
   manual_adjustment: "neutral",
 };
 

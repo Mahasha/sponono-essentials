@@ -4,11 +4,10 @@ import { Suspense } from "react";
 import { AlertTriangle, CalendarClock, ClipboardList, FileCheck2 } from "lucide-react";
 import { KpiCard } from "@/components/admin/kpi-card";
 import { PageHeader, Panel, PanelSkeleton } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
+import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { StockBadge } from "@/components/ui/stock-badge";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDateTime, formatZAR } from "@/lib/format";
-import { ORDER_STATUS_TONES, orderStatusLabel, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_TONES } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -159,12 +158,11 @@ async function DashboardContent() {
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span className="font-semibold">{formatZAR(order.total_zar)}</span>
                       <div className="flex gap-1">
-                        <Badge tone={ORDER_STATUS_TONES[order.order_status]}>
-                          {orderStatusLabel(order.order_status, order.delivery_method)}
-                        </Badge>
-                        <Badge tone={PAYMENT_STATUS_TONES[order.payment_status]} className="hidden sm:inline-flex">
-                          {PAYMENT_STATUS_LABELS[order.payment_status]}
-                        </Badge>
+                        <OrderStatusBadge status={order.order_status} deliveryMethod={order.delivery_method} />
+                        {/* Wrapper controls visibility (a class on the badge would conflict with its display). */}
+                        <span className="hidden sm:inline-flex">
+                          <PaymentStatusBadge status={order.payment_status} />
+                        </span>
                       </div>
                     </div>
                   </Link>

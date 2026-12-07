@@ -2,18 +2,11 @@
 
 import { Banknote, CheckCircle2, Clock, MessageCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
+import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { formatDateTime, formatZAR } from "@/lib/format";
-import {
-  deliveryMethodLabel,
-  ORDER_STATUS_TONES,
-  orderStatusLabel,
-  PAYMENT_METHOD_LABELS,
-  PAYMENT_STATUS_LABELS,
-  PAYMENT_STATUS_TONES,
-} from "@/lib/labels";
+import { deliveryMethodLabel, PAYMENT_METHOD_LABELS } from "@/lib/labels";
 import { formatSaPhone } from "@/lib/phone";
 import type { CustomerOrder, PublicStoreSettings } from "@/lib/types";
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -33,10 +26,8 @@ export function OrderView({ order, phone, settings, onOrderChange }: OrderViewPr
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={ORDER_STATUS_TONES[order.orderStatus]}>
-          {orderStatusLabel(order.orderStatus, order.deliveryMethod)}
-        </Badge>
-        <Badge tone={PAYMENT_STATUS_TONES[order.paymentStatus]}>{PAYMENT_STATUS_LABELS[order.paymentStatus]}</Badge>
+        <OrderStatusBadge status={order.orderStatus} deliveryMethod={order.deliveryMethod} />
+        <PaymentStatusBadge status={order.paymentStatus} />
         {order.createdAt ? <span className="text-sm text-ink-soft">Placed {formatDateTime(order.createdAt)}</span> : null}
       </div>
 

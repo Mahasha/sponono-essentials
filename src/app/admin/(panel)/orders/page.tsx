@@ -4,19 +4,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
 import { PageHeader, PanelSkeleton } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { inputClass } from "@/components/ui/field";
+import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDateTime, formatZAR } from "@/lib/format";
-import {
-  ORDER_STATUS_TONES,
-  orderStatusLabel,
-  PAYMENT_METHOD_LABELS,
-  PAYMENT_STATUS_LABELS,
-  PAYMENT_STATUS_TONES,
-} from "@/lib/labels";
+import { PAYMENT_METHOD_LABELS } from "@/lib/labels";
 import { formatSaPhone } from "@/lib/phone";
 import { Constants } from "@/lib/supabase/database.types";
 import type { OrderStatus, PaymentStatus } from "@/lib/types";
@@ -151,7 +145,7 @@ async function OrdersContent({ searchParams }: Pick<PageProps<"/admin/orders">, 
 
       {payment ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          Showing orders with payment status <Badge tone={PAYMENT_STATUS_TONES[payment]}>{PAYMENT_STATUS_LABELS[payment]}</Badge>
+          Showing orders with payment status <PaymentStatusBadge status={payment} />
           <Link href={hrefWith({ payment: null })} className="font-semibold text-spice-800 hover:underline">
             Clear
           </Link>
@@ -173,12 +167,8 @@ async function OrdersContent({ searchParams }: Pick<PageProps<"/admin/orders">, 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{order.order_number}</span>
-                    <Badge tone={ORDER_STATUS_TONES[order.order_status]}>
-                      {orderStatusLabel(order.order_status, order.delivery_method)}
-                    </Badge>
-                    <Badge tone={PAYMENT_STATUS_TONES[order.payment_status]}>
-                      {PAYMENT_STATUS_LABELS[order.payment_status]}
-                    </Badge>
+                    <OrderStatusBadge status={order.order_status} deliveryMethod={order.delivery_method} />
+                    <PaymentStatusBadge status={order.payment_status} />
                   </div>
                   <p className="mt-1 truncate text-sm">
                     {order.customer_name} · {formatSaPhone(order.customer_phone)}

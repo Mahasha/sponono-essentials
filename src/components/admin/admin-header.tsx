@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ExternalLink, LogOut } from "lucide-react";
+import { BrandEmblem } from "@/components/brand/brand-emblem";
 import { signOut } from "@/lib/actions/admin-auth";
 import { getAdminSession } from "@/lib/admin/auth";
 import { getStoreSettings } from "@/lib/catalog";
@@ -12,12 +13,7 @@ export async function AdminHeader() {
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/admin" className="flex min-w-0 items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-xl bg-spice-700 font-display text-lg font-bold text-gold-300"
-          >
-            {settings.storeName.charAt(0).toUpperCase()}
-          </span>
+          <BrandEmblem className="size-9" />
           <span className="min-w-0">
             <span className="block truncate text-sm font-bold">{settings.storeName}</span>
             <span className="block text-xs text-ink-soft">Admin &amp; stock repository</span>

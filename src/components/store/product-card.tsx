@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             className="transition duration-300 group-hover:scale-[1.03]"
           />
           {!product.inStock ? (
-            <Badge tone="red" className="absolute top-2 left-2">
+            <Badge tone="error" className="absolute top-2 left-2">
               Out of Stock
             </Badge>
           ) : null}

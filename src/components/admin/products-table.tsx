@@ -146,7 +146,7 @@ function ProductRow({ product }: { product: AdminProductRow }) {
             <Link href={`/admin/products/${product.id}`} className="font-semibold hover:underline">
               {product.name}
             </Link>
-            <Badge tone={product.isActive ? "green" : "neutral"}>{product.isActive ? "Active" : "Hidden"}</Badge>
+            <Badge tone={product.isActive ? "success" : "neutral"}>{product.isActive ? "Active" : "Hidden"}</Badge>
           </div>
           <p className="text-sm text-ink-soft">
             {product.categoryName} · {product.activeVariantCount}/{product.variantCount} variants active · {price}

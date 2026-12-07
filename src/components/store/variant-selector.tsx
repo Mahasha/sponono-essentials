@@ -55,7 +55,7 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                       htmlFor={id}
                       className={cn(
                         "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors select-none",
-                        "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-400",
+                        "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
                         checked
                           ? "border-spice-700 bg-spice-700 text-white shadow-sm"
                           : "border-stone-300 bg-white text-ink hover:border-spice-600",

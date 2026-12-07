@@ -7,7 +7,9 @@ import type {
   StockStatus,
 } from "./types";
 
-export type Tone = "neutral" | "green" | "amber" | "red" | "blue" | "gold";
+// Semantic status tones (see components/ui/badge.tsx). Colour is never the only cue:
+// every status also has a label and, in StatusBadge, an icon.
+export type Tone = "neutral" | "success" | "warning" | "error" | "info" | "accent";
 
 export function deliveryMethodLabel(method: DeliveryMethod, freeDeliveryArea: string): string {
   switch (method) {
@@ -34,8 +36,8 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
 
 export const PAYMENT_STATUS_TONES: Record<PaymentStatus, Tone> = {
   unpaid: "neutral",
-  pop_uploaded: "amber",
-  paid: "green",
+  pop_uploaded: "accent",
+  paid: "success",
 };
 
 const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
@@ -55,11 +57,12 @@ export function orderStatusLabel(status: OrderStatus, deliveryMethod?: DeliveryM
 }
 
 export const ORDER_STATUS_TONES: Record<OrderStatus, Tone> = {
-  pending: "amber",
-  confirmed: "blue",
-  ready_or_out_for_delivery: "gold",
-  completed: "green",
-  cancelled: "red",
+  pending: "warning",
+  confirmed: "info",
+  ready_or_out_for_delivery: "accent",
+  completed: "success",
+  // Neutral, not red: red is reserved for errors and failures.
+  cancelled: "neutral",
 };
 
 /** The happy path an order moves through (cancelled sits outside it). */
@@ -79,7 +82,7 @@ export const STOCK_REASON_LABELS: Record<StockMovementReason, string> = {
 };
 
 export const STOCK_STATUS_TONES: Record<StockStatus, Tone> = {
-  in_stock: "green",
-  low_stock: "amber",
-  out_of_stock: "red",
+  in_stock: "success",
+  low_stock: "warning",
+  out_of_stock: "error",
 };

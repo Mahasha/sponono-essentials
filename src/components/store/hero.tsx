@@ -4,7 +4,7 @@ import type { PublicStoreSettings } from "@/lib/types";
 
 export function Hero({ settings }: { settings: PublicStoreSettings }) {
   return (
-    <section className="relative overflow-hidden bg-spice-800 text-white">
+    <section className="surface-inverse relative overflow-hidden bg-spice-800 text-white">
       {/* Decorative spice-and-gold glow */}
       <div
         aria-hidden="true"
