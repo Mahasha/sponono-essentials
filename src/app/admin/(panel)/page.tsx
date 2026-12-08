@@ -8,6 +8,7 @@ import {
   CalendarRange,
   ChevronRight,
   ClipboardList,
+  Eye,
   FileCheck2,
   Info,
   PackageCheck,
@@ -21,6 +22,8 @@ import { SalesChart } from "@/components/admin/sales-chart";
 import { StatCard } from "@/components/admin/stat-card";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { requireAdmin } from "@/lib/admin/auth";
+import { getStoreSettings } from "@/lib/catalog";
+import { DEMO_STORE_ADMIN, isDemoStore } from "@/lib/demo-mode";
 import {
   SALES_DEFINITION,
   SALES_RANGES,
@@ -64,7 +67,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/admin">) {
 }
 
 async function DashboardContent({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
-  const [{ supabase }, query] = await Promise.all([requireAdmin(), searchParams]);
+  const [{ supabase }, query, settings] = await Promise.all([requireAdmin(), searchParams, getStoreSettings()]);
   const rangeParam = Number(Array.isArray(query.range) ? query.range[0] : query.range);
   const range: SalesRange = (SALES_RANGES as readonly number[]).includes(rangeParam) ? (rangeParam as SalesRange) : 7;
 
@@ -137,6 +140,22 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/admin">, "sea
   return (
     <>
       <PageHeader title="Dashboard" description={`${formatDate(new Date().toISOString())} · orders, sales and stock alerts`} />
+
+      {isDemoStore(settings) ? (
+        <div className="mb-8 flex flex-col gap-3 rounded-card border border-gold-200 bg-gold-50 px-4 py-3 text-gold-900 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 type-secondary">
+            <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {DEMO_STORE_ADMIN.dashboard}
+          </p>
+          <Link
+            href="/admin/settings"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 type-label text-spice-700 underline-offset-4 hover:text-spice-800 hover:underline"
+          >
+            Store settings
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
 
       <div className="space-y-8">
         <section aria-labelledby="attention-heading">

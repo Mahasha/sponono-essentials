@@ -1,9 +1,10 @@
+import Image from "next/image";
 import { MessageCircle, PackageSearch, ShoppingBag, Store, Truck } from "lucide-react";
 import { buttonClasses, ButtonLink } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { Container } from "@/components/ui/container";
-import { BrandPattern } from "@/components/brand/brand-pattern";
-import { ProductPlaceholder } from "@/components/ui/placeholders/product-placeholder";
 import type { CatalogCategory, PublicStoreSettings } from "@/lib/types";
+import heroBanner from "@/assets/photos/hero-banner.jpg";
 
 // Builds "a, b and c" from category names, e.g. for the supporting line.
 function joinNames(names: string[]): string {
@@ -17,7 +18,7 @@ export function Hero({ settings, categories }: { settings: PublicStoreSettings; 
 
   return (
     <section className="border-b border-line bg-cream">
-      <Container className="grid items-center gap-10 py-section lg:grid-cols-2 lg:gap-12 lg:py-section-wide">
+      <Container className="grid items-center gap-8 pt-5 pb-section sm:gap-10 sm:pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-section-wide">
         <div className="max-w-xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-gold-100 px-3.5 py-1.5 text-sm font-semibold text-gold-900 ring-1 ring-gold-300">
             <Truck className="size-4" aria-hidden="true" />
@@ -57,7 +58,8 @@ export function Hero({ settings, categories }: { settings: PublicStoreSettings; 
           </ul>
         </div>
 
-        <HeroArt />
+        {/* Phones and tablets: shown first, at the top of the page. Desktop: beside the text. */}
+        <HeroPhoto className="max-lg:order-first" />
       </Container>
     </section>
   );
@@ -72,29 +74,20 @@ function TrustItem({ icon, children }: { icon: React.ReactNode; children: React.
   );
 }
 
-// A branded product composition stands in for a hero photograph until real
-// retail photography is added. Reuses the product placeholder motifs.
-function HeroArt() {
-  const tiles: Array<{ slug: string; label: string }> = [
-    { slug: "mango-atchar", label: "Mango Atchar" },
-    { slug: "boyne-mabele-maize-meal", label: "Maize meal" },
-    { slug: "religious-dust-coats", label: "Religious regalia" },
-    { slug: "church-boots", label: "Boots" },
-  ];
+// The shop's banner photo. 2:1 everywhere: the products sit between 9% and 92% of
+// its width, so the slight crop at the sides never reaches them.
+function HeroPhoto({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className="surface-inverse relative w-full overflow-hidden rounded-media bg-spice-700 p-3 shadow-raised sm:p-5 lg:ml-auto lg:max-w-lg lg:p-7"
-    >
-      <BrandPattern pattern="weave" tone="gold" className="opacity-60" />
-      {/* One row of four on phones and tablets; a 2x2 shelf beside the text on desktop. */}
-      <div className="relative grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-2 lg:gap-4">
-        {tiles.map((tile) => (
-          <div key={tile.slug} className="relative aspect-square overflow-hidden rounded-card bg-white shadow-card">
-            <ProductPlaceholder slug={tile.slug} alt={tile.label} />
-          </div>
-        ))}
-      </div>
+    <div className={cn("relative aspect-[2/1] w-full overflow-hidden rounded-media bg-sand shadow-raised", className)}>
+      <Image
+        src={heroBanner}
+        alt="A red dust coat, a bag of Boyne Roller Mills mabele, a tub of Sponono's extra hot atchar and a pair of leather boots"
+        fill
+        preload
+        placeholder="blur"
+        sizes="(min-width: 72rem) 39rem, (min-width: 64rem) 54vw, 100vw"
+        className="object-cover"
+      />
     </div>
   );
 }

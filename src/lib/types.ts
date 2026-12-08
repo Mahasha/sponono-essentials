@@ -26,8 +26,10 @@ export type PublicStoreSettings = {
   whatsappNumber: string | null;
   freeDeliveryArea: string;
   defaultLowStockThreshold: number;
-  /** Null when banking details are incomplete (EFT checkout is then hidden). */
+  /** Null when banking details are incomplete, and always in demo mode (EFT checkout is then hidden). */
   eft: EftDetails | null;
+  /** Demo store: browsing and carts only, no ordering (see src/lib/demo-mode.ts). */
+  demoMode: boolean;
 };
 
 export type CatalogCategory = {
@@ -59,9 +61,16 @@ export type ProductSummary = {
   categoryId: string;
   categoryName: string;
   imageUrl: string | null;
+  /** Cheapest active variant. */
   fromPrice: number;
+  /** Dearest active variant (equal to fromPrice when every variant costs the same). */
+  maxPrice: number;
   variantCount: number;
   inStock: boolean;
+  /** Product-level stock: low_stock when every option still in stock is running low. */
+  availability: StockStatus;
+  /** The choices on offer, e.g. ["3 weights", "7 flavours"]. Empty for a single variant. */
+  optionSummary: string[];
   /** Lower-cased text used by the live search. */
   searchText: string;
 };

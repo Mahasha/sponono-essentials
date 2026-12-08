@@ -92,11 +92,12 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
       </Suspense>
       <Container>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          {/* A chosen category (from the nav, a category card or a chip) titles the shelf. */}
           <SectionHeading
             id="catalogue-heading"
             eyebrow="Our shelves"
-            title="Shop the range"
-            description="Fresh stock, fair prices and friendly local service."
+            title={selected ? selected.name : "Shop the range"}
+            description={selected?.description ?? "Fresh stock, fair prices and friendly local service."}
           />
           <div className="relative w-full sm:max-w-xs">
             <label htmlFor="catalogue-search" className="sr-only">

@@ -2,13 +2,21 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 
 // Branded product placeholders shown until a real photo is uploaded to Supabase
-// Storage. Flat brand-colour motifs on a warm ground, framed consistently, so
-// they read from a 56px thumbnail to a full product image. A photo always wins
-// (see ProductImage): these never change product or variant data.
+// Storage. Flat brand-colour motifs on a soft ground shadow, so they read from
+// a 56px thumbnail to a full product image. A photo always wins (see
+// ProductImage): these never change product or variant data.
+//
+// Product images all share one frame: a white ground (the same as photos,
+// which are shown on white), the same motif size and the same ground shadow,
+// so a shelf that mixes photos and placeholders still lines up. The tints are
+// kept for the category cards, which are navigation rather than products.
 //
 // Keyed by product slug. Unknown products fall back to a neutral basket.
 
 type Placeholder = { bg: string; ground: string; Motif: () => ReactNode };
+
+/** The frame every product image sits in (photo or placeholder). */
+export const PRODUCT_FRAME_BG = "bg-white";
 
 // Mango Atchar: a jar of mango-gold atchar with a chilli accent.
 function Jar() {
@@ -45,9 +53,10 @@ function Sack() {
 function Coat() {
   return (
     <>
+      {/* Sand, not white: the coat sits on the white product frame. */}
       <path
         d="M50 33h20l11 8-7 9v48a3 3 0 0 1-3 3H49a3 3 0 0 1-3-3V50l-7-9z"
-        className="fill-white stroke-spice-400"
+        className="fill-sand stroke-spice-400"
         strokeWidth="2.4"
       />
       <path d="M60 34l-10 15 10 6 10-6z" className="fill-spice-100" />
@@ -67,9 +76,10 @@ function Vest() {
         d="M44 46c0-7 7-12 16-12s16 5 16 12v42a4 4 0 0 1-4 4H48a4 4 0 0 1-4-4z"
         className="fill-olive-600"
       />
-      <path d="M50 35l10 17 10-17-10-4z" className="fill-cream" />
-      <circle cx="42" cy="50" r="7" className="fill-spice-50" />
-      <circle cx="78" cy="50" r="7" className="fill-spice-50" />
+      {/* The shirt underneath, in sand so it still shows on the white product frame. */}
+      <path d="M50 35l10 17 10-17-10-4z" className="fill-sand" />
+      <circle cx="42" cy="50" r="7" className="fill-spice-100" />
+      <circle cx="78" cy="50" r="7" className="fill-spice-100" />
       <circle cx="60" cy="64" r="2.4" className="fill-cream" />
       <circle cx="60" cy="76" r="2.4" className="fill-cream" />
     </>
@@ -111,15 +121,25 @@ const REGISTRY: Record<string, Placeholder> = {
   "church-boots": { bg: "bg-terracotta-50", ground: "fill-terracotta-200", Motif: Boot },
 };
 
-function MotifFrame({ placeholder, label, className }: { placeholder: Placeholder; label: string; className?: string }) {
+function MotifFrame({
+  placeholder,
+  label,
+  background,
+  className,
+}: {
+  placeholder: Placeholder;
+  label: string;
+  background: string;
+  className?: string;
+}) {
   const { Motif } = placeholder;
   return (
     <div
       // An empty label means the art is decorative (the name is shown beside it).
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
-      className={cn("absolute inset-0 flex items-center justify-center overflow-hidden", placeholder.bg, className)}
+      className={cn("absolute inset-0 flex items-center justify-center overflow-hidden", background, className)}
     >
-      <svg viewBox="0 0 120 120" className="h-2/3 w-2/3" aria-hidden="true">
+      <svg viewBox="0 0 120 120" className="h-3/4 w-3/4" aria-hidden="true">
         <ellipse cx="60" cy="103" rx="33" ry="5.5" className={placeholder.ground} />
         <Motif />
       </svg>
@@ -128,17 +148,26 @@ function MotifFrame({ placeholder, label, className }: { placeholder: Placeholde
 }
 
 export function ProductPlaceholder({ slug, alt, className }: { slug?: string; alt: string; className?: string }) {
-  return <MotifFrame placeholder={(slug && REGISTRY[slug]) || GENERIC} label={alt} className={className} />;
+  return (
+    <MotifFrame
+      placeholder={(slug && REGISTRY[slug]) || GENERIC}
+      label={alt}
+      background={PRODUCT_FRAME_BG}
+      className={className}
+    />
+  );
 }
 
 // Category cards reuse a representative motif per category. Keyed by category
 // slug, with the same neutral basket fallback for anything unmapped.
 const CATEGORY_ART: Record<string, Placeholder> = {
   "food-groceries": REGISTRY["mango-atchar"],
-  "religious-regalia": REGISTRY["religious-dust-coats"],
+  // A pink ground, so the sand-coloured coat stands out.
+  "religious-regalia": { ...REGISTRY["religious-dust-coats"], bg: "bg-spice-50" },
   "school-everyday-essentials": GENERIC,
 };
 
 export function CategoryArt({ slug, label, className }: { slug?: string; label: string; className?: string }) {
-  return <MotifFrame placeholder={(slug && CATEGORY_ART[slug]) || GENERIC} label={label} className={className} />;
+  const placeholder = (slug && CATEGORY_ART[slug]) || GENERIC;
+  return <MotifFrame placeholder={placeholder} label={label} background={placeholder.bg} className={className} />;
 }

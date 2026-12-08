@@ -34,8 +34,9 @@ export function ProductGallery({
         />
       </div>
 
+      {/* Thumbnails wrap rather than scroll, so every photo is in view (atchar has one per flavour). */}
       {images.length > 1 ? (
-        <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Product photos">
+        <ul className="flex flex-wrap gap-2" aria-label="Product photos">
           {images.map((url, index) => {
             const active = url === activeUrl;
             return (

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { CheckoutForm } from "@/components/store/checkout/checkout-form";
+import { DemoCheckout } from "@/components/store/checkout/demo-checkout";
 import { getStoreSettings } from "@/lib/catalog";
+import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function CheckoutPage() {
   const settings = await getStoreSettings();
+  const demo = isDemoStore(settings);
 
   return (
     <div className="page-container py-6 sm:py-10">
@@ -31,9 +34,11 @@ export default async function CheckoutPage() {
       </nav>
       <div className="mb-8">
         <h1 className="type-page text-ink">Checkout</h1>
-        <p className="mt-2 type-body text-ink-soft">Add your details, choose delivery and how you&apos;d like to pay.</p>
+        <p className="mt-2 type-body text-ink-soft">
+          {demo ? DEMO_STORE.checkoutIntro : "Add your details, choose delivery and how you'd like to pay."}
+        </p>
       </div>
-      <CheckoutForm settings={settings} />
+      {demo ? <DemoCheckout settings={settings} /> : <CheckoutForm settings={settings} />}
     </div>
   );
 }

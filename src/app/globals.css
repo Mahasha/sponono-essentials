@@ -177,6 +177,10 @@
   html {
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+    /* Room taken by an overlay the host fixes to the bottom of the screen (e.g. the
+       Netlify Free-plan badge), measured by src/lib/bottom-overlay.ts. 0px without one. */
+    --bottom-overlay-height: 0px;
+    --bottom-overlay-width: 0px;
   }
 
   body {

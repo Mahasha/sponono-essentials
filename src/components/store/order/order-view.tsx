@@ -1,6 +1,7 @@
 "use client";
 
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
+import { isDemoStore } from "@/lib/demo-mode";
 import { formatZAR } from "@/lib/format";
 import type { CustomerOrder, PublicStoreSettings } from "@/lib/types";
 import { OrderDetailsCard, OrderItemsCard } from "./order-cards";
@@ -24,7 +25,7 @@ export function OrderView({ order, phone, settings, variant, onOrderChange }: Or
 
   return (
     <div className="space-y-6">
-      {variant === "tracking" ? <OrderStatusCard order={order} /> : null}
+      {variant === "tracking" ? <OrderStatusCard order={order} demo={isDemoStore(settings)} /> : null}
       {instructions}
       <OrderItemsCard order={order} area={area} />
       <OrderDetailsCard order={order} area={area} />
@@ -66,8 +67,9 @@ function paymentMessage(order: CustomerOrder): string | null {
   }
 }
 
-function OrderStatusCard({ order }: { order: CustomerOrder }) {
-  const payment = paymentMessage(order);
+function OrderStatusCard({ order, demo }: { order: CustomerOrder; demo: boolean }) {
+  // Demo store: the payment notice below says it all; no "pay R…" instructions.
+  const payment = demo ? null : paymentMessage(order);
   return (
     <section aria-labelledby="status-heading" className="rounded-card border border-line bg-white p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">

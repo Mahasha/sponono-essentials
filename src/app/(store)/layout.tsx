@@ -1,11 +1,14 @@
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { CartProvider } from "@/components/store/cart-provider";
+import { DemoStoreBanner } from "@/components/store/demo-store-banner";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
 import { getNavCategories, getStoreSettings } from "@/lib/catalog";
+import { isDemoStore } from "@/lib/demo-mode";
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const [settings, categories] = await Promise.all([getStoreSettings(), getNavCategories()]);
+  const demo = isDemoStore(settings);
 
   return (
     <CartProvider>
@@ -15,6 +18,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
+      {demo ? <DemoStoreBanner /> : null}
       <SiteHeader
         storeName={settings.storeName}
         categories={categories}
@@ -25,7 +29,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter settings={settings} categories={categories} />
-      <CartDrawer freeDeliveryArea={settings.freeDeliveryArea} />
+      <CartDrawer freeDeliveryArea={settings.freeDeliveryArea} demoMode={demo} />
     </CartProvider>
   );
 }

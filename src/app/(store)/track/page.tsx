@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PackageSearch } from "lucide-react";
 import { TrackOrder } from "@/components/store/order/track-order";
 import { getStoreSettings } from "@/lib/catalog";
+import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 
 export const metadata: Metadata = {
   title: "Track your order",
@@ -26,6 +27,11 @@ export default async function TrackPage() {
             </p>
           </div>
         </header>
+        {isDemoStore(settings) ? (
+          <p className="mt-6 rounded-control border border-gold-200 bg-gold-50 px-4 py-3 type-secondary text-gold-900">
+            {DEMO_STORE.trackNote}
+          </p>
+        ) : null}
         <div className="mt-8">
           {/* The order number can come from ?order=, which is only known in the browser. */}
           <Suspense fallback={<div className="h-80 animate-pulse rounded-card bg-sand" aria-hidden="true" />}>

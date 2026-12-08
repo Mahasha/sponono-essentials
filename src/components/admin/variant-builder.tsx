@@ -659,8 +659,8 @@ function VariantBuilder({
 
       {error ? <FormMessage tone="error">{error}</FormMessage> : null}
 
-      {/* Stays above the phone tab bar while scrolling through variants. */}
-      <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 rounded-card border border-line bg-white/95 px-4 py-3 shadow-raised backdrop-blur lg:bottom-4">
+      {/* Stays above the phone tab bar (and a host's bottom overlay) while scrolling through variants. */}
+      <div className="sticky bottom-[calc(3.75rem+max(env(safe-area-inset-bottom),var(--bottom-overlay-height)))] z-20 flex flex-wrap items-center gap-2 rounded-card border border-line bg-white/95 px-4 py-3 shadow-raised backdrop-blur lg:bottom-[calc(1rem+var(--bottom-overlay-height))]">
         <Button variant="secondary" onClick={addRow}>
           <Plus className="size-4" aria-hidden="true" />
           <span>

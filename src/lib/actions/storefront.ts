@@ -1,6 +1,8 @@
 "use server";
 
 import { z } from "zod";
+import { getStoreSettings } from "@/lib/catalog";
+import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 import { toFieldErrors, toUserMessage } from "@/lib/errors";
 import { isValidOrderNumber, normalizeOrderNumber, toCustomerOrder } from "@/lib/orders";
 import { normalizeSaPhone } from "@/lib/phone";
@@ -69,6 +71,9 @@ const checkoutSchema = z
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 
 export async function placeOrder(input: CheckoutInput): Promise<ActionResult<CustomerOrder>> {
+  // Demo stores take no orders (the database refuses them too).
+  if (isDemoStore(await getStoreSettings())) return { ok: false, error: DEMO_STORE.orderRefused };
+
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -144,6 +149,8 @@ export async function attachProofOfPayment(
   phone: string,
   filePath: string,
 ): Promise<ActionResult> {
+  if (isDemoStore(await getStoreSettings())) return { ok: false, error: DEMO_STORE.proofRefused };
+
   const parsed = proofSchema.safeParse({ orderNumber, phone, filePath });
   if (!parsed.success) {
     return { ok: false, error: "We couldn't link that file to your order. Please try again." };

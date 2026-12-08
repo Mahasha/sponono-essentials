@@ -335,6 +335,7 @@ export type Database = {
       store_settings: {
         Row: {
           default_low_stock_threshold: number;
+          demo_mode: boolean;
           eft_account_holder: string | null;
           eft_account_number: string | null;
           eft_bank_name: string | null;
@@ -349,6 +350,7 @@ export type Database = {
         };
         Insert: {
           default_low_stock_threshold?: number;
+          demo_mode?: boolean;
           eft_account_holder?: string | null;
           eft_account_number?: string | null;
           eft_bank_name?: string | null;
@@ -363,6 +365,7 @@ export type Database = {
         };
         Update: {
           default_low_stock_threshold?: number;
+          demo_mode?: boolean;
           eft_account_holder?: string | null;
           eft_account_number?: string | null;
           eft_bank_name?: string | null;

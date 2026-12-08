@@ -20,8 +20,11 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
       <AdminSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminMobileHeader />
-        {/* Bottom padding on phones clears the tab bar. */}
-        <main id="main" className="flex-1 px-gutter pt-5 pb-28 sm:px-gutter-wide lg:px-8 lg:pt-8 lg:pb-10">
+        {/* Bottom padding on phones clears the tab bar; both grow by a host's bottom overlay. */}
+        <main
+          id="main"
+          className="flex-1 px-gutter pt-5 pb-[calc(7rem+var(--bottom-overlay-height))] sm:px-gutter-wide lg:px-8 lg:pt-8 lg:pb-[calc(2.5rem+var(--bottom-overlay-height))]"
+        >
           <div className="mx-auto w-full max-w-page">{children}</div>
         </main>
       </div>

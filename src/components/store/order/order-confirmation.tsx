@@ -8,6 +8,7 @@ import { cn } from "@/components/ui/cn";
 import { CopyButton } from "@/components/ui/copy-button";
 import { FormMessage } from "@/components/ui/field";
 import { rememberOrder, useRememberedOrder, type RememberedOrder } from "@/lib/cart/order-session";
+import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 import { isValidOrderNumber } from "@/lib/orders";
 import type { CustomerOrder, PublicStoreSettings } from "@/lib/types";
 import { OrderLookupForm } from "./order-lookup-form";
@@ -43,7 +44,7 @@ export function OrderConfirmation({ orderNumber, settings }: { orderNumber: stri
 
   return (
     <div className="space-y-6">
-      <ConfirmationHeader order={order} />
+      <ConfirmationHeader order={order} demo={isDemoStore(settings)} />
       <OrderView order={order} phone={active.phone} settings={settings} variant="confirmation" onOrderChange={handleChange} />
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
         <ButtonLink href={`/track?order=${encodeURIComponent(order.orderNumber)}`} variant="secondary" size="lg">
@@ -61,7 +62,7 @@ export function OrderConfirmation({ orderNumber, settings }: { orderNumber: stri
   );
 }
 
-function ConfirmationHeader({ order }: { order: CustomerOrder }) {
+function ConfirmationHeader({ order, demo }: { order: CustomerOrder; demo: boolean }) {
   const firstName = order.customerName.trim().split(/\s+/)[0];
   const cancelled = order.orderStatus === "cancelled";
   const completed = order.orderStatus === "completed";
@@ -94,7 +95,9 @@ function ConfirmationHeader({ order }: { order: CustomerOrder }) {
         <CopyButton value={order.orderNumber} label="order number" />
       </div>
       {cancelled || completed ? null : (
-        <p className="mx-auto mt-3 max-w-xl type-body text-ink-soft">{NEXT_STEP[order.paymentMethod]}</p>
+        <p className="mx-auto mt-3 max-w-xl type-body text-ink-soft">
+          {demo ? DEMO_STORE.paymentNotice : NEXT_STEP[order.paymentMethod]}
+        </p>
       )}
     </header>
   );

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getAdminForAction, NOT_AUTHORISED } from "@/lib/admin/auth";
 import { formString } from "@/lib/admin/form-data";
 import { CATALOG_TAG, SETTINGS_TAG } from "@/lib/cache-tags";
+import { DEMO_STORE_ADMIN } from "@/lib/demo-mode";
 import { toFieldErrors, toUserMessage } from "@/lib/errors";
 import { toWhatsAppNumber } from "@/lib/phone";
 import type { FormState } from "@/lib/types";
@@ -16,6 +17,7 @@ const optional = (max: number, message?: string) =>
     .max(max, { message: message ?? `Keep this under ${max} characters.` });
 
 const settingsSchema = z.object({
+  demoMode: z.boolean(),
   storeName: z.string().trim().min(1, { message: "Enter the store name." }).max(80),
   tagline: optional(200),
   whatsappNumber: z
@@ -52,6 +54,8 @@ export async function updateSettings(_previous: FormState, formData: FormData): 
   if (!admin) return { status: "error", message: NOT_AUTHORISED };
 
   const parsed = settingsSchema.safeParse({
+    // A checkbox switch: sent as "on" only when it is switched on.
+    demoMode: formData.get("demoMode") === "on",
     storeName: formString(formData, "storeName"),
     tagline: formString(formData, "tagline"),
     whatsappNumber: formString(formData, "whatsappNumber"),
@@ -71,6 +75,7 @@ export async function updateSettings(_previous: FormState, formData: FormData): 
   const { error } = await admin.supabase
     .from("store_settings")
     .update({
+      demo_mode: value.demoMode,
       store_name: value.storeName,
       tagline: value.tagline || null,
       whatsapp_number: value.whatsappNumber ? toWhatsAppNumber(value.whatsappNumber) : null,
@@ -91,8 +96,10 @@ export async function updateSettings(_previous: FormState, formData: FormData): 
   const eftComplete = value.eftBankName && value.eftAccountHolder && value.eftAccountNumber && value.eftBranchCode;
   return {
     status: "success",
-    message: eftComplete
-      ? "Settings saved. The shop now shows the new details."
-      : "Settings saved. EFT checkout is hidden until all four banking fields are filled in.",
+    message: value.demoMode
+      ? DEMO_STORE_ADMIN.savedOn
+      : eftComplete
+        ? "Settings saved. The shop now shows the new details."
+        : "Settings saved. EFT checkout is hidden until all four banking fields are filled in.",
   };
 }

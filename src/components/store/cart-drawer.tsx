@@ -9,12 +9,13 @@ import { ProductImage } from "@/components/ui/product-image";
 import { setDeliveryChoice, useDeliveryChoice } from "@/lib/cart/delivery-choice";
 import { cart, cartTotals, lineTotal, MAX_LINE_QUANTITY, useCartItems, type CartItem } from "@/lib/cart/store";
 import { deliveryOption } from "@/lib/delivery";
+import { DEMO_STORE } from "@/lib/demo-mode";
 import { formatZAR } from "@/lib/format";
 import { useCartUI } from "./cart-provider";
 import { DeliveryOptions } from "./delivery-options";
 import { QuantityStepper } from "./quantity-stepper";
 
-export function CartDrawer({ freeDeliveryArea }: { freeDeliveryArea: string }) {
+export function CartDrawer({ freeDeliveryArea, demoMode }: { freeDeliveryArea: string; demoMode: boolean }) {
   const { isOpen, closeCart } = useCartUI();
   const items = useCartItems();
   const delivery = useDeliveryChoice();
@@ -76,9 +77,14 @@ export function CartDrawer({ freeDeliveryArea }: { freeDeliveryArea: string }) {
             <p className="sr-only" aria-live="polite">
               {`Cart total ${formatZAR(subtotal)}`}
             </p>
+            {demoMode ? (
+              <p className="rounded-control border border-gold-200 bg-gold-50 px-3 py-2 type-secondary text-gold-900">
+                {DEMO_STORE.cartNote}
+              </p>
+            ) : null}
             <div className="space-y-1">
               <ButtonLink href="/checkout" onClick={close} size="lg" fullWidth>
-                Proceed to checkout
+                {demoMode ? DEMO_STORE.cartButton : "Proceed to checkout"}
                 <ArrowRight className="size-5" aria-hidden="true" />
               </ButtonLink>
               <Button variant="ghost" fullWidth onClick={close}>

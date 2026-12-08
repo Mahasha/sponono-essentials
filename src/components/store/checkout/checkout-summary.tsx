@@ -15,6 +15,7 @@ type ReviewDetails = { customerName: string; customerPhone: string; deliveryAddr
 /**
  * Order summary and review beside (desktop) or below (phone) the checkout
  * form: items, totals, the details entered so far, and the submit button.
+ * Without `review` (demo store) it shows the items and totals only.
  */
 export function CheckoutSummary({
   items,
@@ -22,8 +23,7 @@ export function CheckoutSummary({
   subtotal,
   delivery,
   area,
-  payment,
-  details,
+  review,
   onEditCart,
   children,
 }: {
@@ -32,15 +32,12 @@ export function CheckoutSummary({
   subtotal: number;
   delivery: DeliveryMethod;
   area: string;
-  payment: PaymentMethod | null;
-  details: ReviewDetails;
+  /** The details entered so far and the chosen payment method. */
+  review?: { payment: PaymentMethod | null; details: ReviewDetails };
   onEditCart: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const option = deliveryOption(delivery, area);
-  const name = details.customerName.trim();
-  const phone = normalizeSaPhone(details.customerPhone);
-  const address = delivery === "collection" ? "" : details.deliveryAddress.trim();
 
   return (
     <aside aria-labelledby="summary-heading" className="lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
@@ -94,25 +91,44 @@ export function CheckoutSummary({
           ) : null}
         </div>
 
-        <div className="border-t border-line px-5 py-4">
-          <h3 className="type-label text-ink">Your details</h3>
-          <ul className="mt-2 space-y-2 type-secondary">
-            <ReviewRow label="Contact" href="#checkout-details" empty="Add your name and phone number">
-              {name && phone ? `${name} · ${formatSaPhone(phone)}` : null}
-            </ReviewRow>
-            <ReviewRow label="Delivery" href="#checkout-delivery">
-              {option.title}
-              {address ? <span className="block font-normal text-ink-soft">{address}</span> : null}
-            </ReviewRow>
-            <ReviewRow label="Payment" href="#checkout-payment" empty="Choose a payment option">
-              {payment ? PAYMENT_OPTIONS[payment].title : null}
-            </ReviewRow>
-          </ul>
-        </div>
+        {review ? <ReviewSection review={review} delivery={delivery} title={option.title} /> : null}
 
-        <div className="border-t border-line px-5 py-4">{children}</div>
+        {children ? <div className="border-t border-line px-5 py-4">{children}</div> : null}
       </div>
     </aside>
+  );
+}
+
+function ReviewSection({
+  review,
+  delivery,
+  title,
+}: {
+  review: { payment: PaymentMethod | null; details: ReviewDetails };
+  delivery: DeliveryMethod;
+  title: string;
+}) {
+  const { payment, details } = review;
+  const name = details.customerName.trim();
+  const phone = normalizeSaPhone(details.customerPhone);
+  const address = delivery === "collection" ? "" : details.deliveryAddress.trim();
+
+  return (
+    <div className="border-t border-line px-5 py-4">
+      <h3 className="type-label text-ink">Your details</h3>
+      <ul className="mt-2 space-y-2 type-secondary">
+        <ReviewRow label="Contact" href="#checkout-details" empty="Add your name and phone number">
+          {name && phone ? `${name} · ${formatSaPhone(phone)}` : null}
+        </ReviewRow>
+        <ReviewRow label="Delivery" href="#checkout-delivery">
+          {title}
+          {address ? <span className="block font-normal text-ink-soft">{address}</span> : null}
+        </ReviewRow>
+        <ReviewRow label="Payment" href="#checkout-payment" empty="Choose a payment option">
+          {payment ? PAYMENT_OPTIONS[payment].title : null}
+        </ReviewRow>
+      </ul>
+    </div>
   );
 }
 

@@ -91,9 +91,11 @@ export function MobileTabBarView({ pathname, email }: { pathname: string | null;
 
   return (
     <>
+      {/* The bottom padding also makes room for a host's bottom overlay (e.g. a "Powered by"
+          badge), so the badge sits below the tabs instead of on top of them. */}
       <nav
         aria-label="Admin"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-overlay backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[max(env(safe-area-inset-bottom),var(--bottom-overlay-height))] shadow-overlay backdrop-blur lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {TAB_ITEMS.map(({ href, label, icon: Icon }) => {

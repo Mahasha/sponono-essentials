@@ -474,8 +474,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
           subtotal={subtotal}
           delivery={delivery}
           area={area}
-          payment={payment}
-          details={details}
+          review={{ payment, details }}
           onEditCart={openCart}
         >
           <Button

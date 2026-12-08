@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Store settings" };
 export default function SettingsPage() {
   return (
     <>
-      <PageHeader title="Store settings" description="Branding, WhatsApp, banking details and delivery area. Changes show in the shop immediately." />
+      <PageHeader title="Store settings" description="Demo mode, branding, WhatsApp, banking details and delivery area. Changes show in the shop immediately." />
       <Suspense fallback={<PanelSkeleton rows={8} />}>
         <SettingsContent />
       </Suspense>
@@ -27,6 +27,8 @@ async function SettingsContent() {
   return (
     <SettingsForm
       values={{
+        // A database without the column yet counts as a demo store (as in the shop).
+        demoMode: data.demo_mode ?? true,
         storeName: data.store_name,
         tagline: data.tagline ?? "",
         whatsappNumber: data.whatsapp_number ? formatSaPhone(`+${data.whatsapp_number}`) : "",

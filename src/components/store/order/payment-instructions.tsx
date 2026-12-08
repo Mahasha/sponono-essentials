@@ -1,7 +1,8 @@
 "use client";
 
-import { Banknote, CheckCircle2, MessageCircle } from "lucide-react";
+import { Banknote, CheckCircle2, Info, MessageCircle } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 import { formatZAR } from "@/lib/format";
 import { formatSaPhone } from "@/lib/phone";
 import type { CustomerOrder, PublicStoreSettings } from "@/lib/types";
@@ -23,6 +24,16 @@ type Props = {
  * Nothing for completed or cancelled orders.
  */
 export function PaymentInstructions({ order, phone, settings, onOrderChange }: Props) {
+  // Demo store: no payment details or proof-of-payment uploads, whatever the order says.
+  if (isDemoStore(settings)) {
+    return (
+      <p className="flex items-start gap-2 rounded-card border border-gold-200 bg-gold-50 px-5 py-4 type-secondary text-gold-900">
+        <Info className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        {DEMO_STORE.paymentNotice}
+      </p>
+    );
+  }
+
   if (order.paymentStatus === "paid") {
     return (
       <p className="flex items-center gap-2 rounded-card border border-success-line bg-success-soft px-5 py-4 type-label text-success">

@@ -1,15 +1,18 @@
 "use client";
 
-import { Boxes, Hash, Landmark, MessageCircle, Save, Store, Truck, type LucideIcon } from "lucide-react";
+import { Boxes, Eye, Hash, Landmark, MessageCircle, Save, Store, Truck, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormMessage, TextField } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { useFormAction } from "@/components/ui/use-form-action";
 import { updateSettings } from "@/lib/actions/admin-settings";
+import { DEMO_STORE, DEMO_STORE_ADMIN } from "@/lib/demo-mode";
 
 export type SettingsValues = {
+  demoMode: boolean;
   storeName: string;
   tagline: string;
   whatsappNumber: string;
@@ -35,6 +38,32 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
 
   return (
     <form {...formProps} noValidate className="space-y-6">
+      <Group
+        icon={Eye}
+        title="Store status"
+        status={
+          values.demoMode ? (
+            <Badge tone="accent">{DEMO_STORE.label}</Badge>
+          ) : (
+            <StatusBadge on onText="Open for orders" offText="" />
+          )
+        }
+        description={DEMO_STORE_ADMIN.settingsDescription}
+        columns={1}
+      >
+        <div className="flex items-start justify-between gap-4 rounded-control border border-line bg-cream px-4 py-3">
+          <div className="min-w-0">
+            <label htmlFor="demoMode" className="block cursor-pointer type-label text-ink">
+              Demo mode
+            </label>
+            <p id="demoMode-hint" className="mt-0.5 type-secondary text-ink-soft">
+              {DEMO_STORE_ADMIN.settingsHint}
+            </p>
+          </div>
+          <Switch id="demoMode" name="demoMode" defaultChecked={values.demoMode} describedBy="demoMode-hint" />
+        </div>
+      </Group>
+
       <Group
         icon={Store}
         title="Store"
@@ -133,8 +162,8 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
         </Group>
       </div>
 
-      {/* Stays above the phone tab bar. */}
-      <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 rounded-card border border-line bg-white/95 p-3 shadow-raised backdrop-blur lg:bottom-4">
+      {/* Stays above the phone tab bar, and above a host's bottom overlay (e.g. a badge). */}
+      <div className="sticky bottom-[calc(3.75rem+max(env(safe-area-inset-bottom),var(--bottom-overlay-height)))] z-20 rounded-card border border-line bg-white/95 p-3 shadow-raised backdrop-blur lg:bottom-[calc(1rem+var(--bottom-overlay-height))]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 sm:flex-1">
             {state.status !== "idle" && state.message ? (

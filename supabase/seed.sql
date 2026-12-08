@@ -157,3 +157,36 @@ select v.id, v.stock_quantity, 0, v.stock_quantity, 'restock', 'Opening stock (s
   from public.product_variants v
  where v.stock_quantity > 0
    and not exists (select 1 from public.stock_movements m where m.variant_id = v.id);
+-- Product photos (public/images/products), as in migration 20261210000000_product_photos.sql,
+-- which runs before this seed on a new database --------------------------------------
+update public.products p
+   set base_image_url = photo.url
+  from (values
+    ('mango-atchar',            '/images/products/mango-atchar/plain.jpg'),
+    ('boyne-mabele-maize-meal', '/images/products/boyne-mabele-maize-meal/fine-2kg.jpg'),
+    ('religious-dust-coats',    '/images/products/religious-dust-coats/red.jpg'),
+    ('church-boots',            '/images/products/church-boots/boots.jpg')
+  ) as photo(slug, url)
+ where p.slug = photo.slug
+   and p.base_image_url is null;
+update public.product_variants v
+   set image_url = '/images/products/mango-atchar/'
+       || case when v.attributes ->> 'weight' = '20kg' then 'bulk-20kg' else photo.file end
+       || '.jpg'
+  from public.products p,
+       (values
+         ('Plain', 'plain'), ('Mild', 'mild'), ('Hot', 'hot'), ('X Hot', 'x-hot'),
+         ('Mild + Garlic', 'mild-garlic'), ('Hot + Garlic', 'hot-garlic'), ('X Hot + Garlic', 'x-hot-garlic')
+       ) as photo(flavour, file)
+ where p.id = v.product_id
+   and p.slug = 'mango-atchar'
+   and v.attributes ->> 'flavour' = photo.flavour
+   and v.image_url is null;
+update public.product_variants v
+   set image_url = '/images/products/boyne-mabele-maize-meal/fine-' || photo.file || '.jpg'
+  from public.products p,
+       (values ('2kg', '2kg'), ('5kg', '5kg'), ('10kg', '10kg'), ('12.5kg', '12-5kg')) as photo(weight, file)
+ where p.id = v.product_id
+   and p.slug = 'boyne-mabele-maize-meal'
+   and v.attributes ->> 'weight' = photo.weight
+   and v.image_url is null;

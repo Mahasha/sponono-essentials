@@ -12,6 +12,7 @@ export function Switch({
   name,
   id,
   label,
+  describedBy,
   disabled = false,
 }: {
   checked?: boolean;
@@ -21,6 +22,8 @@ export function Switch({
   id?: string;
   /** Accessible name when there is no surrounding label text. */
   label?: string;
+  /** Id of a hint that explains the switch. */
+  describedBy?: string;
   disabled?: boolean;
 }) {
   return (
@@ -35,6 +38,7 @@ export function Switch({
         onChange={onChange ? (event) => onChange(event.target.checked) : undefined}
         disabled={disabled}
         aria-label={label}
+        aria-describedby={describedBy}
         className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed"
       />
       <span

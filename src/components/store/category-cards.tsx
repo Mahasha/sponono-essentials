@@ -1,9 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CategoryArt } from "@/components/ui/placeholders/product-placeholder";
 import type { NavCategory } from "@/lib/types";
+import { CATEGORY_PHOTOS } from "./category-photos";
 
 /** Visual category cards built from the database categories. */
 export function CategoryCards({ categories }: { categories: NavCategory[] }) {
@@ -32,10 +34,16 @@ export function CategoryCards({ categories }: { categories: NavCategory[] }) {
 
 function CategoryCard({ category }: { category: NavCategory }) {
   const available = category.productCount > 0;
-  // Phones and small tablets: a compact row (art on the left). From md: art on top.
+  const photo = CATEGORY_PHOTOS[category.slug];
+  // Phones and small tablets: a compact row (photo on the left). From md: photo on top.
   const media = (
-    <div className="relative w-28 shrink-0 overflow-hidden md:aspect-[5/3] md:w-auto">
-      <CategoryArt slug={category.slug} label={category.name} />
+    <div className="relative w-28 shrink-0 overflow-hidden bg-sand md:aspect-[5/3] md:w-auto">
+      {photo ? (
+        // Decorative: the card's heading names the category.
+        <Image src={photo} alt="" fill placeholder="blur" sizes="(min-width: 48rem) 23rem, 7rem" className="object-cover" />
+      ) : (
+        <CategoryArt slug={category.slug} label={category.name} />
+      )}
     </div>
   );
   const body = (

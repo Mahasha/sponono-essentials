@@ -4,14 +4,20 @@ import { StatusIndicator } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
 import { ProductImage } from "@/components/ui/product-image";
 import { formatZAR } from "@/lib/format";
+import { STOCK_STATUS_TONES } from "@/lib/labels";
+import { PRODUCT_AVAILABILITY_LABELS } from "@/lib/product-facts";
 import type { ProductSummary } from "@/lib/types";
 
 /**
- * Catalogue card. The product name is the link; its ::after overlay makes the
- * whole card clickable, so screen readers hear one link named after the
- * product. "View product" is a visual cue only.
+ * Catalogue card: photo, name, price, the choices on offer and availability.
+ * The product name is the link; its ::after overlay makes the whole card
+ * clickable, so screen readers hear one link named after the product. The
+ * button at the bottom is a visual cue only.
  */
 export function ProductCard({ product, eager = false }: { product: ProductSummary; eager?: boolean }) {
+  const soldOut = product.availability === "out_of_stock";
+  const priceVaries = product.maxPrice > product.fromPrice;
+
   return (
     <li
       className={cn(
@@ -19,7 +25,7 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus",
       )}
     >
-      <div className={cn("relative aspect-square overflow-hidden border-b border-line", !product.inStock && "opacity-60")}>
+      <div className={cn("relative aspect-square overflow-hidden border-b border-line bg-white", soldOut && "opacity-60")}>
         <ProductImage
           src={product.imageUrl}
           productSlug={product.slug}
@@ -31,7 +37,7 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <p className="type-eyebrow text-spice-700">{product.categoryName}</p>
+        <p className="type-eyebrow text-ink-soft">{product.categoryName}</p>
         {/* Three lines on narrow phone cards so names like "… Mabele Maize Meal" stay readable. */}
         <h3 className="mt-1 line-clamp-3 type-card text-ink sm:line-clamp-2">
           <Link
@@ -43,25 +49,24 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
         </h3>
 
         <p className="mt-2 text-ink">
-          <span className="type-secondary text-ink-soft">From </span>
+          {priceVaries ? <span className="type-secondary text-ink-soft">From </span> : null}
           <span className="type-price">{formatZAR(product.fromPrice)}</span>
         </p>
+        {product.optionSummary.length > 0 ? (
+          <p className="mt-0.5 type-secondary text-ink-soft">{product.optionSummary.join(" · ")}</p>
+        ) : null}
 
-        {/* Stacked on phones, where two-column cards are too narrow for one row. */}
-        <div className="mt-auto flex flex-col items-start gap-1 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3">
-          <StatusIndicator tone={product.inStock ? "success" : "error"}>
-            {product.inStock ? "In Stock" : "Out of Stock"}
+        <div className="mt-auto pt-3">
+          <StatusIndicator tone={STOCK_STATUS_TONES[product.availability]}>
+            {PRODUCT_AVAILABILITY_LABELS[product.availability]}
           </StatusIndicator>
-          {product.variantCount > 1 ? (
-            <span className="type-secondary text-ink-soft">{product.variantCount} options</span>
-          ) : null}
         </div>
 
         <span
           aria-hidden="true"
           className="mt-3 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control border border-line-strong type-label text-ink transition-colors group-hover:border-spice-700 group-hover:bg-spice-700 group-hover:text-white"
         >
-          View product
+          {product.variantCount > 1 ? "Choose options" : "View product"}
           <ArrowRight className="size-4" />
         </span>
       </div>

@@ -3,14 +3,15 @@
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "./cn";
-import { ProductPlaceholder } from "./placeholders/product-placeholder";
+import { PRODUCT_FRAME_BG, ProductPlaceholder } from "./placeholders/product-placeholder";
 
 /**
  * Product photo that fills its (relatively positioned, sized) parent.
  *
- * - Photos come from Supabase Storage via next/image and are scaled with
- *   object-contain on a white frame, so packshots are never cropped and every
- *   frame keeps the same proportions.
+ * - Photos are the shop's own (public/images/products) or uploads in Supabase
+ *   Storage, via next/image. Every product frame is square and so are the
+ *   shop's photos, so they fill it edge to edge; an upload of another shape
+ *   is scaled with object-contain on the white frame and never cropped.
  * - When there is no photo, or the photo fails to load (for example it was
  *   deleted from Storage), a branded placeholder chosen by the product slug is
  *   shown instead. Uploading a photo replaces it with no data change.
@@ -46,7 +47,8 @@ export function ProductImage({
         preload={preload}
         loading={loading}
         onError={() => setFailedSrc(src)}
-        className={cn("bg-white object-contain p-[6%]", className)}
+        // The same white frame as the placeholders.
+        className={cn(PRODUCT_FRAME_BG, "object-contain", className)}
       />
     );
   }

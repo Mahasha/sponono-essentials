@@ -3,8 +3,17 @@ import { cacheLife } from "next/cache";
 import { MapPin, MessageCircle, PackageSearch, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
+import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
+import { availablePaymentMethods } from "@/lib/payment";
 import { formatSaPhone } from "@/lib/phone";
-import type { NavCategory, PublicStoreSettings } from "@/lib/types";
+import type { NavCategory, PaymentMethod, PublicStoreSettings } from "@/lib/types";
+
+const PAYMENT_NAMES: Record<PaymentMethod, string> = {
+  manual_eft: "bank transfer (EFT)",
+  cash_on_delivery: "cash on delivery",
+  whatsapp: "WhatsApp",
+};
+const FOOTER_PAYMENT_ORDER: PaymentMethod[] = ["manual_eft", "cash_on_delivery", "whatsapp"];
 
 // The year for the copyright line. Cached so the page can still be prerendered.
 async function currentYear() {
@@ -15,12 +24,9 @@ async function currentYear() {
 
 export async function SiteFooter({ settings, categories }: { settings: PublicStoreSettings; categories: NavCategory[] }) {
   const year = await currentYear();
-  // Only name payment methods that are actually set up (mirrors checkout).
-  const payments = [
-    settings.eft ? "bank transfer (EFT)" : null,
-    "cash on delivery",
-    settings.whatsappNumber ? "WhatsApp" : null,
-  ].filter(Boolean);
+  // Only name payment methods checkout actually offers (none in demo mode).
+  const offered = availablePaymentMethods(settings);
+  const payments = FOOTER_PAYMENT_ORDER.filter((method) => offered.includes(method)).map((method) => PAYMENT_NAMES[method]);
 
   return (
     <footer className="surface-inverse mt-section border-t border-spice-900 bg-spice-800 text-cream">
@@ -61,8 +67,10 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
               </a>
             </li>
           ) : null}
-          {payments.length > 0 ? (
-            <li className="py-1 type-secondary text-spice-100">Pay by {joinWithAnd(payments as string[])}.</li>
+          {isDemoStore(settings) ? (
+            <li className="py-1 type-secondary text-spice-100">{DEMO_STORE.footer}</li>
+          ) : payments.length > 0 ? (
+            <li className="py-1 type-secondary text-spice-100">Pay by {joinWithAnd(payments)}.</li>
           ) : null}
         </FooterColumn>
 
@@ -79,8 +87,10 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
         </FooterColumn>
       </Container>
 
+      {/* The bottom padding grows by the height of a host's bottom overlay (e.g. a
+          "Powered by" badge), so the last line is never stuck underneath it. */}
       <div className="border-t border-spice-900">
-        <Container className="flex flex-col gap-1 py-5 type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-1 pt-5 pb-[calc(1.25rem+var(--bottom-overlay-height))] type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {settings.storeName}
           </p>

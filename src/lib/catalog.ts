@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, SETTINGS_TAG } from "./cache-tags";
+import { optionSummary, priceRange, productAvailability } from "./product-facts";
 import { createPublicClient } from "./supabase/public";
 import type { Tables } from "./supabase/database.types";
 import type {
@@ -27,10 +28,13 @@ const DEFAULT_SETTINGS: PublicStoreSettings = {
   freeDeliveryArea: "Ermelo",
   defaultLowStockThreshold: 5,
   eft: null,
+  demoMode: true,
 };
 
 function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSettings {
   if (!row) return DEFAULT_SETTINGS;
+  // A database without the demo_mode column yet counts as a demo store (the safe side).
+  const demoMode = row.demo_mode ?? true;
   const eftComplete =
     row.eft_bank_name && row.eft_account_holder && row.eft_account_number && row.eft_branch_code;
   return {
@@ -39,14 +43,17 @@ function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSett
     whatsappNumber: row.whatsapp_number,
     freeDeliveryArea: row.free_delivery_area,
     defaultLowStockThreshold: row.default_low_stock_threshold,
-    eft: eftComplete
-      ? {
-          bankName: row.eft_bank_name!,
-          accountHolder: row.eft_account_holder!,
-          accountNumber: row.eft_account_number!,
-          branchCode: row.eft_branch_code!,
-        }
-      : null,
+    // Banking details are payment instructions: never sent to the browser in demo mode.
+    eft:
+      eftComplete && !demoMode
+        ? {
+            bankName: row.eft_bank_name!,
+            accountHolder: row.eft_account_holder!,
+            accountNumber: row.eft_account_number!,
+            branchCode: row.eft_branch_code!,
+          }
+        : null,
+    demoMode,
   };
 }
 
@@ -63,11 +70,12 @@ export async function getStoreSettings(): Promise<PublicStoreSettings> {
 
 export async function getCatalog(): Promise<Catalog> {
   "use cache";
-  cacheTag(CATALOG_TAG);
+  // Settings too: the default low-stock threshold decides "Low Stock" on the cards.
+  cacheTag(CATALOG_TAG, SETTINGS_TAG);
   cacheLife("minutes");
 
   const supabase = createPublicClient();
-  const [categoriesResult, productsResult] = await Promise.all([
+  const [categoriesResult, productsResult, settings] = await Promise.all([
     supabase
       .from("categories")
       .select("id, name, slug, description")
@@ -77,12 +85,13 @@ export async function getCatalog(): Promise<Catalog> {
     supabase
       .from("products")
       .select(
-        "id, name, slug, base_image_url, category_id, categories!inner(name, is_active), product_variants(label, attributes, price_zar, stock_quantity, image_url, display_order, is_active)",
+        "id, name, slug, base_image_url, category_id, attribute_keys, categories!inner(name, is_active), product_variants(label, attributes, price_zar, stock_quantity, low_stock_threshold, image_url, display_order, is_active)",
       )
       .eq("is_active", true)
       .eq("categories.is_active", true)
       .eq("product_variants.is_active", true)
       .order("name"),
+    getStoreSettings(),
   ]);
 
   if (categoriesResult.error) {
@@ -104,6 +113,14 @@ export async function getCatalog(): Promise<Catalog> {
       searchParts.push(variant.label, ...Object.values(toVariantAttributes(variant.attributes)));
     }
 
+    const facts = variants.map((variant) => ({
+      attributes: toVariantAttributes(variant.attributes),
+      priceZar: Number(variant.price_zar),
+      stockQuantity: variant.stock_quantity,
+      lowStockThreshold: variant.low_stock_threshold ?? settings.defaultLowStockThreshold,
+    }));
+    const prices = priceRange(facts);
+
     products.push({
       id: product.id,
       name: product.name,
@@ -111,9 +128,12 @@ export async function getCatalog(): Promise<Catalog> {
       categoryId: product.category_id,
       categoryName: product.categories.name,
       imageUrl: product.base_image_url ?? variants.find((variant) => variant.image_url)?.image_url ?? null,
-      fromPrice: Math.min(...variants.map((variant) => Number(variant.price_zar))),
+      fromPrice: prices.min,
+      maxPrice: prices.max,
       variantCount: variants.length,
       inStock: variants.some((variant) => variant.stock_quantity > 0),
+      availability: productAvailability(facts).status,
+      optionSummary: optionSummary(resolveAttributeKeys(product.attribute_keys, facts), facts),
       searchText: searchParts.join(" ").toLowerCase(),
     });
   }

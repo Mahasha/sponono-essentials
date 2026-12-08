@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Lora } from "next/font/google";
 import { cacheLife, cacheTag } from "next/cache";
+import { BottomOverlayWatcher } from "@/components/ui/bottom-overlay-watcher";
 import { SETTINGS_TAG } from "@/lib/cache-tags";
 import { getStoreSettings } from "@/lib/catalog";
+import { isDemoStore } from "@/lib/demo-mode";
 import "./globals.css";
 
 // Brand typefaces (variable fonts, self-hosted by next/font). The metric-matched
@@ -40,6 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: "en_ZA",
     },
+    // A demo store's sample prices shouldn't turn up in search results.
+    ...(isDemoStore(settings) ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
@@ -51,7 +55,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-ZA" className={`${bodyFont.variable} ${headingFont.variable}`}>
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        {children}
+        <BottomOverlayWatcher />
+      </body>
     </html>
   );
 }

@@ -20,10 +20,11 @@ export const PAYMENT_OPTIONS: Record<PaymentMethod, { title: string; description
 
 /**
  * Payment methods this store can take, in display order (place_order enforces
- * the same rules): WhatsApp needs a WhatsApp number, EFT needs complete
- * banking details, cash is always offered.
+ * the same rules): none in demo mode; otherwise WhatsApp needs a WhatsApp
+ * number, EFT needs complete banking details, and cash is always offered.
  */
 export function availablePaymentMethods(settings: PublicStoreSettings): PaymentMethod[] {
+  if (settings.demoMode) return [];
   const methods: PaymentMethod[] = [];
   if (settings.whatsappNumber) methods.push("whatsapp");
   if (settings.eft) methods.push("manual_eft");
