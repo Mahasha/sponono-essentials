@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AdminHeader } from "@/components/admin/admin-header";
-import { AdminNav, AdminNavLinks } from "@/components/admin/admin-nav";
+import { AdminMobileHeader, AdminMobileNav, AdminSidebar } from "@/components/admin/admin-header";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | Admin" },
@@ -12,16 +10,22 @@ export const metadata: Metadata = {
 // Suspense boundary; src/proxy.ts sends signed-out visitors to /admin/login.
 export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="min-h-dvh bg-stone-50">
-      <AdminHeader />
-      <div className="mx-auto max-w-7xl lg:flex">
-        <aside className="sticky top-16 z-20 border-b border-stone-200 bg-stone-50/95 backdrop-blur lg:h-[calc(100dvh-4rem)] lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
-          <Suspense fallback={<AdminNavLinks pathname={null} />}>
-            <AdminNav />
-          </Suspense>
-        </aside>
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+    <div className="min-h-dvh bg-cream lg:flex">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+      <AdminSidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AdminMobileHeader />
+        {/* Bottom padding on phones clears the tab bar. */}
+        <main id="main" className="flex-1 px-gutter pt-5 pb-28 sm:px-gutter-wide lg:px-8 lg:pt-8 lg:pb-10">
+          <div className="mx-auto w-full max-w-page">{children}</div>
+        </main>
       </div>
+      <AdminMobileNav />
     </div>
   );
 }

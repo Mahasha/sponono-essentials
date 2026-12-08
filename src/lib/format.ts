@@ -39,6 +39,18 @@ export function formatDate(iso: string | null | undefined): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? "" : dateFormatter.format(date);
 }
+const timeFormatter = new Intl.DateTimeFormat("en-ZA", {
+  timeZone: SA_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+/** "14:05" in South African time. */
+export function formatTime(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : timeFormatter.format(date);
+}
 
 /** "flavour" -> "Flavour", "shoe_size" -> "Shoe Size". */
 export function humanizeKey(key: string): string {

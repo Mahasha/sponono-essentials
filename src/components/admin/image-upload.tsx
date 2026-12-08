@@ -18,7 +18,8 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * Uploads an image straight to the public `product-images` bucket (allowed
- * for admins by the storage policies) and reports its public URL.
+ * for admins by the storage policies) and reports its public URL. The preview
+ * uses the same white, uncropped frame as the shop.
  */
 export function ImageUpload({
   value,
@@ -35,6 +36,7 @@ export function ImageUpload({
   compact?: boolean;
 }) {
   const inputId = useId();
+  const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,67 +56,96 @@ export function ImageUpload({
     setUploading(true);
     const supabase = createClient();
     const path = `${folder}/${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await supabase.storage
-      .from("product-images")
-      .upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+    let failed = false;
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+      failed = Boolean(uploadError);
+    } catch {
+      failed = true;
+    }
     setUploading(false);
     if (inputRef.current) inputRef.current.value = "";
 
-    if (uploadError) {
+    if (failed) {
       setError("Upload failed. Check that you are signed in as an admin and try again.");
       return;
     }
     onChange(supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
   }
 
-  const size = compact ? "size-16" : "size-28";
+  // Compact: an input-height thumbnail, so it lines up with the fields beside it.
+  const frame = compact ? "size-11" : "aspect-square w-full max-w-60";
 
   return (
     <div>
-      <span className="mb-1.5 block text-sm font-semibold">{label}</span>
-      <div className="flex items-center gap-3">
-        <div className={cn("relative shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100", size)}>
+      <span className="mb-1.5 block type-label text-ink">{label}</span>
+      <div className={cn("flex", compact ? "items-center gap-2" : "flex-col items-start gap-3")}>
+        <div className={cn("relative shrink-0 overflow-hidden rounded-media border border-line bg-white", frame)}>
           {value ? (
-            <Image src={value} alt="" fill sizes={compact ? "64px" : "112px"} className="object-cover" />
+            <Image src={value} alt="" fill sizes={compact ? "44px" : "240px"} className="object-contain p-[6%]" />
           ) : (
-            <div className="grid h-full place-items-center text-stone-400">
-              <ImagePlus className="size-6" aria-hidden="true" />
+            <div className="grid h-full place-items-center bg-sand/60 text-ink-soft">
+              <ImagePlus className={compact ? "size-5" : "size-10"} aria-hidden="true" />
             </div>
           )}
-        </div>
-        <div className="flex flex-col gap-2">
-          <input
-            ref={inputRef}
-            id={inputId}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void upload(file);
-            }}
-          />
-          <label
-            htmlFor={inputId}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold hover:bg-stone-50"
-          >
-            {uploading ? <Spinner label="Uploading" /> : <ImagePlus className="size-4" aria-hidden="true" />}
-            {value ? "Replace" : "Upload"}
-            <span className="sr-only"> {label}</span>
-          </label>
-          {value ? (
-            <button
-              type="button"
-              onClick={() => onChange(null)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Remove
-            </button>
+          {uploading ? (
+            <div className="absolute inset-0 grid place-items-center bg-white/70">
+              <Spinner className="text-spice-700" label="Uploading" />
+            </div>
           ) : null}
         </div>
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap gap-2">
+            <input
+              ref={inputRef}
+              id={inputId}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+              aria-describedby={hintId}
+              className="peer sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void upload(file);
+              }}
+            />
+            <label
+              htmlFor={inputId}
+              className={cn(
+                "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-line-strong bg-white px-3 type-secondary font-semibold text-ink shadow-control hover:bg-sand",
+                // The real (visually hidden) file input sits just before this label.
+                "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
+                uploading && "pointer-events-none opacity-60",
+              )}
+            >
+              {uploading ? <Spinner label="Uploading" /> : <ImagePlus className="size-4" aria-hidden="true" />}
+              {uploading ? "Uploading…" : value ? "Replace" : "Upload photo"}
+              <span className="sr-only"> {label}</span>
+            </label>
+            {value && !uploading ? (
+              <button
+                type="button"
+                onClick={() => onChange(null)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-3 type-secondary font-semibold text-error hover:bg-error-soft"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+                Remove
+                <span className="sr-only"> {label}</span>
+              </button>
+            ) : null}
+          </div>
+          {/* Compact rows keep the format hint for screen readers; a wrong file still gets a clear error. */}
+          <p id={hintId} className={compact ? "sr-only" : "text-xs text-ink-soft"}>
+            JPG, PNG, WEBP, AVIF or GIF, up to 5 MB.
+          </p>
+        </div>
       </div>
-      {error ? <p className="mt-1.5 text-sm font-medium text-red-700">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="mt-1.5 type-secondary font-medium text-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

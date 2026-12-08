@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { DeleteProductButton } from "@/components/admin/delete-product-button";
 import { PageHeader, Panel, PanelSkeleton } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import { VariantEditor, type BuilderVariant } from "@/components/admin/variant-builder";
+import { Badge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
 import { requireAdmin } from "@/lib/admin/auth";
 import { resolveAttributeKeys, toVariantAttributes } from "@/lib/variants";
@@ -26,18 +28,16 @@ function hashString(value: string): string {
 
 export default function EditProductPage({ params, searchParams }: PageProps<"/admin/products/[id]">) {
   return (
-    <>
-      <Link
-        href="/admin/products"
-        className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-spice-800 hover:underline"
-      >
-        <ChevronLeft className="size-4" aria-hidden="true" />
-        Products
-      </Link>
-      <Suspense fallback={<PanelSkeleton rows={8} />}>
-        <EditProductContent params={params} searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <PageHeader title="Edit product" back={{ href: "/admin/products", label: "Products" }} />
+          <PanelSkeleton rows={8} />
+        </>
+      }
+    >
+      <EditProductContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -49,7 +49,7 @@ async function EditProductContent({ params, searchParams }: PageProps<"/admin/pr
     supabase
       .from("products")
       .select(
-        "id, name, slug, category_id, description, base_image_url, attribute_keys, is_active, updated_at, product_variants(id, sku, label, attributes, price_zar, low_stock_threshold, image_url, is_active, stock_quantity, display_order)",
+        "id, name, slug, category_id, description, base_image_url, attribute_keys, is_active, updated_at, categories(name), product_variants(id, sku, label, attributes, price_zar, low_stock_threshold, image_url, is_active, stock_quantity, display_order)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -80,65 +80,86 @@ async function EditProductContent({ params, searchParams }: PageProps<"/admin/pr
   // Changes whenever saved variant data changes, so the builder re-mounts
   // with fresh ids after a save (but not after saving product details).
   const variantsVersion = hashString(JSON.stringify([attributeKeys, variants]));
+  const activeVariants = variants.filter((variant) => variant.isActive).length;
+  const units = variants.reduce((sum, variant) => sum + variant.stockQuantity, 0);
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
         title={product.name}
-        description={product.is_active ? "Visible in the shop" : "Hidden from the shop"}
+        back={{ href: "/admin/products", label: "Products" }}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge tone={product.is_active ? "success" : "neutral"}>{product.is_active ? "Visible in the shop" : "Hidden"}</Badge>
+            <span>
+              {product.categories?.name ?? "Uncategorised"} · {activeVariants} of {variants.length} variants active · {units} units
+              in stock
+            </span>
+          </span>
+        }
         actions={
-          <Link
-            href={`/products/${product.slug}`}
-            target="_blank"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold hover:bg-stone-50"
-          >
-            <ExternalLink className="size-4" aria-hidden="true" />
-            View in shop
-          </Link>
+          product.is_active ? (
+            <Link
+              href={`/products/${product.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
+            >
+              <ExternalLink className="size-4" aria-hidden="true" />
+              View in shop
+              <span className="sr-only"> (opens in a new tab)</span>
+            </Link>
+          ) : null
         }
       />
 
-      {created ? <FormMessage tone="success">Product created. Now add its variants below.</FormMessage> : null}
+      <div className="space-y-6">
+        {created ? <FormMessage tone="success">Product created. Now add its variants below.</FormMessage> : null}
 
-      <Panel title="Product details">
-        <div className="p-5">
-          <ProductForm
-            categories={categoriesResult.data}
-            product={{
-              id: product.id,
-              name: product.name,
-              slug: product.slug,
-              categoryId: product.category_id,
-              description: product.description,
-              baseImageUrl: product.base_image_url,
-              isActive: product.is_active,
-            }}
-          />
-        </div>
-      </Panel>
+        <Panel title="Product details" id="product-details-heading">
+          <div className="p-5">
+            <ProductForm
+              categories={categoriesResult.data}
+              product={{
+                id: product.id,
+                name: product.name,
+                slug: product.slug,
+                categoryId: product.category_id,
+                description: product.description,
+                baseImageUrl: product.base_image_url,
+                isActive: product.is_active,
+              }}
+            />
+          </div>
+        </Panel>
 
-      <Panel title={`Variants (${variants.length})`}>
-        <div className="p-5">
-          <VariantEditor
-            version={variantsVersion}
-            productId={product.id}
-            productName={product.name}
-            attributeKeys={attributeKeys}
-            variants={variants}
-            defaultThreshold={settingsResult.data?.default_low_stock_threshold ?? 5}
-          />
-        </div>
-      </Panel>
+        <Panel
+          title={`Variants (${variants.length})`}
+          id="variants-heading"
+          description="Options customers choose from, each with its own price, SKU and stock. Stock changes go through the stock repository."
+        >
+          <div className="p-5">
+            <VariantEditor
+              version={variantsVersion}
+              productId={product.id}
+              productName={product.name}
+              attributeKeys={attributeKeys}
+              variants={variants}
+              defaultThreshold={settingsResult.data?.default_low_stock_threshold ?? 5}
+            />
+          </div>
+        </Panel>
 
-      <Panel title="Danger zone">
-        <div className="space-y-3 p-5 text-sm text-ink-soft">
-          <p>
-            Products with orders or stock history can&apos;t be deleted; untick &ldquo;Visible in the shop&rdquo; to hide
-            them instead.
-          </p>
-          <DeleteProductButton productId={product.id} productName={product.name} />
-        </div>
-      </Panel>
-    </div>
+        <Panel title="Danger zone" id="danger-heading">
+          <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="type-secondary text-ink-soft">
+              Products with orders or stock history can&apos;t be deleted. Switch off &ldquo;Visible in the shop&rdquo; to hide
+              them instead.
+            </p>
+            <DeleteProductButton productId={product.id} productName={product.name} />
+          </div>
+        </Panel>
+      </div>
+    </>
   );
 }

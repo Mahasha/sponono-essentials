@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Save, Sparkles, Trash2, X } from "lucide-react";
-import { useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Save, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { FormMessage, inputClass, labelClass } from "@/components/ui/field";
+import { FormMessage, inputClasses, labelClass } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { saveVariants } from "@/lib/actions/admin-catalog";
 import { humanizeKey } from "@/lib/format";
 import type { FieldErrors, VariantAttributes } from "@/lib/types";
@@ -20,6 +21,7 @@ import {
   skuPrefix,
   suggestSku,
 } from "@/lib/variants";
+import { ConfirmDialog } from "./confirm-dialog";
 import { ImageUpload } from "./image-upload";
 
 export type BuilderVariant = {
@@ -56,6 +58,14 @@ type Props = {
   attributeKeys: string[];
   variants: BuilderVariant[];
   defaultThreshold: number;
+};
+
+type Confirmation = {
+  title: string;
+  body: ReactNode;
+  confirmLabel: string;
+  tone: "primary" | "danger";
+  onConfirm: () => void;
 };
 
 let rowCounter = 0;
@@ -98,6 +108,11 @@ export function VariantEditor(props: Props & { version: string }) {
   );
 }
 
+/**
+ * Variant builder. Attributes (Weight, Flavour, Size, ...) are defined per
+ * product and stored with it; every variant gets a value for each, plus its
+ * own label, SKU, price, low-stock alert, photo and active flag.
+ */
 function VariantBuilder({
   productId,
   productName,
@@ -116,6 +131,7 @@ function VariantBuilder({
   const [error, setError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<FieldErrors>({});
   const [dirty, setDirty] = useState(false);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [pending, startTransition] = useTransition();
   const prefix = skuPrefix(productName);
 
@@ -144,9 +160,7 @@ function VariantBuilder({
     setDirty(true);
   }
 
-  function removeAttribute(key: string) {
-    const used = rows.some((row) => row.attributes[key]);
-    if (used && !window.confirm(`Remove "${humanizeKey(key)}" from all variants?`)) return;
+  function removeAttributeNow(key: string) {
     const nextKeys = keys.filter((entry) => entry !== key);
     setKeys(nextKeys);
     change((current) =>
@@ -156,6 +170,25 @@ function VariantBuilder({
         return refreshDerived({ ...row, attributes }, nextKeys);
       }),
     );
+  }
+
+  function removeAttribute(key: string) {
+    if (!rows.some((row) => row.attributes[key])) {
+      removeAttributeNow(key);
+      return;
+    }
+    setConfirmation({
+      title: `Remove “${humanizeKey(key)}”?`,
+      body: (
+        <p>
+          The {humanizeKey(key).toLowerCase()} value is removed from every variant, and labels and SKUs that were filled in
+          automatically are updated. Nothing is saved until you choose Save variants.
+        </p>
+      ),
+      confirmLabel: "Remove attribute",
+      tone: "danger",
+      onConfirm: () => removeAttributeNow(key),
+    });
   }
 
   function updateRow(rowKey: string, patch: Partial<Row>) {
@@ -223,20 +256,43 @@ function VariantBuilder({
     change((current) => [...current, ...additions]);
   }
 
-  function removeRow(row: Row) {
-    if (row.id) {
-      const message =
-        row.stockQuantity > 0
-          ? "This variant still has stock. Deactivate it instead, or write the stock off first."
-          : "Delete this variant when you save? Variants with order or stock history can't be deleted (deactivate them instead).";
-      if (row.stockQuantity > 0) {
-        window.alert(message);
-        return;
-      }
-      if (!window.confirm(message)) return;
-      setDeletedIds((current) => [...current, row.id!]);
+  function removeRow(row: Row, index: number) {
+    if (!row.id) {
+      change((current) => current.filter((entry) => entry.key !== row.key));
+      return;
     }
-    change((current) => current.filter((entry) => entry.key !== row.key));
+    if (row.stockQuantity > 0) {
+      setConfirmation({
+        title: "This variant still has stock",
+        body: (
+          <p>
+            {row.label || `Variant ${index + 1}`} has {row.stockQuantity} units in stock, so it can&apos;t be deleted. Deactivate
+            it instead (it stays in your stock records), or write the stock off in the stock repository first.
+          </p>
+        ),
+        confirmLabel: "Deactivate instead",
+        tone: "primary",
+        onConfirm: () => updateRow(row.key, { isActive: false }),
+      });
+      return;
+    }
+    setConfirmation({
+      title: "Delete this variant?",
+      body: (
+        <>
+          <p>
+            {row.label || `Variant ${index + 1}`} is removed when you save. Variants with order or stock history can&apos;t be
+            deleted; you&apos;ll be told when you save, and can deactivate them instead.
+          </p>
+        </>
+      ),
+      confirmLabel: "Delete variant",
+      tone: "danger",
+      onConfirm: () => {
+        setDeletedIds((current) => [...current, row.id!]);
+        change((current) => current.filter((entry) => entry.key !== row.key));
+      },
+    });
   }
 
   function move(index: number, direction: -1 | 1) {
@@ -262,54 +318,62 @@ function VariantBuilder({
     setError(null);
     setRowErrors({});
     startTransition(async () => {
-      const result = await saveVariants({
-        productId,
-        attributeKeys: keys,
-        deletedIds,
-        variants: rows.map((row) => ({
-          id: row.id,
-          sku: normalizeSku(row.sku),
-          label: row.label,
-          attributes: Object.fromEntries(keys.map((key) => [key, (row.attributes[key] ?? "").trim()])),
-          priceZar: parseNumber(row.price),
-          lowStockThreshold: row.lowStockThreshold.trim() === "" ? null : parseNumber(row.lowStockThreshold),
-          openingStock: row.id ? 0 : parseNumber(row.openingStock || "0"),
-          imageUrl: row.imageUrl,
-          isActive: row.isActive,
-        })),
-      });
+      try {
+        const result = await saveVariants({
+          productId,
+          attributeKeys: keys,
+          deletedIds,
+          variants: rows.map((row) => ({
+            id: row.id,
+            sku: normalizeSku(row.sku),
+            label: row.label,
+            attributes: Object.fromEntries(keys.map((key) => [key, (row.attributes[key] ?? "").trim()])),
+            priceZar: parseNumber(row.price),
+            lowStockThreshold: row.lowStockThreshold.trim() === "" ? null : parseNumber(row.lowStockThreshold),
+            openingStock: row.id ? 0 : parseNumber(row.openingStock || "0"),
+            imageUrl: row.imageUrl,
+            isActive: row.isActive,
+          })),
+        });
 
-      if (!result.ok) {
-        setError(result.error);
-        setRowErrors(result.fieldErrors ?? {});
-        return;
+        if (!result.ok) {
+          setError(result.error);
+          setRowErrors(result.fieldErrors ?? {});
+          return;
+        }
+        const { inserted, updated, deleted } = result.data;
+        onSaved(
+          `Variants saved: ${updated} updated, ${inserted} added${deleted ? `, ${deleted} deleted` : ""}. The shop is updated.`,
+        );
+      } catch {
+        setError("We couldn't reach the server, so nothing was saved. Check your connection and try again.");
       }
-      const { inserted, updated, deleted } = result.data;
-      onSaved(
-        `Variants saved: ${updated} updated, ${inserted} added${deleted ? `, ${deleted} deleted` : ""}. The shop is updated.`,
-      );
     });
   }
+
+  const input = (extra?: string) => inputClasses({ className: extra });
 
   return (
     <div className="space-y-6">
       {/* Attribute definitions */}
-      <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-        <p className={labelClass}>Attributes</p>
-        <p className="mb-3 text-sm text-ink-soft">
-          The options customers choose between, e.g. Weight + Flavour, or Denomination + Size.
+      <section aria-labelledby="attributes-heading" className="rounded-card border border-line bg-sand/50 p-4">
+        <h3 id="attributes-heading" className="type-label text-ink">
+          Attributes
+        </h3>
+        <p className="mb-3 type-secondary text-ink-soft">
+          The options customers choose between, for example Weight and Flavour, or Denomination and Size. Up to 5.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {keys.map((key) => (
             <span
               key={key}
-              className="inline-flex min-h-9 items-center gap-1 rounded-full bg-white pr-1 pl-3 text-sm font-semibold ring-1 ring-stone-300"
+              className="inline-flex min-h-9 items-center gap-1 rounded-full bg-white pr-1 pl-3 type-secondary font-semibold text-ink ring-1 ring-line-strong"
             >
               {humanizeKey(key)}
               <button
                 type="button"
                 onClick={() => removeAttribute(key)}
-                className="rounded-full p-1 text-ink-soft hover:bg-red-50 hover:text-red-700"
+                className="grid size-7 place-items-center rounded-full text-ink-soft hover:bg-error-soft hover:text-error"
                 aria-label={`Remove attribute ${humanizeKey(key)}`}
               >
                 <X className="size-4" aria-hidden="true" />
@@ -332,7 +396,7 @@ function VariantBuilder({
                   }
                 }}
                 placeholder="e.g. Size"
-                className={cn(inputClass, "h-9 w-36 py-1 text-sm")}
+                className={inputClasses({ size: "sm", width: "auto", className: "w-36" })}
               />
               <Button size="sm" variant="secondary" onClick={addAttribute} disabled={!newKey.trim()}>
                 <Plus className="size-4" aria-hidden="true" />
@@ -341,17 +405,17 @@ function VariantBuilder({
             </div>
           ) : null}
         </div>
-      </div>
+      </section>
 
       {/* Combination generator */}
       {keys.length > 0 ? (
-        <details className="rounded-2xl border border-gold-300 bg-gold-50 p-4">
-          <summary className="cursor-pointer font-semibold">
-            <Sparkles className="mr-1.5 inline size-4 text-gold-800" aria-hidden="true" />
+        <details className="rounded-card border border-gold-300 bg-gold-50 p-4">
+          <summary className="flex min-h-9 cursor-pointer items-center gap-2 type-label text-ink">
+            <Sparkles className="size-4 text-gold-800" aria-hidden="true" />
             Quick-add combinations
           </summary>
-          <p className="mt-2 text-sm text-ink-soft">
-            Enter comma-separated values. Every combination that doesn&apos;t exist yet is added as a new variant.
+          <p className="mt-2 type-secondary text-ink-soft">
+            Enter values separated by commas. Every combination that doesn&apos;t exist yet is added as a new variant.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {keys.map((key) => (
@@ -364,7 +428,7 @@ function VariantBuilder({
                   value={generatorValues[key] ?? ""}
                   onChange={(event) => setGeneratorValues({ ...generatorValues, [key]: event.target.value })}
                   placeholder={attributeValues(rows, key).join(", ") || "e.g. S, M, L"}
-                  className={inputClass}
+                  className={input()}
                 />
               </div>
             ))}
@@ -380,7 +444,7 @@ function VariantBuilder({
                 step="0.01"
                 value={generatorPrice}
                 onChange={(event) => setGeneratorPrice(event.target.value)}
-                className={inputClass}
+                className={input()}
               />
             </div>
             <div>
@@ -394,7 +458,7 @@ function VariantBuilder({
                 min={0}
                 value={generatorStock}
                 onChange={(event) => setGeneratorStock(event.target.value)}
-                className={inputClass}
+                className={input()}
               />
             </div>
           </div>
@@ -407,64 +471,62 @@ function VariantBuilder({
 
       {/* Variant rows */}
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-ink-soft">
+        <p className="rounded-card border border-dashed border-line-strong bg-white p-8 text-center type-secondary text-ink-soft">
           No variants yet. Add attributes above, then generate combinations or add variants one by one. A product needs at
           least one active variant to appear in the shop.
         </p>
       ) : (
-        <ol className="space-y-3">
+        <ol className="space-y-3" aria-label="Variants">
           {rows.map((row, index) => {
             const rowError = rowErrors[`row-${index}`];
+            const title = row.label || buildVariantLabel(row.attributes, keys) || `Variant ${index + 1}`;
             return (
               <li
                 key={row.key}
                 className={cn(
-                  "rounded-2xl border bg-white p-4 shadow-sm",
-                  rowError ? "border-red-400 ring-1 ring-red-300" : "border-stone-200",
-                  !row.isActive && "bg-stone-50",
+                  "rounded-card border p-4 shadow-card",
+                  rowError ? "border-error ring-1 ring-error-line" : "border-line",
+                  row.isActive ? "bg-white" : "bg-sand/50",
                 )}
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-ink-soft">#{index + 1}</span>
-                    {row.id ? (
-                      <Badge tone="neutral">In stock: {row.stockQuantity}</Badge>
-                    ) : (
-                      <Badge tone="accent">New</Badge>
-                    )}
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="type-secondary font-bold text-ink-soft">#{index + 1}</span>
+                    <span className="type-label text-ink">{title}</span>
+                    {row.id ? <Badge tone="neutral">In stock: {row.stockQuantity}</Badge> : <Badge tone="accent">New</Badge>}
                     {!row.isActive ? <Badge tone="neutral">Inactive</Badge> : null}
                   </div>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
+                    <label className="mr-2 inline-flex min-h-9 cursor-pointer items-center gap-2">
+                      <Switch checked={row.isActive} onChange={(next) => updateRow(row.key, { isActive: next })} />
+                      <span className="type-secondary font-semibold text-ink">
+                        Active<span className="sr-only sm:not-sr-only"> (sold in the shop)</span>
+                      </span>
+                      <span className="sr-only"> for variant {index + 1}</span>
+                    </label>
+                    <IconButton
+                      label={`Move variant ${index + 1} up`}
+                      size="sm"
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
-                      className="rounded-lg p-2 hover:bg-stone-100 disabled:opacity-30"
-                      aria-label={`Move variant ${index + 1} up`}
                     >
                       <ArrowUp className="size-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
+                    </IconButton>
+                    <IconButton
+                      label={`Move variant ${index + 1} down`}
+                      size="sm"
                       onClick={() => move(index, 1)}
                       disabled={index === rows.length - 1}
-                      className="rounded-lg p-2 hover:bg-stone-100 disabled:opacity-30"
-                      aria-label={`Move variant ${index + 1} down`}
                     >
                       <ArrowDown className="size-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeRow(row)}
-                      className="rounded-lg p-2 text-red-700 hover:bg-red-50"
-                      aria-label={`Remove variant ${index + 1}`}
-                    >
+                    </IconButton>
+                    <IconButton label={`Remove variant ${index + 1}`} size="sm" variant="danger" onClick={() => removeRow(row, index)}>
                       <Trash2 className="size-4" aria-hidden="true" />
-                    </button>
+                    </IconButton>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
                   {keys.map((key) => (
                     <div key={key}>
                       <label htmlFor={`${row.key}-${key}`} className={labelClass}>
@@ -477,7 +539,7 @@ function VariantBuilder({
                         onChange={(event) =>
                           updateRow(row.key, { attributes: { ...row.attributes, [key]: event.target.value } })
                         }
-                        className={inputClass}
+                        className={input()}
                       />
                     </div>
                   ))}
@@ -490,7 +552,7 @@ function VariantBuilder({
                       value={row.label}
                       onChange={(event) => updateRow(row.key, { label: event.target.value, labelEdited: true })}
                       placeholder="e.g. 1kg - Hot"
-                      className={inputClass}
+                      className={input()}
                     />
                   </div>
                   <div>
@@ -504,7 +566,8 @@ function VariantBuilder({
                         updateRow(row.key, { sku: event.target.value.toUpperCase(), skuEdited: true })
                       }
                       autoCapitalize="characters"
-                      className={cn(inputClass, "font-mono text-sm")}
+                      spellCheck={false}
+                      className={input("font-mono")}
                     />
                   </div>
                   <div>
@@ -519,7 +582,7 @@ function VariantBuilder({
                       step="0.01"
                       value={row.price}
                       onChange={(event) => updateRow(row.key, { price: event.target.value })}
-                      className={inputClass}
+                      className={input()}
                     />
                   </div>
                   <div>
@@ -534,18 +597,19 @@ function VariantBuilder({
                       value={row.lowStockThreshold}
                       onChange={(event) => updateRow(row.key, { lowStockThreshold: event.target.value })}
                       placeholder={`Default (${defaultThreshold})`}
-                      className={inputClass}
+                      className={input()}
                     />
                   </div>
                   {row.id ? (
                     <div>
                       <span className={labelClass}>Stock</span>
-                      <p className="flex min-h-11 items-center text-sm text-ink-soft">
-                        {row.stockQuantity} units ·{" "}
+                      <p className="flex min-h-11 flex-wrap items-center gap-x-2 type-secondary text-ink">
+                        <span className="font-semibold tabular-nums">{row.stockQuantity} units</span>
                         <Link
                           href={`/admin/stock?q=${encodeURIComponent(row.sku)}`}
-                          className="ml-1 font-semibold text-spice-800 hover:underline"
+                          className="inline-flex items-center gap-1 font-semibold text-spice-700 hover:text-spice-800 hover:underline"
                         >
+                          <SlidersHorizontal className="size-3.5" aria-hidden="true" />
                           Adjust stock
                         </Link>
                       </p>
@@ -562,31 +626,21 @@ function VariantBuilder({
                         min={0}
                         value={row.openingStock}
                         onChange={(event) => updateRow(row.key, { openingStock: event.target.value })}
-                        className={inputClass}
+                        className={input()}
                       />
                     </div>
                   )}
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                  <ImageUpload
-                    compact
-                    label="Variant photo (optional)"
-                    value={row.imageUrl}
-                    onChange={(url) => updateRow(row.key, { imageUrl: url })}
-                    folder={`products/${productId}/variants`}
-                  />
-                  <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
-                    <input
-                      type="checkbox"
-                      checked={row.isActive}
-                      onChange={(event) => updateRow(row.key, { isActive: event.target.checked })}
-                      className="size-5 accent-spice-700"
+                  <div className="col-span-2 md:col-span-1">
+                    <ImageUpload
+                      compact
+                      label="Variant photo (optional)"
+                      value={row.imageUrl}
+                      onChange={(url) => updateRow(row.key, { imageUrl: url })}
+                      folder={`products/${productId}/variants`}
                     />
-                    Active (sold in the shop)
-                  </label>
+                  </div>
                 </div>
-                {rowError ? <p className="mt-2 text-sm font-medium text-red-700">{rowError}</p> : null}
+                {rowError ? <p className="mt-2 type-secondary font-medium text-error">{rowError}</p> : null}
               </li>
             );
           })}
@@ -604,12 +658,20 @@ function VariantBuilder({
 
       {error ? <FormMessage tone="error">{error}</FormMessage> : null}
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-stone-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border">
+      {/* Stays above the phone tab bar while scrolling through variants. */}
+      <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 rounded-card border border-line bg-white/95 px-4 py-3 shadow-raised backdrop-blur lg:bottom-4">
         <Button variant="secondary" onClick={addRow}>
           <Plus className="size-4" aria-hidden="true" />
-          Add variant
+          <span>
+            Add<span className="sr-only sm:not-sr-only"> variant</span>
+          </span>
         </Button>
         <div className="ml-auto flex items-center gap-2">
+          {dirty ? (
+            <span className="hidden type-secondary text-ink-soft sm:inline" aria-live="polite">
+              Unsaved changes
+            </span>
+          ) : null}
           {dirty ? (
             <Button variant="ghost" onClick={reset} disabled={pending}>
               <RotateCcw className="size-4" aria-hidden="true" />
@@ -622,6 +684,20 @@ function VariantBuilder({
           </Button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmation !== null}
+        title={confirmation?.title ?? ""}
+        confirmLabel={confirmation?.confirmLabel ?? "Confirm"}
+        tone={confirmation?.tone ?? "primary"}
+        onConfirm={() => {
+          confirmation?.onConfirm();
+          setConfirmation(null);
+        }}
+        onCancel={() => setConfirmation(null)}
+      >
+        {confirmation?.body}
+      </ConfirmDialog>
     </div>
   );
 }

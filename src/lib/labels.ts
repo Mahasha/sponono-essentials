@@ -73,6 +73,19 @@ export const ORDER_STATUS_FLOW: OrderStatus[] = [
   "completed",
 ];
 
+/** Short labels for admin tables and filters. */
+export const DELIVERY_METHOD_SHORT_LABELS: Record<DeliveryMethod, string> = {
+  free_local_delivery: "Local delivery",
+  collection: "Collection",
+  outside_area_quote: "Courier",
+};
+
+export const PAYMENT_METHOD_SHORT_LABELS: Record<PaymentMethod, string> = {
+  whatsapp: "WhatsApp",
+  manual_eft: "EFT",
+  cash_on_delivery: "Cash",
+};
+
 export const STOCK_REASON_LABELS: Record<StockMovementReason, string> = {
   restock: "Restock",
   order_confirmed: "Order confirmed",
