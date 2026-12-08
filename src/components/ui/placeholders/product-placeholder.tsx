@@ -51,7 +51,7 @@ function Coat() {
         strokeWidth="2.4"
       />
       <path d="M60 34l-10 15 10 6 10-6z" className="fill-spice-100" />
-      <path d="M60 34v67" className="stroke-spice-300" strokeWidth="2" />
+      <path d="M60 34v67" className="stroke-spice-300" strokeWidth="2" fill="none" />
       <circle cx="60" cy="58" r="2.4" className="fill-spice-700" />
       <circle cx="60" cy="71" r="2.4" className="fill-spice-700" />
       <circle cx="60" cy="84" r="2.4" className="fill-spice-700" />
@@ -83,7 +83,7 @@ function Boot() {
       <rect x="45" y="26" width="17" height="9" rx="2.5" className="fill-spice-700" />
       <path d="M46 32h15v36l18 12a8 8 0 0 1 4 7v3H46z" className="fill-spice-800" />
       <path d="M43 86h41a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H43a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z" className="fill-gold-400" />
-      <path d="M49 44h9M49 52h9M49 60h9" className="stroke-gold-300" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M49 44h9M49 52h9M49 60h9" className="stroke-gold-300" strokeWidth="2.2" strokeLinecap="round" fill="none" />
     </>
   );
 }

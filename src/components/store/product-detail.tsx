@@ -95,11 +95,12 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
   ) : maxAddable <= 0 ? (
     "All available stock is in your cart"
   ) : (
-    // Stacked on phones (narrow button beside the stepper), one line from sm.
-    <span className="flex flex-col items-center leading-tight sm:flex-row sm:gap-1.5">
+    // Stacked wherever the button is narrow: phones, and tablets (md), where the
+    // purchase column sits beside the gallery. One line on sm and from lg.
+    <span className="flex flex-col items-center leading-tight whitespace-nowrap sm:flex-row sm:gap-1.5 md:flex-col md:gap-0 lg:flex-row lg:gap-1.5">
       <span>Add to cart</span>
-      <span className="text-sm font-medium sm:text-base sm:font-semibold">
-        <span className="hidden sm:inline" aria-hidden="true">
+      <span className="text-sm font-medium sm:text-base sm:font-semibold md:text-sm md:font-medium lg:text-base lg:font-semibold">
+        <span className="hidden sm:inline md:hidden lg:inline" aria-hidden="true">
           ·{" "}
         </span>
         {lineTotal}

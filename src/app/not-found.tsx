@@ -1,19 +1,27 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
+import { NotFoundMessage } from "@/components/store/not-found-message";
+import { getStoreSettings } from "@/lib/catalog";
 
 export const metadata = { title: "Page not found" };
 
-export default function NotFound() {
+// Unknown URLs render here, outside the shop layout, so the page carries its own logo bar.
+export default async function NotFound() {
+  const settings = await getStoreSettings();
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 text-center">
-      <p className="font-display text-5xl font-semibold text-spice-700">404</p>
-      <h1 className="mt-4 text-2xl font-semibold">Page not found</h1>
-      <p className="mt-2 text-ink-soft">The page you are looking for does not exist.</p>
-      <Link
-        href="/"
-        className="mt-8 inline-flex min-h-11 items-center rounded-xl bg-spice-700 px-5 font-semibold text-white hover:bg-spice-800"
-      >
-        Go to the shop
-      </Link>
-    </main>
+    <div className="flex min-h-dvh flex-col bg-cream">
+      <header className="border-b border-line">
+        <div className="page-container flex h-header items-center">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-control" aria-label={`${settings.storeName} home`}>
+            <Logo name={settings.storeName} size="sm" />
+          </Link>
+        </div>
+      </header>
+      <main id="main" className="flex flex-1 items-center py-section">
+        <div className="page-container">
+          <NotFoundMessage title="Page not found" description="The page you're looking for doesn't exist or has moved." />
+        </div>
+      </main>
+    </div>
   );
 }

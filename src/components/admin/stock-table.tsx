@@ -240,7 +240,7 @@ export function StockTable({
                         <p className="text-xs text-ink-soft">{row.categoryName}</p>
                       </td>
                       <td className={TABLE.td}>{row.label}</td>
-                      <td className={cn(TABLE.td, "font-mono text-xs whitespace-nowrap")}>{row.sku}</td>
+                      <td className={cn(TABLE.td, "type-code text-xs whitespace-nowrap")}>{row.sku}</td>
                       <td
                         className={cn(
                           TABLE.td,
@@ -303,7 +303,7 @@ export function StockTable({
                     <div className="min-w-0">
                       <p className="type-label text-ink">{row.productName}</p>
                       <p className="type-secondary text-ink-soft">{row.label}</p>
-                      <p className="font-mono text-xs text-ink-soft">{row.sku}</p>
+                      <p className="type-code text-xs text-ink-soft">{row.sku}</p>
                     </div>
                     <div className="text-right">
                       <p className={cn("text-2xl font-bold tabular-nums", out ? "text-error" : "text-ink")}>{row.stockQuantity}</p>

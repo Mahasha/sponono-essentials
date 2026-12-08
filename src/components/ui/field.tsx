@@ -8,7 +8,8 @@ const INPUT_BASE = cn(
 );
 
 const INPUT_SIZES = {
-  sm: "px-3 py-1.5 text-sm",
+  // 16px on phones: iOS Safari zooms the page when a smaller field gets focus.
+  sm: "px-3 py-1.5 text-base sm:text-sm",
   md: "px-3.5 py-2.5 text-base",
 } as const;
 

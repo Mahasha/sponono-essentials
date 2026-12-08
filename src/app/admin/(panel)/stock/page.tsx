@@ -223,7 +223,7 @@ async function MovementLog({ supabase, query }: { supabase: AdminClient; query: 
 
       {variant ? (
         <p className="flex flex-wrap items-center gap-2 type-secondary text-ink">
-          History for <strong>{variant.product_name}</strong> ({variant.label}) · <span className="font-mono">{variant.sku}</span> ·{" "}
+          History for <strong>{variant.product_name}</strong> ({variant.label}) · <span className="type-code">{variant.sku}</span> ·{" "}
           {variant.stock_quantity} in stock now
           <Link
             href={hrefWith({ variant: null })}
@@ -302,7 +302,7 @@ async function MovementLog({ supabase, query }: { supabase: AdminClient; query: 
                     <td className={cn(TABLE.td, "font-medium text-ink")}>{movement.product_variants.products?.name}</td>
                     <td className={TABLE.td}>
                       {movement.product_variants.label}
-                      <span className="block font-mono text-xs text-ink-soft">{movement.product_variants.sku}</span>
+                      <span className="block type-code text-xs text-ink-soft">{movement.product_variants.sku}</span>
                     </td>
                     <td
                       className={cn(
@@ -345,7 +345,7 @@ async function MovementLog({ supabase, query }: { supabase: AdminClient; query: 
                   <div className="min-w-0">
                     <p className="type-label text-ink">{movement.product_variants.products?.name}</p>
                     <p className="type-secondary text-ink-soft">
-                      {movement.product_variants.label} · <span className="font-mono text-xs">{movement.product_variants.sku}</span>
+                      {movement.product_variants.label} · <span className="type-code text-xs">{movement.product_variants.sku}</span>
                     </p>
                   </div>
                   <div className="text-right">

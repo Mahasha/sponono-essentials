@@ -35,7 +35,7 @@ export function TokenValue({ name, contrast: showContrast = false }: { name: str
   const cream = luminance(readTokenSafe("--color-cream"));
 
   return (
-    <span className="block font-mono text-xs text-ink-soft">
+    <span className="block type-code text-xs text-ink-soft">
       {value || "…"}
       {showContrast && own !== null && white !== null && cream !== null ? (
         <span className="block">

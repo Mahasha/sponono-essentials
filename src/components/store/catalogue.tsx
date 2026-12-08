@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Container } from "@/components/ui/container";
 import { inputClasses } from "@/components/ui/field";
@@ -174,13 +175,9 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
                   : "Try a different word or choose another category."}
             </p>
             {products.length > 0 && (trimmed || category !== ALL) ? (
-              <button
-                type="button"
-                onClick={reset}
-                className="mt-4 type-label text-spice-700 underline underline-offset-4 hover:text-spice-800"
-              >
+              <Button variant="secondary" onClick={reset} className="mt-5">
                 Show all products
-              </button>
+              </Button>
             ) : null}
           </div>
         )}

@@ -45,9 +45,10 @@ export function OrderStatusTimeline({
                 )}
               />
             ) : null}
+            {/* z-10: the next step's connector starts at this circle's centre and must pass behind it. */}
             <span
               className={cn(
-                "relative grid size-8 place-items-center rounded-full border-2 text-sm font-bold",
+                "relative z-10 grid size-8 place-items-center rounded-full border-2 text-sm font-bold",
                 done && "border-spice-700 bg-spice-700 text-white",
                 current && !done && "border-gold-500 bg-gold-400 text-ink",
                 !done && !current && "border-line-strong bg-white text-ink-soft",

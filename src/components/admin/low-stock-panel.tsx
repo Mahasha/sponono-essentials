@@ -68,7 +68,7 @@ export function LowStockPanel({ rows, total }: { rows: LowStockRow[]; total: num
                     </Link>
                   </p>
                   <p className="type-secondary text-ink-soft">{row.label}</p>
-                  <p className="font-mono text-xs text-ink-soft">{row.sku}</p>
+                  <p className="type-code text-xs text-ink-soft">{row.sku}</p>
                 </div>
                 <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                   <div className="text-right">

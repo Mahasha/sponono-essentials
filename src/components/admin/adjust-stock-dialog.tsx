@@ -139,7 +139,7 @@ function AdjustStockForm({
       <div className="flex items-center justify-between gap-3 rounded-control border border-line bg-sand/60 px-4 py-3">
         <div className="min-w-0">
           <p className="type-secondary text-ink-soft">
-            SKU <span className="font-mono text-ink">{variant.sku}</span>
+            SKU <span className="type-code text-ink">{variant.sku}</span>
           </p>
           <div className="mt-1">
             <AdminStockStatus quantity={current} threshold={variant.threshold} />

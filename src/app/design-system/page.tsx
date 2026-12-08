@@ -83,6 +83,7 @@ const TYPE_ROLES = [
   { role: "type-eyebrow", font: "DM Sans 600", spec: "12px caps", use: "Category labels", sample: "Food & Groceries" },
   { role: "type-price", font: "DM Sans 700", spec: "16px tabular", use: "Prices in lists", sample: "R 1,200.00" },
   { role: "type-price-lg", font: "DM Sans 700", spec: "30px tabular", use: "Product page price", sample: "R 50.00" },
+  { role: "type-code", font: "DM Sans", spec: "inherited size, tabular, +0.02em", use: "SKUs, slugs and codes (no monospace font)", sample: "MA-50KG-XHOT-GARLIC" },
 ];
 
 const TONES: StatusTone[] = ["neutral", "success", "warning", "error", "info", "accent"];
@@ -114,7 +115,7 @@ export default function DesignSystemPage() {
                   <span className={`size-12 shrink-0 rounded-control border border-line ${colour.swatch}`} />
                   <span className="min-w-0">
                     <span className="block type-label text-ink">{colour.name}</span>
-                    <span className="block font-mono text-xs text-ink">{colour.token}</span>
+                    <span className="block type-code text-xs text-ink">{colour.token}</span>
                     <TokenValue name={colour.token} contrast />
                     <span className="mt-1 block type-secondary text-ink-soft">{colour.use}</span>
                   </span>
@@ -135,7 +136,7 @@ export default function DesignSystemPage() {
                       <div
                         className={`h-12 rounded-control ${scale.classes[step]} ${step === scale.brandStep ? "ring-2 ring-ink ring-offset-2 ring-offset-cream" : "ring-1 ring-line ring-inset"}`}
                       />
-                      <p className="mt-1 font-mono text-xs text-ink-soft">{step}</p>
+                      <p className="mt-1 type-code text-xs text-ink-soft">{step}</p>
                     </div>
                   ))}
                 </div>
@@ -150,7 +151,7 @@ export default function DesignSystemPage() {
               {TYPE_ROLES.map((item) => (
                 <li key={item.role} className="grid gap-2 px-5 py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
                   <div>
-                    <p className="font-mono text-xs text-ink">{item.role}</p>
+                    <p className="type-code text-xs text-ink">{item.role}</p>
                     <p className="type-secondary text-ink-soft">
                       {item.font} · {item.spec}
                     </p>
@@ -202,7 +203,7 @@ export default function DesignSystemPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element -- static brand files shown as-is */}
                     <img src={`/brand/${file}`} alt="" className="max-h-full max-w-full" />
                   </div>
-                  <figcaption className="mt-1 truncate font-mono text-xs text-ink-soft">{file}</figcaption>
+                  <figcaption className="mt-1 truncate type-code text-xs text-ink-soft">{file}</figcaption>
                 </figure>
               ))}
             </div>
@@ -386,7 +387,7 @@ export default function DesignSystemPage() {
                 >
                   <ProductImage src={null} productSlug="mango-atchar" alt="Mango Atchar thumbnail" sizes={size} />
                 </div>
-                <p className="mt-1 font-mono text-xs text-ink-soft">{size}</p>
+                <p className="mt-1 type-code text-xs text-ink-soft">{size}</p>
               </div>
             ))}
             <p className="type-secondary text-ink-soft">Readable at cart and admin thumbnail sizes.</p>
@@ -415,7 +416,7 @@ export default function DesignSystemPage() {
             </Card>
             <Card padding="md" className="type-secondary text-ink-soft">
               <p className="type-label text-ink">Layout tokens</p>
-              <ul className="mt-2 space-y-1 font-mono text-xs">
+              <ul className="mt-2 space-y-1 type-code text-xs">
                 {["--spacing-header", "--spacing-gutter", "--spacing-section", "--container-narrow", "--container-page", "--container-admin", "--breakpoint-sm", "--breakpoint-md", "--breakpoint-lg", "--breakpoint-xl"].map((token) => (
                   <li key={token} className="flex justify-between gap-3">
                     <span className="text-ink">{token}</span>
@@ -470,7 +471,7 @@ function Sample({ label, className }: { label: string; className: string }) {
   return (
     <div className="text-center">
       <div className={`size-12 border border-line bg-sand ${className}`} />
-      <p className="mt-1 font-mono text-xs text-ink-soft">{label}</p>
+      <p className="mt-1 type-code text-xs text-ink-soft">{label}</p>
     </div>
   );
 }

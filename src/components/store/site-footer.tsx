@@ -24,8 +24,8 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
 
   return (
     <footer className="surface-inverse mt-section border-t border-spice-900 bg-spice-800 text-cream">
-      <Container className="grid gap-10 py-section sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2 lg:col-span-1">
+      <Container className="grid gap-10 py-section sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
           <Logo name={settings.storeName} size="md" tone="inverse" />
           <p className="mt-4 max-w-xs type-secondary text-spice-100">
             {settings.tagline ?? "Everyday essentials. Close to home."}
@@ -43,7 +43,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
 
         <FooterColumn title="Customer care">
           <li>
-            <Link href="/track" className="inline-flex items-center gap-2 hover:text-gold-300">
+            <Link href="/track" className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300">
               <PackageSearch className="size-4" aria-hidden="true" />
               Track your order
             </Link>
@@ -54,7 +54,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
                 href={`https://wa.me/${settings.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-gold-300"
+                className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300"
               >
                 <MessageCircle className="size-4" aria-hidden="true" />
                 WhatsApp {formatSaPhone(`+${settings.whatsappNumber}`)}
@@ -62,20 +62,20 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
             </li>
           ) : null}
           {payments.length > 0 ? (
-            <li className="type-secondary text-spice-100">Pay by {joinWithAnd(payments as string[])}.</li>
+            <li className="py-1 type-secondary text-spice-100">Pay by {joinWithAnd(payments as string[])}.</li>
           ) : null}
         </FooterColumn>
 
         <FooterColumn title="Delivery">
-          <li className="flex items-start gap-2">
+          <li className="flex items-start gap-2 py-1">
             <Truck className="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />
             <span>Free delivery around {settings.freeDeliveryArea}</span>
           </li>
-          <li className="flex items-start gap-2">
+          <li className="flex items-start gap-2 py-1">
             <MapPin className="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />
             <span>Collection available in {settings.freeDeliveryArea}</span>
           </li>
-          <li className="type-secondary text-spice-100">Courier quotes on request for other areas.</li>
+          <li className="py-1 type-secondary text-spice-100">Courier quotes on request for other areas.</li>
         </FooterColumn>
       </Container>
 
@@ -95,7 +95,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
   return (
     <div>
       <h2 className="type-eyebrow text-gold-300">{title}</h2>
-      <ul className="mt-3 space-y-2 text-sm font-medium">{children}</ul>
+      <ul className="mt-2 space-y-1 text-sm font-medium">{children}</ul>
     </div>
   );
 }
@@ -103,7 +103,8 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ href, children }: { href: string; children: string }) {
   return (
     <li>
-      <Link href={href} className="hover:text-gold-300">
+      {/* 32px tall rows: comfortable to tap on phones without spreading the list out. */}
+      <Link href={href} className="inline-flex min-h-8 items-center hover:text-gold-300">
         {children}
       </Link>
     </li>

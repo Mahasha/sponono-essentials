@@ -96,7 +96,7 @@ function CategoryRow({ category }: { category: AdminCategory }) {
             <Badge tone={active ? "success" : "neutral"}>{active ? "Visible" : "Hidden"}</Badge>
           </div>
           <p className="mt-0.5 type-secondary text-ink-soft">
-            <span className="font-mono">/{category.slug}</span> · {category.productCount} product
+            <span className="type-code">/{category.slug}</span> · {category.productCount} product
             {category.productCount === 1 ? "" : "s"} · position {category.displayOrder}
           </p>
           {category.description ? <p className="mt-1 type-secondary text-ink">{category.description}</p> : null}

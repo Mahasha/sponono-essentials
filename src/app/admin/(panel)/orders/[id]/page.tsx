@@ -206,7 +206,7 @@ async function OrderContent({ params }: Pick<PageProps<"/admin/orders/[id]">, "p
                           <p className="text-xs text-ink-soft">{item.variant_label_snapshot}</p>
                         </td>
                         <td className={TABLE.td}>
-                          <span className="font-mono text-xs">{item.product_variants?.sku ?? "—"}</span>
+                          <span className="type-code text-xs">{item.product_variants?.sku ?? "—"}</span>
                           {item.product_variants ? (
                             <p className="text-xs text-ink-soft">{item.product_variants.stock_quantity} in stock now</p>
                           ) : null}
@@ -234,7 +234,7 @@ async function OrderContent({ params }: Pick<PageProps<"/admin/orders/[id]">, "p
                     </p>
                     {item.product_variants ? (
                       <p className="text-xs text-ink-soft">
-                        <span className="font-mono">{item.product_variants.sku}</span> · {item.product_variants.stock_quantity} in stock now
+                        <span className="type-code">{item.product_variants.sku}</span> · {item.product_variants.stock_quantity} in stock now
                       </p>
                     ) : null}
                   </li>
@@ -296,7 +296,7 @@ async function OrderContent({ params }: Pick<PageProps<"/admin/orders/[id]">, "p
                       <span className="text-ink">
                         {movement.product_variants?.products?.name} ({movement.product_variants?.label})
                       </span>
-                      <span className="font-mono text-xs text-ink-soft">{movement.product_variants?.sku}</span>
+                      <span className="type-code text-xs text-ink-soft">{movement.product_variants?.sku}</span>
                     </span>
                     <span className="text-ink-soft">
                       <strong className={movement.change_amount < 0 ? "text-error" : "text-success"}>

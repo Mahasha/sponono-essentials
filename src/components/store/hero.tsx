@@ -49,7 +49,8 @@ export function Hero({ settings, categories }: { settings: PublicStoreSettings; 
             ) : null}
           </div>
 
-          <ul className="mt-8 grid gap-x-6 gap-y-3 border-t border-line pt-6 text-sm sm:grid-cols-3">
+          {/* Items keep their natural width and wrap as a whole, so a long delivery area never splits one. */}
+          <ul className="mt-8 flex flex-col gap-3 border-t border-line pt-6 text-sm sm:flex-row sm:flex-wrap sm:gap-x-6">
             <TrustItem icon={<Truck className="size-5" aria-hidden="true" />}>Free local delivery</TrustItem>
             <TrustItem icon={<Store className="size-5" aria-hidden="true" />}>Collection in {settings.freeDeliveryArea}</TrustItem>
             <TrustItem icon={<PackageSearch className="size-5" aria-hidden="true" />}>Track your order</TrustItem>

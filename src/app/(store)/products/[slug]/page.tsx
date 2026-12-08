@@ -48,9 +48,9 @@ function ProductSkeleton() {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
         <div className="aspect-square rounded-media bg-sand" />
         <div className="space-y-4">
-          <div className="h-4 w-32 rounded bg-sand" />
-          <div className="h-9 w-3/4 rounded bg-sand" />
-          <div className="h-9 w-40 rounded bg-sand" />
+          <div className="h-4 w-32 rounded-full bg-sand" />
+          <div className="h-9 w-3/4 rounded-control bg-sand" />
+          <div className="h-9 w-40 rounded-control bg-sand" />
           <div className="flex gap-2 pt-6">
             <div className="h-11 w-20 rounded-full bg-sand" />
             <div className="h-11 w-20 rounded-full bg-sand" />

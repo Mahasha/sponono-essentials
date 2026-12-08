@@ -381,7 +381,8 @@ function VariantBuilder({
             </span>
           ))}
           {keys.length < 5 ? (
-            <div className="flex items-center gap-2">
+            // Fills the row on narrow phones (the field shrinks beside the button); a fixed 9rem field from sm.
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <label htmlFor="new-attribute" className="sr-only">
                 New attribute name
               </label>
@@ -396,7 +397,7 @@ function VariantBuilder({
                   }
                 }}
                 placeholder="e.g. Size"
-                className={inputClasses({ size: "sm", width: "auto", className: "w-36" })}
+                className={inputClasses({ size: "sm", className: "min-w-0 sm:w-36" })}
               />
               <Button size="sm" variant="secondary" onClick={addAttribute} disabled={!newKey.trim()}>
                 <Plus className="size-4" aria-hidden="true" />
@@ -567,7 +568,7 @@ function VariantBuilder({
                       }
                       autoCapitalize="characters"
                       spellCheck={false}
-                      className={input("font-mono")}
+                      className={input("type-code")}
                     />
                   </div>
                   <div>
