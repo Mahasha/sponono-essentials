@@ -1,0 +1,11 @@
+# Netlify build settings. Next.js runs through Netlify's OpenNext adapter,
+# which Netlify installs automatically at build time.
+# Environment variables (Supabase URL and publishable key, site URL) are set in
+# the Netlify UI: Project configuration > Environment variables.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Matches "engines" in package.json (Node 22 or newer).
+  NODE_VERSION = "22"

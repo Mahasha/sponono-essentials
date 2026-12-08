@@ -106,7 +106,7 @@ Add product photos from **Products**.
 
 ## Deploying
 
-Deploy to Vercel (or any Node.js host) and set the same environment variables for **both build and runtime**. With Cache Components the home page and product pages are prerendered from Supabase during `next build`, so the build must be able to reach your project. Admin pages, checkout results and tracking always run at request time.
+The shop is set up for **Netlify**: `netlify.toml` holds the build settings, and Netlify adds its Next.js adapter automatically. Vercel or any Node.js host also works. Wherever you deploy, set the same environment variables for **both build and runtime**. With Cache Components the home page and product pages are prerendered from Supabase during `next build`, so the build must be able to reach your project. Admin pages, checkout results and tracking always run at request time.
 
 Storefront data is cached (`'use cache'`, tags `catalog` and `store-settings`). Every change made in `/admin` calls `updateTag()`, so the shop updates immediately. Edits made directly in the Supabase dashboard bypass that and appear once the cache revalidates: about a minute for products and stock, up to an hour for store settings.
 
