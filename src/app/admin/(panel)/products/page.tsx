@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
+import { Package, Plus } from "lucide-react";
+import { EmptyState } from "@/components/admin/admin-ui";
 import { PageHeader, PanelSkeleton } from "@/components/admin/page-header";
 import { ProductsTable, type AdminProductRow } from "@/components/admin/products-table";
 import { ButtonLink } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/admin/auth";
+import { getStoreSettings } from "@/lib/catalog";
+import { getStockStatus } from "@/lib/stock";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -13,7 +16,7 @@ export default function ProductsPage() {
     <>
       <PageHeader
         title="Products & variants"
-        description="Add products, upload photos and build variants with their own prices, SKUs and stock."
+        description="Add products, upload photos, build variants with their own prices and SKUs, and choose what's visible in the shop."
         actions={
           <ButtonLink href="/admin/products/new">
             <Plus className="size-4" aria-hidden="true" />
@@ -29,12 +32,12 @@ export default function ProductsPage() {
 }
 
 async function ProductsContent() {
-  const { supabase } = await requireAdmin();
+  const [{ supabase }, settings] = await Promise.all([requireAdmin(), getStoreSettings()]);
   const [productsResult, categoriesResult] = await Promise.all([
     supabase
       .from("products")
       .select(
-        "id, name, slug, category_id, base_image_url, is_active, categories(name), product_variants(price_zar, stock_quantity, is_active, image_url)",
+        "id, name, slug, category_id, base_image_url, is_active, categories(name), product_variants(price_zar, stock_quantity, low_stock_threshold, is_active, image_url)",
       )
       .order("name"),
     supabase.from("categories").select("id, name").order("display_order").order("name"),
@@ -45,6 +48,11 @@ async function ProductsContent() {
   const products: AdminProductRow[] = productsResult.data.map((product) => {
     const variants = product.product_variants;
     const prices = variants.map((variant) => Number(variant.price_zar));
+    const statuses = variants
+      .filter((variant) => variant.is_active)
+      .map((variant) =>
+        getStockStatus(variant.stock_quantity, variant.low_stock_threshold ?? settings.defaultLowStockThreshold),
+      );
     return {
       id: product.id,
       name: product.name,
@@ -58,18 +66,19 @@ async function ProductsContent() {
       minPrice: prices.length ? Math.min(...prices) : null,
       maxPrice: prices.length ? Math.max(...prices) : null,
       totalStock: variants.reduce((sum, variant) => sum + variant.stock_quantity, 0),
+      lowCount: statuses.filter((status) => status === "low_stock").length,
+      outCount: statuses.filter((status) => status === "out_of_stock").length,
     };
   });
 
   if (products.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-        <p className="font-semibold">No products yet</p>
-        <p className="mt-1 text-sm text-ink-soft">Create your first product, then add its variants.</p>
-        <ButtonLink href="/admin/products/new" className="mt-4">
-          New product
-        </ButtonLink>
-      </div>
+      <EmptyState
+        icon={<Package className="size-6" aria-hidden="true" />}
+        title="No products yet"
+        description="Create your first product, then add its variants."
+        action={<ButtonLink href="/admin/products/new">New product</ButtonLink>}
+      />
     );
   }
 

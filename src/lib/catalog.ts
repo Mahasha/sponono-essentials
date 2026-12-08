@@ -7,6 +7,7 @@ import type {
   Catalog,
   CatalogCategory,
   CatalogVariant,
+  NavCategory,
   ProductDetail,
   ProductSummary,
   PublicStoreSettings,
@@ -122,7 +123,8 @@ export async function getCatalog(): Promise<Catalog> {
     products.some((product) => product.categoryId === category.id),
   );
 
-  return { categories, products };
+  // Every active category, including ones without products yet, for navigation.
+  return { categories, products, allCategories: categoriesResult.data };
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
@@ -193,4 +195,17 @@ export async function getActiveProductSlugs(): Promise<string[]> {
 
   const { products } = await getCatalog();
   return products.map((product) => product.slug);
+}
+
+/** Active categories (including empty ones) with their product counts, for navigation and category cards. */
+export async function getNavCategories(): Promise<NavCategory[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const { allCategories, products } = await getCatalog();
+  return allCategories.map((category) => ({
+    ...category,
+    productCount: products.filter((product) => product.categoryId === category.id).length,
+  }));
 }

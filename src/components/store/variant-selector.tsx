@@ -5,6 +5,17 @@ import { humanizeKey } from "@/lib/format";
 import type { CatalogVariant, VariantAttributes } from "@/lib/types";
 import { attributeValues, matchesSelection } from "@/lib/variants";
 
+type PillState = "selected" | "available" | "outOfStock" | "otherCombination";
+
+// One complete class set per state, so states never compete for the same property.
+// Out of stock is struck through and dashed (not colour alone).
+const PILL_STATES: Record<PillState, string> = {
+  selected: "border-spice-700 bg-spice-700 text-white shadow-control",
+  available: "border-line-strong bg-white text-ink hover:border-spice-700 hover:text-spice-800",
+  outOfStock: "border-dashed border-line-strong bg-white text-ink-soft line-through decoration-1 hover:border-spice-700",
+  otherCombination: "border-dashed border-line bg-white text-ink-soft hover:border-line-strong hover:text-ink",
+};
+
 type VariantSelectorProps = {
   productId: string;
   attributeKeys: string[];
@@ -26,7 +37,7 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
         const groupName = `${productId}-${key}`;
         return (
           <fieldset key={key}>
-            <legend className="mb-2 text-sm font-semibold text-ink">
+            <legend className="mb-2 type-label text-ink">
               {humanizeKey(key)}
               {selection[key] ? <span className="font-normal text-ink-soft">: {selection[key]}</span> : null}
             </legend>
@@ -38,6 +49,13 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                 const combinable = candidates.length > 0;
                 const inStock = candidates.some((variant) => variant.stockQuantity > 0);
                 const checked = selection[key] === value;
+                const state: PillState = checked
+                  ? "selected"
+                  : !combinable
+                    ? "otherCombination"
+                    : inStock
+                      ? "available"
+                      : "outOfStock";
                 const id = `${groupName}-${value}`.replace(/[^a-zA-Z0-9_-]/g, "_");
 
                 return (
@@ -55,17 +73,13 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                       htmlFor={id}
                       className={cn(
                         "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors select-none",
-                        "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-400",
-                        checked
-                          ? "border-spice-700 bg-spice-700 text-white shadow-sm"
-                          : "border-stone-300 bg-white text-ink hover:border-spice-600",
-                        !checked && (!combinable || !inStock) && "border-dashed text-ink-soft",
-                        !checked && combinable && !inStock && "line-through decoration-1",
+                        "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
+                        PILL_STATES[state],
                       )}
                     >
                       {value}
-                      {!checked && combinable && !inStock ? <span className="sr-only"> (out of stock)</span> : null}
-                      {!checked && !combinable ? <span className="sr-only"> (other options will change)</span> : null}
+                      {state === "outOfStock" ? <span className="sr-only"> (out of stock)</span> : null}
+                      {state === "otherCombination" ? <span className="sr-only"> (other options will change)</span> : null}
                     </label>
                   </div>
                 );

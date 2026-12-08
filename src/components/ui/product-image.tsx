@@ -1,40 +1,55 @@
+"use client";
+
 import Image from "next/image";
-import { initials } from "@/lib/format";
+import { useState } from "react";
 import { cn } from "./cn";
+import { ProductPlaceholder } from "./placeholders/product-placeholder";
 
 /**
- * Product photo that fills its (relatively positioned) parent, or a warm
- * branded placeholder when no photo has been uploaded yet.
+ * Product photo that fills its (relatively positioned, sized) parent.
+ *
+ * - Photos come from Supabase Storage via next/image and are scaled with
+ *   object-contain on a white frame, so packshots are never cropped and every
+ *   frame keeps the same proportions.
+ * - When there is no photo, or the photo fails to load (for example it was
+ *   deleted from Storage), a branded placeholder chosen by the product slug is
+ *   shown instead. Uploading a photo replaces it with no data change.
  */
 export function ProductImage({
   src,
   alt,
   sizes,
   preload,
+  loading,
+  productSlug,
   className,
 }: {
   src: string | null;
   alt: string;
   sizes: string;
   preload?: boolean;
+  loading?: "eager" | "lazy";
+  /** Picks the placeholder motif. Ignored while a photo is shown. */
+  productSlug?: string;
   className?: string;
 }) {
-  if (src) {
-    return <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className={cn("object-cover", className)} />;
+  // The URL that failed, so a different photo (e.g. another variant) still gets a try.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (src && src !== failedSrc) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        preload={preload}
+        loading={loading}
+        onError={() => setFailedSrc(src)}
+        className={cn("bg-white object-contain p-[6%]", className)}
+      />
+    );
   }
 
-  return (
-    <div
-      role="img"
-      aria-label={alt}
-      className={cn(
-        "absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gold-200 via-gold-100 to-spice-200",
-        className,
-      )}
-    >
-      <span className="font-display text-4xl font-semibold text-spice-800/80" aria-hidden="true">
-        {initials(alt)}
-      </span>
-    </div>
-  );
+  return <ProductPlaceholder slug={productSlug} alt={alt} className={className} />;
 }

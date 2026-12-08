@@ -172,6 +172,11 @@ export function useCartItems(): CartItem[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+/** Line total in whole cents, so R 0.10 x 3 stays R 0.30. */
+export function lineTotal(line: Pick<CartItem, "unitPrice" | "quantity">): number {
+  return (Math.round(line.unitPrice * 100) * line.quantity) / 100;
+}
+
 export function cartTotals(lines: CartItem[]): { count: number; subtotal: number } {
   let count = 0;
   let cents = 0;

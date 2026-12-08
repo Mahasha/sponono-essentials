@@ -1,19 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, Lora } from "next/font/google";
 import { cacheLife, cacheTag } from "next/cache";
 import { SETTINGS_TAG } from "@/lib/cache-tags";
 import { getStoreSettings } from "@/lib/catalog";
 import "./globals.css";
 
-const bodyFont = Plus_Jakarta_Sans({
+// Brand typefaces (variable fonts, self-hosted by next/font). The metric-matched
+// fallbacks next/font generates keep layout shift low while the fonts load.
+// DM Sans: body text, navigation, buttons, forms and the admin interface.
+const bodyFont = DM_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-const displayFont = Fraunces({
+// Lora: headings and editorial text.
+const headingFont = Lora({
   subsets: ["latin"],
-  variable: "--font-display-serif",
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -40,12 +44,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#8c3415",
+  // Warm Cream (--color-cream), so the phone's browser bar matches the header.
+  themeColor: "#fff8ee",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-ZA" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="en-ZA" className={`${bodyFont.variable} ${headingFont.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

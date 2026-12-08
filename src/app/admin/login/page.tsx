@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/admin/login-form";
+import { Logo } from "@/components/brand/logo";
+import { Card } from "@/components/ui/card";
 import { getAdminSession } from "@/lib/admin/auth";
 import { getStoreSettings } from "@/lib/catalog";
 
@@ -15,29 +17,27 @@ export default async function AdminLoginPage() {
   const settings = await getStoreSettings();
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-spice-800 px-4 py-12">
-      <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl sm:p-8">
-        <div className="mb-6 text-center">
-          <span
-            aria-hidden="true"
-            className="mx-auto grid size-12 place-items-center rounded-2xl bg-spice-700 font-display text-2xl font-bold text-gold-300"
-          >
-            {settings.storeName.charAt(0).toUpperCase()}
-          </span>
-          <h1 className="mt-4 font-display text-2xl font-semibold">{settings.storeName}</h1>
-          <p className="text-sm text-ink-soft">Sign in to manage orders and stock</p>
+    <main className="flex min-h-dvh items-center justify-center bg-spice-800 px-gutter py-12">
+      <Card padding="lg" className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <Logo name={settings.storeName} layout="stacked" size="sm" />
+          <h1 className="mt-5 type-section text-ink">Admin sign in</h1>
+          <p className="mt-1 type-secondary text-ink-soft">Sign in to manage orders and stock</p>
         </div>
         {/* Part of the static shell, so it works before (or without) JavaScript. */}
         <LoginForm />
         <Suspense fallback={null}>
           <RedirectIfSignedIn />
         </Suspense>
-        <p className="mt-6 text-center text-sm">
-          <Link href="/" className="font-semibold text-spice-800 hover:underline">
+        <p className="mt-4 text-center type-secondary">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center font-semibold text-spice-700 hover:text-spice-800 hover:underline"
+          >
             Back to the shop
           </Link>
         </p>
-      </div>
+      </Card>
     </main>
   );
 }

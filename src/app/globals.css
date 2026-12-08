@@ -1,39 +1,176 @@
 @import "tailwindcss";
 
-/* Fonts come from next/font (see src/app/layout.tsx). */
+/*
+ * Sponono Essentials design system
+ * --------------------------------
+ * All design tokens live in this file. Components use the Tailwind utilities
+ * these tokens generate (bg-spice-700, text-ink-soft, rounded-card, ...), never
+ * hex values or arbitrary colours.
+ *
+ * Styling rules (no class-merging library is used, so these prevent conflicts):
+ *  1. Shared components own their look: colour, border, radius, shadow,
+ *     padding, height, type and display.
+ *  2. `className` on a shared component is for outside layout only: margin,
+ *     flex/grid placement, and width when the component is fluid.
+ *  3. Need a different look? Add a variant, size or tone prop instead of
+ *     overriding classes.
+ *  4. Variant, size and base class maps never set the same property.
+ *  5. Responsive visibility goes on a wrapper element, not on the component.
+ *  6. Headings use exactly one `type-*` role and no extra size, weight,
+ *     line-height or letter-spacing utilities. Colour is set separately.
+ *
+ * Component states:
+ *  hover    one step darker (spice-700 -> 800), or a sand fill for neutral controls
+ *  pressed  two steps darker (spice-900), gold-500 for gold
+ *  focus    2px outline in --color-focus with a 2px offset (gold inside
+ *           `surface-inverse` sections)
+ *  disabled 60% opacity and a not-allowed cursor; inputs get a sand fill
+ *  selected spice-700 fill with white text, or a spice-50 fill with a spice-700 ring
+ *  invalid  error border plus an error message linked with aria-describedby
+ */
+
+/* Fonts come from next/font (see src/app/layout.tsx): Lora and DM Sans. */
 @theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
 }
 
-/* Warm, high-contrast palette: chilli/paprika "spice" and turmeric "gold". */
-@theme {
-  --color-cream: #fffaf2;
-  --color-sand: #f5ead9;
-  --color-ink: #1f1410;
-  --color-ink-soft: #57463c;
+/* `static` keeps every token available as a CSS variable, even when unused. */
+@theme static {
+  /* Breakpoints (Tailwind defaults, listed so they are part of the system). */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
 
-  --color-spice-50: #fdf3ec;
-  --color-spice-100: #fbe2d1;
-  --color-spice-200: #f6c09d;
-  --color-spice-300: #ef9866;
-  --color-spice-400: #e4703a;
-  --color-spice-500: #cf5520;
-  --color-spice-600: #b04318;
-  --color-spice-700: #8c3415;
-  --color-spice-800: #702b15;
-  --color-spice-900: #4b1c0f;
+  /* Neutrals. Brand colours are exact; "derived" values are mixed from them. */
+  --color-cream: #fff8ee; /* Warm Cream: page background */
+  --color-white: #ffffff; /* White: cards, panels, inputs */
+  --color-sand: #f5ece0; /* derived (Warm Cream + Border): subtle fills, skeletons */
+  --color-line: #e8ddd0; /* Border: dividers and card borders (decorative) */
+  --color-line-strong: #9b8d82; /* derived: input and control borders, 3:1 on white */
+  --color-ink: #33251f; /* Deep Charcoal: text */
+  --color-ink-soft: #76665c; /* Muted Text: secondary text, placeholders */
 
-  --color-gold-50: #fffaeb;
-  --color-gold-100: #fef0c7;
-  --color-gold-200: #fde08a;
-  --color-gold-300: #fbcb4d;
-  --color-gold-400: #f6b324;
-  --color-gold-500: #e4940b;
-  --color-gold-600: #c27006;
-  --color-gold-700: #9b4f09;
-  --color-gold-800: #7e3f0f;
-  --color-gold-900: #683410;
+  /* Spice Brown: primary actions, navigation, links. Brand colour = spice-700. */
+  --color-spice-50: #fff5f2;
+  --color-spice-100: #fce9e3;
+  --color-spice-200: #eed6cf;
+  --color-spice-300: #dcbeb4;
+  --color-spice-400: #cba69a;
+  --color-spice-500: #b18273;
+  --color-spice-600: #955b49;
+  --color-spice-700: #78351f;
+  --color-spice-800: #62240e;
+  --color-spice-900: #4f1501;
+  --color-spice-950: #300800;
+
+  /* Mango Gold: selective highlights. Brand colour = gold-400. Never as text on light backgrounds. */
+  --color-gold-50: #fff9ee;
+  --color-gold-100: #fef0d7;
+  --color-gold-200: #fee1ad;
+  --color-gold-300: #f9cd79;
+  --color-gold-400: #f5b82e;
+  --color-gold-500: #d39b06;
+  --color-gold-600: #ac7e03;
+  --color-gold-700: #866101;
+  --color-gold-800: #694b02;
+  --color-gold-900: #503903;
+  --color-gold-950: #302101;
+
+  /* Terracotta: warm accents, patterns, illustration. Brand colour = terracotta-300. */
+  --color-terracotta-50: #fff1e9;
+  --color-terracotta-100: #f8e2d4;
+  --color-terracotta-200: #eac6af;
+  --color-terracotta-300: #d9a17d;
+  --color-terracotta-400: #c7916e;
+  --color-terracotta-500: #ac7958;
+  --color-terracotta-600: #8f6040;
+  --color-terracotta-700: #734729;
+  --color-terracotta-800: #5e3517;
+  --color-terracotta-900: #4b2507;
+  --color-terracotta-950: #2e1201;
+
+  /* Olive Green: botanical accents and informational states. Brand colour = olive-600. */
+  --color-olive-50: #f3f9f1;
+  --color-olive-100: #e8efe5;
+  --color-olive-200: #d4ddd1;
+  --color-olive-300: #bac6b5;
+  --color-olive-400: #a0af9b;
+  --color-olive-500: #7a8e73;
+  --color-olive-600: #526b49;
+  --color-olive-700: #3c5334;
+  --color-olive-800: #2c4124;
+  --color-olive-900: #1e3216;
+  --color-olive-950: #0b1d04;
+
+  /* Status. Base = text, icons and borders; -soft = background; -line = ring. */
+  --color-success: #286c43;
+  --color-success-soft: #edf3ef;
+  --color-success-line: #bed1c3;
+  --color-warning: #a65b12;
+  --color-warning-soft: #f9f2ed;
+  --color-warning-line: #e6cdbb;
+  --color-error: #b42318;
+  --color-error-soft: #fceeec;
+  --color-error-line: #f0c1b9;
+  --color-info: var(--color-olive-600);
+  --color-info-soft: var(--color-olive-50);
+  --color-info-line: var(--color-olive-200);
+
+  /* Channel colour: darker than WhatsApp's brand green so white text passes contrast. */
+  --color-whatsapp: #1b7a48;
+  --color-whatsapp-hover: #15653b;
+
+  /* Focus ring. Switched to gold inside `surface-inverse` sections. */
+  --color-focus: var(--color-spice-700);
+
+  /* Spacing: Tailwind's 4px scale (p-1 = 4px, p-4 = 16px) plus named layout values. */
+  --spacing-header: 4rem; /* sticky header height: top-header, h-header, scroll-mt-header */
+  --spacing-gutter: 1rem; /* page side padding on phones */
+  --spacing-gutter-wide: 1.5rem; /* page side padding from the sm breakpoint */
+  --spacing-section: 3rem; /* vertical space between page sections */
+  --spacing-section-wide: 4.5rem;
+
+  /* Container widths: max-w-narrow, max-w-page, max-w-admin. */
+  --container-narrow: 48rem;
+  --container-page: 72rem;
+  --container-admin: 80rem;
+
+  /* Radius: rounded-control, rounded-card, rounded-media (pills use rounded-full). */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-media: 1.25rem;
+
+  /* Shadows, tinted with Deep Charcoal (51 37 31). */
+  --shadow-control: 0 1px 2px 0 rgb(51 37 31 / 0.06);
+  --shadow-card: 0 1px 2px 0 rgb(51 37 31 / 0.05), 0 2px 6px -2px rgb(51 37 31 / 0.06);
+  --shadow-raised: 0 8px 20px -6px rgb(51 37 31 / 0.14), 0 2px 4px -2px rgb(51 37 31 / 0.06);
+  --shadow-overlay: 0 24px 48px -12px rgb(51 37 31 / 0.28);
+
+  /* Typography roles, used by the type-* utilities below. "-lg" applies from sm. */
+  --type-heading-weight: 600;
+  --type-tracking-tight: -0.015em;
+  --type-tracking-wide: 0.08em;
+  --type-hero-size: 2.5rem;
+  --type-hero-size-lg: 3.5rem;
+  --type-hero-leading: 1.08;
+  --type-page-size: 1.75rem;
+  --type-page-size-lg: 2.125rem;
+  --type-page-leading: 1.15;
+  --type-section-size: 1.375rem;
+  --type-section-size-lg: 1.625rem;
+  --type-section-leading: 1.25;
+  --type-card-size: 1.125rem;
+  --type-card-leading: 1.35;
+  --type-body-size: 1rem;
+  --type-body-leading: 1.65;
+  --type-secondary-size: 0.875rem;
+  --type-secondary-leading: 1.5;
+  --type-label-size: 0.875rem;
+  --type-label-leading: 1.4;
+  --type-eyebrow-size: 0.75rem;
 }
 
 @layer base {
@@ -49,12 +186,17 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-gold-400);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
+  ::selection {
+    background-color: var(--color-gold-200);
+    color: var(--color-ink);
+  }
+
   dialog::backdrop {
-    background: rgb(31 20 16 / 0.55);
+    background: rgb(51 37 31 / 0.55);
   }
 
   /* Stop the page scrolling behind an open drawer or modal. */
@@ -63,16 +205,273 @@
   }
 }
 
-@utility page-container {
-  width: 100%;
-  max-width: 72rem;
-  margin-inline: auto;
-  padding-inline: 1rem;
+/* ---- Typography roles ---------------------------------------------------------- */
+/* Lora: hero, page, section and card headings. DM Sans: everything else. */
+
+@utility type-hero {
+  font-family: var(--font-display);
+  font-size: var(--type-hero-size);
+  line-height: var(--type-hero-leading);
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-tracking-tight);
+  text-wrap: balance;
 
   @media (width >= 40rem) {
-    padding-inline: 1.5rem;
+    font-size: var(--type-hero-size-lg);
   }
 }
+
+@utility type-page {
+  font-family: var(--font-display);
+  font-size: var(--type-page-size);
+  line-height: var(--type-page-leading);
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-tracking-tight);
+  text-wrap: balance;
+
+  @media (width >= 40rem) {
+    font-size: var(--type-page-size-lg);
+  }
+}
+
+@utility type-section {
+  font-family: var(--font-display);
+  font-size: var(--type-section-size);
+  line-height: var(--type-section-leading);
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-tracking-tight);
+
+  @media (width >= 40rem) {
+    font-size: var(--type-section-size-lg);
+  }
+}
+
+@utility type-card {
+  font-family: var(--font-display);
+  font-size: var(--type-card-size);
+  line-height: var(--type-card-leading);
+  font-weight: var(--type-heading-weight);
+}
+
+/* Interface headings (panels, tables, dashboard) in DM Sans. */
+@utility type-ui-heading {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-label-leading);
+  font-weight: 600;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  font-weight: 400;
+}
+
+@utility type-secondary {
+  font-family: var(--font-sans);
+  font-size: var(--type-secondary-size);
+  line-height: var(--type-secondary-leading);
+  font-weight: 400;
+}
+
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-leading);
+  font-weight: 600;
+}
+
+@utility type-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--type-eyebrow-size);
+  line-height: var(--type-label-leading);
+  font-weight: 600;
+  letter-spacing: var(--type-tracking-wide);
+  text-transform: uppercase;
+}
+
+/* SKUs, slugs and other codes. The brand has no monospace face: DM Sans with
+   tabular figures and a little tracking keeps codes legible. Size comes from
+   the surrounding text (or text-xs). */
+@utility type-code {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+@utility type-price {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-label-leading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-price-lg {
+  font-family: var(--font-sans);
+  font-size: 1.875rem;
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Containers --------------------------------------------------------------- */
+
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+
+  @media (width >= 40rem) {
+    padding-inline: var(--spacing-gutter-wide);
+  }
+}
+
+@utility narrow-container {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+
+  @media (width >= 40rem) {
+    padding-inline: var(--spacing-gutter-wide);
+  }
+}
+
+@utility admin-container {
+  width: 100%;
+  max-width: var(--container-admin);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+
+  @media (width >= 40rem) {
+    padding-inline: var(--spacing-gutter-wide);
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* ---- Surfaces ----------------------------------------------------------------- */
+
+/* Dark brand sections (Spice Brown or Deep Charcoal backgrounds): gold focus ring. */
+@utility surface-inverse {
+  --color-focus: var(--color-gold-400);
+}
+
+/* ---- Brand patterns ----------------------------------------------------------- */
+/* Decorative layers only (see components/brand/brand-pattern.tsx). The tile is a
+   mask, so the pattern takes the element's text colour: set it with text-*. */
+
+@utility pattern-sunrise {
+  background-color: currentColor;
+  mask-image: url("/brand/patterns/sunrise.svg");
+  mask-size: 72px 72px;
+  mask-repeat: repeat;
+}
+
+@utility pattern-weave {
+  background-color: currentColor;
+  mask-image: url("/brand/patterns/weave.svg");
+  mask-size: 48px 24px;
+  mask-repeat: repeat;
+}
+
+@utility pattern-band {
+  background-color: currentColor;
+  mask-image: url("/brand/patterns/band.svg");
+  mask-size: 32px 16px;
+  mask-repeat: repeat-x;
+}
+
+/* ---- Logo lockup (components/brand/logo.tsx) ---------------------------------- */
+/* Size utilities set the variables; the element utilities read them. */
+
+@utility logo-sm {
+  --logo-emblem: 2.25rem;
+  --logo-name: 1.125rem;
+  --logo-descriptor: 0.5625rem;
+}
+
+@utility logo-md {
+  --logo-emblem: 2.5rem;
+  --logo-name: 1.3125rem;
+  --logo-descriptor: 0.625rem;
+}
+
+@utility logo-lg {
+  --logo-emblem: 3.5rem;
+  --logo-name: 1.875rem;
+  --logo-descriptor: 0.8125rem;
+}
+
+@utility logo-stack-sm {
+  --logo-emblem: 3.5rem;
+  --logo-name: 1.375rem;
+  --logo-descriptor: 0.625rem;
+}
+
+@utility logo-stack-md {
+  --logo-emblem: 4.5rem;
+  --logo-name: 1.75rem;
+  --logo-descriptor: 0.75rem;
+}
+
+@utility logo-stack-lg {
+  --logo-emblem: 6rem;
+  --logo-name: 2.375rem;
+  --logo-descriptor: 1rem;
+}
+
+@utility logo-horizontal {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--logo-emblem) * 0.3);
+}
+
+@utility logo-stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: calc(var(--logo-emblem) * 0.16);
+}
+
+@utility logo-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--logo-name) * 0.32);
+}
+
+@utility logo-emblem {
+  width: var(--logo-emblem);
+  height: var(--logo-emblem);
+}
+
+@utility logo-name {
+  font-family: var(--font-display);
+  font-size: var(--logo-name);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+@utility logo-descriptor {
+  font-family: var(--font-sans);
+  font-size: var(--logo-descriptor);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  /* Cancels the trailing letter-spacing so the line aligns with the name. */
+  margin-right: -0.42em;
+}
+
+/* ---- Motion ------------------------------------------------------------------- */
 
 /* Slide-out cart drawer and modal entrance animations. */
 @keyframes drawer-in {
@@ -117,11 +516,33 @@
   animation: fade-in 200ms ease-out;
 }
 
+/* Progress bar while the amount of work is unknown (ui/progress-bar). */
+@keyframes progress-indeterminate {
+  from {
+    left: -33%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drawer[open],
   .modal[open],
   .drawer[open]::backdrop,
   .modal[open]::backdrop {
     animation: none;
+  }
+
+  /* A still, full-width bar instead of the moving segment. */
+  .progress-indeterminate {
+    left: 0;
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
   }
 }

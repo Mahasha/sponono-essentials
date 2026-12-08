@@ -11,12 +11,12 @@ Everything the shop shows comes from the database: store name, tagline, categori
 - Hero banner with the store name, tagline and a "Free Delivery around Ermelo" badge
 - Category filter pills, live search, product cards with "From R 50.00" and the number of options
 - Product pages with selectors generated from each variant's `attributes` JSONB (e.g. Weight + Flavour, Denomination + Size), live price and `In Stock` / `Only X left` / `Out of Stock` badges
-- Slide-out cart that persists in the browser
+- Slide-out cart that persists in the browser, with line totals, remove/undo and the delivery choice (carried into checkout)
 - Checkout with Free Delivery (Ermelo), Local Collection, or Outside Ermelo (courier quote via WhatsApp)
 - Three ways to pay:
   - **Order via WhatsApp**: saves the order, clears the cart and opens `wa.me` with an itemised summary
-  - **Manual EFT**: banking details with copy buttons, then a proof-of-payment upload (image or PDF)
-  - **Cash on Delivery / Collection**: confirmation page with the order number
+  - **Manual EFT**: banking details with copy buttons, then a proof-of-payment upload (image or PDF) with a progress bar
+  - **Cash on Delivery / Collection**: confirmation page with the order number and next steps
 - Order tracking at `/track` with the order number and phone number
 
 **Owner (`/admin`, Supabase Auth email/password)**
@@ -42,7 +42,8 @@ Everything the shop shows comes from the database: store name, tagline, categori
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run, in order:
    1. `supabase/migrations/20261206000000_schema.sql` (tables, functions, triggers, RLS, storage buckets and policies)
-   2. `supabase/seed.sql` (store settings, the three categories and sample products/variants)
+   2. `supabase/migrations/20261208000000_stock_movement_timestamps.sql` (stock history timestamps)
+   3. `supabase/seed.sql` (store settings, the three categories and sample products/variants)
 
    Or with the Supabase CLI:
 
@@ -85,7 +86,13 @@ Both Supabase values are public by design; RLS protects the data. The app never 
 
 ### 4. Make it yours
 
-Sign in at `/admin/login`, then in **Settings** replace the seeded placeholder WhatsApp number (`27000000000`) and banking details (`Example Bank`, account `0000000000`), and adjust the tagline. The placeholders are deliberately fake so test orders can't reach a real person. Add product photos from **Products**.
+Sign in at `/admin/login`, then in **Settings**:
+
+- **WhatsApp number**: the seed leaves it empty, so WhatsApp ordering, the WhatsApp checkout option and all WhatsApp links stay hidden until you enter the business number (for example `082 123 4567`).
+- **Banking details**: replace the seeded placeholders (`Example Bank`, account `0000000000`). They are deliberately fake so test orders can't reach a real account.
+- **Tagline**: the seed uses the brand tagline "Everyday essentials. Close to home."
+
+Add product photos from **Products**.
 
 ## Scripts
 
@@ -99,7 +106,7 @@ Sign in at `/admin/login`, then in **Settings** replace the seeded placeholder W
 
 ## Deploying
 
-Deploy to Vercel (or any Node.js host) and set the same environment variables for **both build and runtime**. With Cache Components the home page and product pages are prerendered from Supabase during `next build`, so the build must be able to reach your project. Admin pages, checkout results and tracking always run at request time.
+The shop is set up for **Netlify**: `netlify.toml` holds the build settings, and Netlify adds its Next.js adapter automatically. Vercel or any Node.js host also works. Wherever you deploy, set the same environment variables for **both build and runtime**. With Cache Components the home page and product pages are prerendered from Supabase during `next build`, so the build must be able to reach your project. Admin pages, checkout results and tracking always run at request time.
 
 Storefront data is cached (`'use cache'`, tags `catalog` and `store-settings`). Every change made in `/admin` calls `updateTag()`, so the shop updates immediately. Edits made directly in the Supabase dashboard bypass that and appear once the cache revalidates: about a minute for products and stock, up to an hour for store settings.
 
@@ -109,8 +116,10 @@ Storefront data is cached (`'use cache'`, tags `catalog` and `store-settings`). 
 
 ```
 supabase/
-  migrations/20261206000000_schema.sql   schema, RLS, functions, triggers, storage
-  seed.sql                               sample store data
+  migrations/
+    20261206000000_schema.sql                    schema, RLS, functions, triggers, storage
+    20261208000000_stock_movement_timestamps.sql stock history timestamps
+  seed.sql                                       sample store data
 src/
   proxy.ts                 refreshes the Supabase session, guards /admin
   app/(store)/             storefront: /, /products/[slug], /checkout, /order/[orderNumber], /track
@@ -176,7 +185,7 @@ Keep the `Constants` export at the end of the file (the CLI generates it too).
 ```bash
 npx supabase init       # only if supabase/config.toml doesn't exist yet
 npx supabase start      # needs Docker
-npx supabase db reset   # applies the migration and supabase/seed.sql
+npx supabase db reset   # applies the migrations and supabase/seed.sql
 ```
 
 Use `http://127.0.0.1:54321` and the publishable/anon key printed by `supabase start` in `.env.local`. Create the admin user in the local Studio (`http://127.0.0.1:54323`) and insert it into `admin_users` as above.

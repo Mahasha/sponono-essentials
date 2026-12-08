@@ -36,6 +36,10 @@ yarn-error.log*
 
 # vercel
 .vercel
+# netlify
+.netlify
+# supabase CLI link state (project ref, service versions)
+/supabase/.temp
 
 # typescript
 *.tsbuildinfo

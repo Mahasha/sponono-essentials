@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function OrderPage({ params }: PageProps<"/order/[orderNumber]">) {
   return (
-    <div className="page-container py-8 sm:py-10">
-      <div className="mx-auto max-w-3xl">
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-sand" aria-hidden="true" />}>
+    <div className="page-container py-8 sm:py-12">
+      <div className="mx-auto max-w-narrow">
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-card bg-sand" aria-hidden="true" />}>
           <OrderLoader params={params} />
         </Suspense>
       </div>

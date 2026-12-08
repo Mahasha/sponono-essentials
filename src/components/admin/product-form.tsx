@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormMessage, SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { useFormAction } from "@/components/ui/use-form-action";
 import { saveProduct } from "@/lib/actions/admin-catalog";
 import { slugify } from "@/lib/slug";
@@ -46,90 +47,96 @@ export function ProductForm({
   }
 
   return (
-    <form {...formProps} className="space-y-5" noValidate>
+    <form {...formProps} className="space-y-6" noValidate>
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
       <input type="hidden" name="baseImageUrl" value={imageUrl ?? ""} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <TextField
-          id="product-name"
-          name="name"
-          label="Product name"
-          required
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-            if (!slugTouched) setSlug(slugify(event.target.value));
-          }}
-          error={state.fieldErrors?.name}
-        />
-        <TextField
-          id="product-slug"
-          name="slug"
-          label="URL slug"
-          required
-          value={slug}
-          onChange={(event) => {
-            setSlugTouched(true);
-            setSlug(event.target.value);
-          }}
-          hint={slug ? `Shop link: /products/${slug}` : undefined}
-          error={state.fieldErrors?.slug}
-        />
-        <SelectField
-          id="product-category"
-          name="categoryId"
-          label="Category"
-          required
-          defaultValue={product?.categoryId ?? categories[0]?.id}
-          error={state.fieldErrors?.categoryId}
-        >
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </SelectField>
-        <div className="flex items-end">
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              name="isActive"
-              defaultChecked={product?.isActive ?? true}
-              className="size-5 accent-spice-700"
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <TextField
+              id="product-name"
+              name="name"
+              label="Product name"
+              required
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (!slugTouched) setSlug(slugify(event.target.value));
+              }}
+              error={state.fieldErrors?.name}
             />
-            Visible in the shop
-          </label>
+            <TextField
+              id="product-slug"
+              name="slug"
+              label="URL slug"
+              required
+              value={slug}
+              onChange={(event) => {
+                setSlugTouched(true);
+                setSlug(event.target.value);
+              }}
+              hint={slug ? `Shop link: /products/${slug}` : "Lowercase letters, numbers and dashes."}
+              error={state.fieldErrors?.slug}
+            />
+          </div>
+          <SelectField
+            id="product-category"
+            name="categoryId"
+            label="Category"
+            required
+            defaultValue={product?.categoryId ?? categories[0]?.id}
+            error={state.fieldErrors?.categoryId}
+          >
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </SelectField>
+          <TextAreaField
+            id="product-description"
+            name="description"
+            label="Description"
+            rows={5}
+            defaultValue={product?.description ?? ""}
+            error={state.fieldErrors?.description}
+            hint="Shown on the product page under “About this product”."
+          />
+        </div>
+
+        <div className="space-y-5">
+          <ImageUpload
+            label="Main product photo"
+            value={imageUrl}
+            onChange={setImageUrl}
+            folder={`products/${product?.id ?? "new"}`}
+          />
+          {state.fieldErrors?.baseImageUrl ? (
+            <p className="type-secondary font-medium text-error">{state.fieldErrors.baseImageUrl}</p>
+          ) : null}
+          <div className="rounded-control border border-line bg-sand/50 p-3">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <Switch name="isActive" defaultChecked={product?.isActive ?? true} />
+              <span className="type-label text-ink">Visible in the shop</span>
+            </label>
+            <p className="type-secondary text-ink-soft">
+              Hidden products stay in the admin with their stock and history, but customers can&apos;t see or order them.
+            </p>
+          </div>
         </div>
       </div>
-
-      <TextAreaField
-        id="product-description"
-        name="description"
-        label="Description"
-        rows={4}
-        defaultValue={product?.description ?? ""}
-        error={state.fieldErrors?.description}
-      />
-
-      <ImageUpload
-        label="Main product photo"
-        value={imageUrl}
-        onChange={setImageUrl}
-        folder={`products/${product?.id ?? "new"}`}
-      />
-      {state.fieldErrors?.baseImageUrl ? (
-        <p className="text-sm font-medium text-red-700">{state.fieldErrors.baseImageUrl}</p>
-      ) : null}
 
       {state.status !== "idle" && state.message ? (
         <FormMessage tone={state.status === "success" ? "success" : "error"}>{state.message}</FormMessage>
       ) : null}
 
-      <Button type="submit" disabled={pending}>
-        {pending ? <Spinner label="Saving" /> : <Save className="size-4" aria-hidden="true" />}
-        {product ? "Save product details" : "Create product"}
-      </Button>
+      <div className="flex justify-end border-t border-line pt-4">
+        <Button type="submit" disabled={pending}>
+          {pending ? <Spinner label="Saving" /> : <Save className="size-4" aria-hidden="true" />}
+          {product ? "Save product details" : "Create product"}
+        </Button>
+      </div>
     </form>
   );
 }

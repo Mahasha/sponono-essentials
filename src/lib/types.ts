@@ -37,6 +37,9 @@ export type CatalogCategory = {
   description: string | null;
 };
 
+/** A category plus how many listed products it has, for navigation and category cards. */
+export type NavCategory = CatalogCategory & { productCount: number };
+
 export type CatalogVariant = {
   id: string;
   sku: string;
@@ -75,8 +78,11 @@ export type ProductDetail = {
 };
 
 export type Catalog = {
+  /** Active categories that currently have products. */
   categories: CatalogCategory[];
   products: ProductSummary[];
+  /** Every active category in display order, including empty ones (navigation). */
+  allCategories: CatalogCategory[];
 };
 
 export type OrderLine = {
