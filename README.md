@@ -42,7 +42,8 @@ Everything the shop shows comes from the database: store name, tagline, categori
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run, in order:
    1. `supabase/migrations/20261206000000_schema.sql` (tables, functions, triggers, RLS, storage buckets and policies)
-   2. `supabase/seed.sql` (store settings, the three categories and sample products/variants)
+   2. `supabase/migrations/20261208000000_stock_movement_timestamps.sql` (stock history timestamps)
+   3. `supabase/seed.sql` (store settings, the three categories and sample products/variants)
 
    Or with the Supabase CLI:
 
@@ -115,8 +116,10 @@ Storefront data is cached (`'use cache'`, tags `catalog` and `store-settings`). 
 
 ```
 supabase/
-  migrations/20261206000000_schema.sql   schema, RLS, functions, triggers, storage
-  seed.sql                               sample store data
+  migrations/
+    20261206000000_schema.sql                    schema, RLS, functions, triggers, storage
+    20261208000000_stock_movement_timestamps.sql stock history timestamps
+  seed.sql                                       sample store data
 src/
   proxy.ts                 refreshes the Supabase session, guards /admin
   app/(store)/             storefront: /, /products/[slug], /checkout, /order/[orderNumber], /track
@@ -182,7 +185,7 @@ Keep the `Constants` export at the end of the file (the CLI generates it too).
 ```bash
 npx supabase init       # only if supabase/config.toml doesn't exist yet
 npx supabase start      # needs Docker
-npx supabase db reset   # applies the migration and supabase/seed.sql
+npx supabase db reset   # applies the migrations and supabase/seed.sql
 ```
 
 Use `http://127.0.0.1:54321` and the publishable/anon key printed by `supabase start` in `.env.local`. Create the admin user in the local Studio (`http://127.0.0.1:54323`) and insert it into `admin_users` as above.
