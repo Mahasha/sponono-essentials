@@ -62,17 +62,16 @@ try {
     await page.locator(".type-price-lg").filter({hasText:"R "+price+".00"}).waitFor();
     await page.locator('main img[src*="fine-'+weight.replace(".","-")+'.jpg"][alt^="Boyne"]').waitFor();
   }
-  await visit("/products/religious-vests?variant=VEST-GREEN-XL");
-  await page.getByRole("heading", {name:"Leopard Print Religious Vest"}).waitFor();
-  await page.getByText("Currently unavailable").waitFor();
-  assert.equal(await page.locator('main input, main [data-buy-bar], main .type-price-lg').count(), 0);
-  assert.doesNotMatch(await page.locator("main").innerText(), /cotton-blend|R 150|Green/);
+  await page.goto("/products/religious-vests?variant=VEST-GREEN-XL");
+  await page.getByText("Error 404").waitFor();
   await visit("/?category=religious-regalia#catalogue");
-  await page.getByText("3 products in Church & Religious Wear").waitFor();
-  const vest = page.locator("#catalogue li").filter({hasText:"Leopard Print Religious Vest"});
-  await vest.getByText("Currently unavailable").waitFor();
-  assert.equal(await vest.locator(".type-price").count(), 0);
+  await page.getByText("2 products in Church & Religious Wear").waitFor();
+  await page.getByRole("link", { name: "Church Boots", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Religious Dust Coats", exact: true }).waitFor();
+  assert.doesNotMatch(await page.locator("main").innerText(), /vest/i);
   await button("All products").click();
+  await page.locator("#catalogue-search").fill("vest");
+  await page.getByText(/0 products matching/).waitFor();
   await page.locator("#catalogue-search").fill("extra hot with garlic");
   await page.getByText(/1 product matching/).waitFor();
   await page.getByRole("link",{name:"Mango Atchar",exact:true}).click();
@@ -131,7 +130,7 @@ try {
   assert.deepEqual(await items(),[]);
   console.log("catalogue, sharing, cart and demo passed");
   await page.setViewportSize({width:390,height:844});
-  for (const path of ["/",product,"/products/religious-vests","/checkout","/track"]) {
+  for (const path of ["/",product,"/products/church-boots","/checkout","/track"]) {
     await visit(path);
     const {violations} = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
     console.log(path, violations.map(v=>[v.id,v.nodes[0].target.join(" ")]));

@@ -20,6 +20,15 @@ import { resolveAttributeKeys, toVariantAttributes } from "./variants";
 // `'use cache'` and tagged, and admin Server Actions call updateTag() after
 // changes, so pages stay fast without showing stale prices or stock.
 
+// Keep temporarily withdrawn listings in admin and historical orders.
+const hiddenProducts = new Set([vestSlug]);
+
+function categoryDescription(slug: string, description: string | null) {
+  return slug === "religious-regalia" && hiddenProducts.has(vestSlug) && /\bvests?\b/i.test(description ?? "")
+    ? "Dust coats and boots for church."
+    : description;
+}
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // The starter descriptions include manufacturing and material claims that
@@ -113,9 +122,13 @@ export async function getCatalog(): Promise<Catalog> {
     throw new Error(`Could not load products: ${productsResult.error.message}`);
   }
 
-  for (const category of categoriesResult.data) category.name = categoryName(category.name);
+  for (const category of categoriesResult.data) {
+    category.name = categoryName(category.name);
+    category.description = categoryDescription(category.slug, category.description);
+  }
   const products: ProductSummary[] = [];
   for (const product of productsResult.data) {
+    if (hiddenProducts.has(product.slug)) continue;
     const variants = [...product.product_variants]
       .filter((variant) => variant.is_active && matchesListing(product.slug, toVariantAttributes(variant.attributes)))
       .sort((a, b) => a.display_order - b.display_order);
@@ -167,7 +180,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   cacheTag(CATALOG_TAG, SETTINGS_TAG);
   cacheLife("minutes");
 
-  if (!SLUG_PATTERN.test(slug) || slug.length > 120) return null;
+  if (hiddenProducts.has(slug) || !SLUG_PATTERN.test(slug) || slug.length > 120) return null;
 
   const supabase = createPublicClient();
   const [productResult, settings] = await Promise.all([
@@ -216,7 +229,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       id: product.categories.id,
       name: categoryName(product.categories.name),
       slug: product.categories.slug,
-      description: product.categories.description,
+      description: categoryDescription(product.categories.slug, product.categories.description),
     },
     attributeKeys: resolveAttributeKeys(product.attribute_keys, variants),
     variants,

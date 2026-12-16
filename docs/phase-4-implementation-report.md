@@ -49,11 +49,15 @@ Visually inspected all 18 existing JPEGs. These are content matches to the owner
 
 **Price discrepancy.** Seven 1 kg tubs show R50, matching the isolated seed. The 20 kg bag matches R600. The previous mapping reused R50 tubs for 50 kg packs listed locally at R1,200. Those photos are now suppressed for 50 kg. Known printed photos are also suppressed if catalogue prices change. Request approved, price-free images for all sizes and flavours, particularly 50 kg. Check hero artwork separately and verify hosted prices with the owner before use. Local amounts do not establish commercial pricing.
 
+### Vest listing temporarily hidden
+
+The owner has paused the vest listing. The storefront excludes it from the catalogue and search, and old product links show the missing-page screen. Boots and dust coats remain visible. Admin records and order history are unchanged. The screenshots and description below document the earlier replacement. To restore it after approval, remove `vestSlug` from `hiddenProducts` in `src/lib/catalog.ts` and update the storefront test.
+
 ### Confirmed vest replacement
 
 [Mobile listing](phase-4/after-390-vest.jpg) · [Desktop listing](phase-4/after-1440-vest.jpg)
 
-The existing `/products/religious-vests` storefront entry now displays Leopard Print Religious Vest. The eight White and Green records remain unchanged in Supabase. Their prices, sizes and quantities are excluded from the replacement card, page and shared links. No replacement SKU, size, price or stock has been inferred. The product is unavailable pending confirmation.
+The existing `/products/religious-vests` storefront entry previously displayed Leopard Print Religious Vest. The eight White and Green records remain unchanged in Supabase. Their prices, sizes and quantities are excluded from the replacement card, page and shared links. No replacement SKU, size, price or stock has been inferred. The product is unavailable pending confirmation.
 
 Before opening checkout, reconcile old stock and saved carts, retire the legacy sale options in admin after owner approval, and enter confirmed replacement SKUs with `pattern` or `colour` set to `Leopard Print`. Upload the supplied original once as the existing product’s base image via admin. Verify the hosted listing and shared preview. Storefront filtering alone does not retire the legacy database records.
 
