@@ -46,9 +46,9 @@ function CategoryCard({ category }: { category: NavCategory }) {
   );
   const body = (
     <div className="flex flex-1 flex-col p-4 md:p-5">
-      <h3 className="type-card text-ink">{category.name}</h3>
+      <h3 className="type-card text-brand">{category.name}</h3>
       {category.description ? <p className="mt-1 type-secondary text-ink-soft">{category.description}</p> : null}
-      <p className="mt-2 inline-flex items-center gap-1.5 type-label text-spice-700">
+      <p className="mt-2 inline-flex items-center gap-1.5 type-label text-accent">
         {available ? (
           <>
             View products

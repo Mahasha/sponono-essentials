@@ -107,7 +107,7 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center px-4 py-14 text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-sand text-spice-700">
+          <span className="grid size-16 place-items-center rounded-full bg-sand text-accent">
             <ShoppingBag className="size-8" aria-hidden="true" />
           </span>
           <p className="mt-4 type-card text-ink">Your cart is empty</p>
@@ -169,7 +169,7 @@ function CartLine({
             <a
               href={`/products/${item.productSlug}`}
               onClick={onNavigate}
-              className="line-clamp-2 type-label text-ink hover:text-spice-800 hover:underline"
+              className="line-clamp-2 type-label text-ink hover:text-accent hover:underline"
             >
               {item.productName}
             </a>

@@ -29,7 +29,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
   const payments = FOOTER_PAYMENT_ORDER.filter((method) => offered.includes(method)).map((method) => PAYMENT_NAMES[method]);
 
   return (
-    <footer className="surface-inverse mt-section border-t border-spice-900 bg-spice-800 text-cream">
+    <footer className="surface-inverse mt-section border-t border-brand bg-brand text-cream">
       <Container className="grid gap-10 py-section sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
           <Logo name={settings.storeName} size="md" tone="inverse" />
@@ -81,7 +81,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
 
       {/* The bottom padding grows by the height of a host's bottom overlay (e.g. a
           "Powered by" badge), so the last line is never stuck underneath it. */}
-      <div className="border-t border-spice-900">
+      <div className="border-t border-accent">
         <Container className="flex flex-col gap-1 pt-5 pb-5 type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {settings.storeName}

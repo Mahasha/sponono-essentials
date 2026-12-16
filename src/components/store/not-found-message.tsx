@@ -5,8 +5,8 @@ import { ButtonLink } from "@/components/ui/button";
 export function NotFoundMessage({ title, description }: { title: string; description: string }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center text-center">
-      <p className="type-eyebrow text-spice-700">Error 404</p>
-      <h1 className="mt-2 type-page text-ink">{title}</h1>
+      <p className="type-eyebrow text-accent">Error 404</p>
+      <h1 className="mt-2 type-page text-brand">{title}</h1>
       <p className="mt-3 type-body text-ink-soft">{description}</p>
       {/* Full-width, stacked buttons on phones; side by side from sm. */}
       <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">

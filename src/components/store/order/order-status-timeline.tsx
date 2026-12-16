@@ -41,7 +41,7 @@ export function OrderStatusTimeline({
                 aria-hidden="true"
                 className={cn(
                   "absolute top-4 right-1/2 h-0.5 w-full -translate-y-1/2",
-                  index <= currentIndex ? "bg-spice-700" : "bg-line",
+                  index <= currentIndex ? "bg-accent" : "bg-line",
                 )}
               />
             ) : null}
@@ -49,7 +49,7 @@ export function OrderStatusTimeline({
             <span
               className={cn(
                 "relative z-10 grid size-8 place-items-center rounded-full border-2 text-sm font-bold",
-                done && "border-spice-700 bg-spice-700 text-white",
+                done && "border-accent bg-accent text-white ring-1 ring-accent",
                 current && !done && "border-gold-500 bg-gold-400 text-ink",
                 !done && !current && "border-line-strong bg-white text-ink-soft",
               )}

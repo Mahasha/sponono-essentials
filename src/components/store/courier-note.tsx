@@ -10,7 +10,7 @@ export function CourierNote({ whatsapp }: { whatsapp: string | null }) {
     <p className="mt-2 type-secondary text-ink-soft">
       Courier fees are separate.
       {whatsapp && (
-        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`} className="block py-2 font-semibold text-spice-800 underline">
+        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`} className="block py-2 font-semibold text-accent underline">
           Request a quote on WhatsApp {formatSaPhone("+" + whatsapp)}
         </a>
       )}

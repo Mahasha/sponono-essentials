@@ -46,7 +46,7 @@ export function CheckoutSummary({
     <aside aria-labelledby="summary-heading" className="lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
       <div className="rounded-card border border-line bg-white shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-          <h2 id="summary-heading" className="type-card text-ink">
+          <h2 id="summary-heading" className="type-card text-brand">
             Order summary
           </h2>
           <Button variant="ghost" size="sm" onClick={onEditCart} aria-haspopup="dialog">
@@ -118,7 +118,7 @@ function ReviewSection({
 
   return (
     <div className="border-t border-line px-5 py-4">
-      <h3 className="type-label text-ink">Your details</h3>
+      <h3 className="type-label text-brand">Your details</h3>
       <ul className="mt-2 space-y-2 type-secondary">
         <ReviewRow label="Contact" href="#checkout-details" empty="Add your name and phone number">
           {name && phone ? `${name} · ${formatSaPhone(phone)}` : null}
@@ -155,7 +155,7 @@ function ReviewRow({
       </div>
       <a
         href={href}
-        className="inline-flex min-h-9 shrink-0 items-center font-semibold text-spice-700 underline-offset-4 hover:text-spice-800 hover:underline"
+        className="inline-flex min-h-9 shrink-0 items-center font-semibold text-accent underline-offset-4 hover:text-accent hover:underline"
         aria-label={`Change ${label.toLowerCase()}`}
       >
         Change

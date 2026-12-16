@@ -29,7 +29,7 @@
  *  invalid  error border plus an error message linked with aria-describedby
  */
 
-/* Fonts come from next/font (see src/app/layout.tsx): Lora and DM Sans. */
+/* Fonts come from next/font (see src/app/layout.tsx): Fraunces and DM Sans. */
 @theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-heading), ui-serif, Georgia, serif;
@@ -45,15 +45,21 @@
   --breakpoint-2xl: 96rem;
 
   /* Neutrals. Brand colours are exact; "derived" values are mixed from them. */
-  --color-cream: #fff8ee; /* Warm Cream: page background */
+  --color-bg: #FFF8EE;
+  --color-brand: #5E2410;
+  --color-action: #E8A317;
+  --color-on-action: #3A1608;
+  --color-accent: #22407A;
+  --color-accent-soft: #EEF2FA;
+  --color-cream: var(--color-bg); /* Warm Cream: page background */
   --color-white: #ffffff; /* White: cards, panels, inputs */
   --color-sand: #f5ece0; /* derived (Warm Cream + Border): subtle fills, skeletons */
   --color-line: #e8ddd0; /* Border: dividers and card borders (decorative) */
-  --color-line-strong: #9b8d82; /* derived: input and control borders, 3:1 on white */
+  --color-line-strong: #827367; /* derived: input and control borders, 3:1 on white */
   --color-ink: #33251f; /* Deep Charcoal: text */
-  --color-ink-soft: #76665c; /* Muted Text: secondary text, placeholders */
+  --color-ink-soft: #60534b; /* Muted Text: secondary text, placeholders */
 
-  /* Spice Brown: primary actions, navigation, links. Brand colour = spice-700. */
+  /* Spice Brown: heritage illustrations and structure. Brand colour = spice-700. */
   --color-spice-50: #fff5f2;
   --color-spice-100: #fce9e3;
   --color-spice-200: #eed6cf;
@@ -109,7 +115,7 @@
   --color-success: #286c43;
   --color-success-soft: #edf3ef;
   --color-success-line: #bed1c3;
-  --color-warning: #a65b12;
+  --color-warning: #8d490a;
   --color-warning-soft: #f9f2ed;
   --color-warning-line: #e6cdbb;
   --color-error: #b42318;
@@ -120,11 +126,11 @@
   --color-info-line: var(--color-olive-200);
 
   /* Channel colour: darker than WhatsApp's brand green so white text passes contrast. */
-  --color-whatsapp: #1b7a48;
+  --color-whatsapp: #16663c;
   --color-whatsapp-hover: #15653b;
 
   /* Focus ring. Switched to gold inside `surface-inverse` sections. */
-  --color-focus: var(--color-spice-700);
+  --color-focus: var(--color-accent);
 
   /* Spacing: Tailwind's 4px scale (p-1 = 4px, p-4 = 16px) plus named layout values. */
   --spacing-header: 4rem; /* sticky header height: top-header, h-header, scroll-mt-header */
@@ -190,6 +196,14 @@
     font-family: var(--font-sans);
   }
 
+  :where(main, header) :where(h1, h2, h3, h4) {
+    color: var(--color-brand);
+  }
+
+  :where(main, header, dialog) a:not([class*="bg-"]) {
+    color: var(--color-accent);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -224,7 +238,7 @@
 }
 
 /* ---- Typography roles ---------------------------------------------------------- */
-/* Lora: hero, page, section and card headings. DM Sans: everything else. */
+/* Fraunces: hero, page, section and card headings. DM Sans: everything else. */
 
 @utility type-hero {
   font-family: var(--font-display);
@@ -375,9 +389,9 @@
 
 /* ---- Surfaces ----------------------------------------------------------------- */
 
-/* Dark brand sections (Spice Brown or Deep Charcoal backgrounds): gold focus ring. */
+/* Dark brand sections (Spice Brown or Deep Charcoal backgrounds): cream focus ring. */
 @utility surface-inverse {
-  --color-focus: var(--color-gold-400);
+  --color-focus: var(--color-cream);
 }
 
 /* ---- Brand patterns ----------------------------------------------------------- */

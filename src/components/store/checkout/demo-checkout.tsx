@@ -35,8 +35,8 @@ export function DemoCheckout({ settings }: { settings: PublicStoreSettings }) {
           <Store className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="type-eyebrow text-spice-700">{DEMO_STORE.label}</p>
-          <h2 id="demo-checkout-heading" className="mt-1 type-section text-ink">
+          <p className="type-eyebrow text-accent">{DEMO_STORE.label}</p>
+          <h2 id="demo-checkout-heading" className="mt-1 type-section text-brand">
             {DEMO_STORE.checkoutTitle}
           </h2>
         </div>

@@ -16,10 +16,10 @@ const bodyFont = localFont({
   display: "swap",
 });
 
-// Lora: headings and editorial text.
+// Fraunces: headings and editorial text.
 const headingFont = localFont({
-  src: "../assets/fonts/lora-latin-wght-normal.woff2",
-  weight: "400 700",
+  src: "../assets/fonts/fraunces-latin-wght-normal.woff2",
+  weight: "100 900",
   adjustFontFallback: "Times New Roman",
   variable: "--font-heading",
   display: "swap",

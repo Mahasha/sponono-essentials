@@ -151,7 +151,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex flex-wrap items-center gap-1 type-secondary text-ink-soft">
           <li>
-            <Link href="/#catalogue" className="inline-flex min-h-11 items-center hover:text-spice-800 hover:underline">
+            <Link href="/#catalogue" className="inline-flex min-h-11 items-center hover:text-accent hover:underline">
               Shop
             </Link>
           </li>
@@ -161,7 +161,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           <li>
             <Link
               href={`/?category=${product.category.slug}#catalogue`}
-              className="inline-flex min-h-11 items-center hover:text-spice-800 hover:underline"
+              className="inline-flex min-h-11 items-center hover:text-accent hover:underline"
             >
               {product.category.name}
             </Link>
@@ -203,8 +203,8 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
         </div>
 
         <div className="max-md:contents">
-          <p className="type-eyebrow text-spice-700">{product.category.name}</p>
-          <h1 className="mt-2 type-page text-ink">{product.name}</h1>
+          <p className="type-eyebrow text-accent">{product.category.name}</p>
+          <h1 className="mt-2 type-page text-brand">{product.name}</h1>
           {lead ? <p className="mt-3 max-w-prose type-body whitespace-pre-line text-ink-soft">{lead}</p> : null}
 
           <div className="mt-5 flex flex-wrap items-center gap-3" aria-live="polite">
@@ -225,7 +225,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           {description && <p className="mt-2 type-body">{description}</p>}
           {info?.sizeGuide && (
             <details className="mt-3">
-              <summary className="cursor-pointer py-3 type-label text-spice-800">Size guide</summary>
+              <summary className="cursor-pointer py-3 type-label text-accent">Size guide</summary>
               {info.sizeGuide.map(row => <p key={row.size}><strong>{row.size}</strong> {row.measurements}</p>)}
             </details>
           )}
@@ -252,7 +252,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             className="sticky bottom-0 z-20 -mx-gutter mt-2 flex items-center gap-3 border-t border-line bg-cream px-gutter pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
           >
             {stepper && <div className="shrink-0">{stepper}</div>}
-            <Button size="lg" onClick={handleAdd} disabled={!canAdd} className="min-w-0 flex-1">
+            <Button variant="buy" size="lg" onClick={handleAdd} disabled={!canAdd} className="min-w-0 flex-1">
               <ShoppingBag className="size-5 max-[22.5rem]:hidden" aria-hidden="true" />
               {addLabel}
             </Button>
@@ -264,7 +264,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
               <button
                 type="button"
                 onClick={openCart}
-                className="font-semibold text-spice-700 underline underline-offset-4 hover:text-spice-800"
+                className="font-semibold text-accent underline underline-offset-4 hover:text-accent"
               >
                 View cart
               </button>
@@ -288,7 +288,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
 
           {more.length > 0 ? (
             <section aria-labelledby="about-heading" className="mt-8">
-              <h2 id="about-heading" className="type-card text-ink">
+              <h2 id="about-heading" className="type-card text-brand">
                 About this product
               </h2>
               <div className="mt-2 max-w-prose space-y-3 type-body text-ink-soft">
@@ -309,7 +309,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
 function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className="text-spice-700">{icon}</span>
+      <span className="text-accent">{icon}</span>
       {children}
     </li>
   );
@@ -326,7 +326,7 @@ function ProductFacts({ product }: { product: Product }) {
 
   return (
     <section aria-labelledby="details-heading" className="mt-8">
-      <h2 id="details-heading" className="type-card text-ink">
+      <h2 id="details-heading" className="type-card text-brand">
         Product details
       </h2>
       <dl className="mt-3 divide-y divide-line rounded-card border border-line bg-white type-secondary">
@@ -357,7 +357,7 @@ function ProductFacts({ product }: { product: Product }) {
         <FactRow label="Category">
           <Link
             href={`/?category=${product.category.slug}#catalogue`}
-            className="font-medium text-spice-700 underline-offset-4 hover:text-spice-800 hover:underline"
+            className="font-medium text-accent underline-offset-4 hover:text-accent hover:underline"
           >
             {product.category.name}
           </Link>

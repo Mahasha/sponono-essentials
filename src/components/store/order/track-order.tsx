@@ -59,7 +59,7 @@ export function TrackOrder({ settings }: { settings: PublicStoreSettings }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 ref={headingRef} tabIndex={-1} className="type-section text-ink focus:outline-none">
+          <h2 ref={headingRef} tabIndex={-1} className="type-section text-brand focus:outline-none">
             Order {found.order.orderNumber}
           </h2>
           {found.order.createdAt ? (

@@ -16,13 +16,13 @@ const SIZES: Record<Layout, Record<Size, string>> = {
 };
 
 const TONES: Record<BrandTone, { name: string; descriptor: string }> = {
-  default: { name: "text-spice-700", descriptor: "text-ink" },
+  default: { name: "text-brand", descriptor: "text-ink" },
   inverse: { name: "text-cream", descriptor: "text-gold-400" },
 };
 
 /**
  * Logo lockup: the emblem plus the store name as live text, so the name stays
- * editable in Settings. The first word is set in Lora; any remaining words
+ * editable in Settings. The first word is set in the heading font; any remaining words
  * become the spaced descriptor line ("Sponono" / "ESSENTIALS").
  * Static SVG versions for print and social are in public/brand.
  */

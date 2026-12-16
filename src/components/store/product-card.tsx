@@ -36,10 +36,10 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="type-eyebrow text-ink-soft">{product.categoryName}</p>
-        <h3 className="mt-1 type-card text-ink">
+        <h3 className="mt-1 type-card text-brand">
           <a
             href={`/products/${product.slug}`}
-            className="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-spice-800"
+            className="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-accent"
           >
             {product.name}
           </a>
@@ -63,7 +63,7 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
 
         <span
           aria-hidden="true"
-          className="mt-3 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control border border-line-strong type-label text-ink transition-colors group-hover:border-spice-700 group-hover:bg-spice-700 group-hover:text-white"
+          className="mt-3 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control border border-line-strong type-label text-ink transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white"
         >
           {product.variantCount > 1 ? "Choose options" : "View product"}
           <ArrowRight className="size-4 max-sm:hidden" />

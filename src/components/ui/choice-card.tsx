@@ -6,10 +6,10 @@ const SIZES = {
   md: "gap-3 p-4",
 } as const;
 
-// Selected: spice-50 fill with a spice-700 ring (design system "selected" state).
+// Selected: pale indigo fill with an accent ring (design system "selected" state).
 const STATES = {
-  selected: "border-spice-700 bg-spice-50 ring-1 ring-spice-700",
-  idle: "border-line-strong bg-white hover:border-spice-700",
+  selected: "border-accent bg-accent-soft ring-1 ring-accent",
+  idle: "border-line-strong bg-white hover:border-accent",
   disabled: "cursor-not-allowed border-line bg-white opacity-60",
 } as const;
 
@@ -71,7 +71,7 @@ export function ChoiceCard({
         onChange={onChange}
         aria-labelledby={aside ? `${titleId} ${asideId}` : titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="mt-0.5 size-5 shrink-0 accent-spice-700 focus-visible:outline-none"
+        className="mt-0.5 size-5 shrink-0 accent-accent focus-visible:outline-none"
       />
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-3">

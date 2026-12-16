@@ -20,11 +20,11 @@ export default async function TrackPage() {
     <div className="page-container py-8 sm:py-12">
       <div className="mx-auto max-w-narrow">
         <header className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-spice-50 text-spice-700 ring-1 ring-spice-200">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-spice-50 text-accent ring-1 ring-spice-200">
             <PackageSearch className="size-6" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="type-page text-ink">Track your order</h1>
+            <h1 className="type-page text-brand">Track your order</h1>
             {!demo && <p className="mt-2 type-body text-ink-soft">
               Enter the order number from your confirmation and the phone number you used at checkout.
             </p>}

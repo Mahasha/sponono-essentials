@@ -16,7 +16,7 @@ export function OrderItemsCard({ order, area }: { order: CustomerOrder; area: st
 
   return (
     <section aria-labelledby="items-heading" className={CARD}>
-      <h2 id="items-heading" className="border-b border-line px-5 py-4 type-card text-ink">
+      <h2 id="items-heading" className="border-b border-line px-5 py-4 type-card text-brand">
         Items ordered
       </h2>
       <ul className="divide-y divide-line">
@@ -64,7 +64,7 @@ export function OrderDetailsCard({ order, area }: { order: CustomerOrder; area: 
 
   return (
     <section aria-labelledby="details-heading" className={`${CARD} p-5 sm:p-6`}>
-      <h2 id="details-heading" className="type-card text-ink">
+      <h2 id="details-heading" className="type-card text-brand">
         Order details
       </h2>
       <dl className="mt-4 grid grid-cols-1 gap-4 type-secondary sm:grid-cols-2">

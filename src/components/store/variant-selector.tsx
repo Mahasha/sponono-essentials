@@ -11,9 +11,9 @@ type PillState = "selected" | "available" | "outOfStock" | "otherCombination";
 // One complete class set per state, so states never compete for the same property.
 // Out of stock is struck through and dashed (not colour alone).
 const PILL_STATES: Record<PillState, string> = {
-  selected: "border-spice-700 bg-spice-700 text-white shadow-control",
-  available: "border-line-strong bg-white text-ink hover:border-spice-700 hover:text-spice-800",
-  outOfStock: "border-dashed border-line-strong bg-white text-ink-soft line-through decoration-1 hover:border-spice-700",
+  selected: "border-accent bg-accent text-white ring-1 ring-accent shadow-control",
+  available: "border-line-strong bg-white text-ink hover:border-accent hover:text-accent",
+  outOfStock: "border-dashed border-line-strong bg-white text-ink-soft line-through decoration-1 hover:border-accent",
   otherCombination: "border-dashed border-line bg-white text-ink-soft hover:border-line-strong hover:text-ink",
 };
 
@@ -82,9 +82,9 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                     >
                       <span className="text-center">
                         {optionLabel(value)}
-                      {key === "weight" && candidates.length === 1 && (
-                        <span className="ml-2 font-normal">{formatZAR(candidates[0].priceZar)}</span>
-                      )}
+                        {key === "weight" && candidates.length === 1 && (
+                          <span className="ml-2 font-normal">{formatZAR(candidates[0].priceZar)}</span>
+                        )}
                         {unit !== null && <span className="block text-xs font-normal">{formatZAR(unit)}/kg</span>}
                       </span>
                       {state === "outOfStock" ? <span className="sr-only"> (out of stock)</span> : null}

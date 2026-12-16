@@ -50,7 +50,7 @@ export function ProductGallery({
                   aria-label={`Show ${labels[index] || "photo " + (index + 1)}`}
                   className={cn(
                     "relative block size-14 overflow-hidden rounded-control border bg-white sm:size-20",
-                    active ? "border-spice-700 ring-2 ring-spice-700" : "border-line hover:border-spice-600",
+                    active ? "border-accent ring-2 ring-accent" : "border-line hover:border-spice-600",
                   )}
                 >
                   <ProductImage loading="eager" src={url} alt="" sizes="(max-width: 639px) 56px, 80px" className="object-contain p-1" />

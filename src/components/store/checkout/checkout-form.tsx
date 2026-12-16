@@ -263,7 +263,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
   if (placedOrderNumber && isPending) {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-center" role="status">
-        <Spinner className="text-spice-700" label="Opening your order" />
+        <Spinner className="text-accent" label="Opening your order" />
         <p className="type-label text-ink">Order {placedOrderNumber} placed. Opening your order…</p>
       </div>
     );
@@ -276,7 +276,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center rounded-card border border-dashed border-line-strong bg-white px-6 py-16 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-sand text-spice-700">
+        <span className="grid size-16 place-items-center rounded-full bg-sand text-accent">
           <ShoppingBag className="size-8" aria-hidden="true" />
         </span>
         <p className="mt-4 type-card text-ink">Your cart is empty</p>
@@ -436,7 +436,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
               />
             ) : (
               <p className="mt-5 flex items-start gap-3 rounded-control border border-line bg-sand px-4 py-3 type-secondary text-ink">
-                <Store className="mt-0.5 size-5 shrink-0 text-spice-700" aria-hidden="true" />
+                <Store className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
                 No address needed. We&apos;ll let you know when your order is ready to collect.
               </p>
             )}
@@ -531,12 +531,12 @@ function CheckoutSection({
       <div className="mb-5 flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-spice-700 text-sm font-bold text-white"
+          className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-white"
         >
           {step}
         </span>
         <div className="min-w-0">
-          <h2 id={headingId} className="type-card text-ink">
+          <h2 id={headingId} className="type-card text-brand">
             {title}
             {optional ? <span className="type-secondary text-ink-soft"> (optional)</span> : null}
           </h2>

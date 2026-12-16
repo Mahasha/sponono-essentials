@@ -9,8 +9,8 @@ import type { DeliveryMethod, PaymentMethod } from "@/lib/types";
 
 const ICONS: Record<PaymentMethod, ReactNode> = {
   whatsapp: <MessageCircle className="size-5 shrink-0 text-whatsapp" aria-hidden="true" />,
-  manual_eft: <Landmark className="size-5 shrink-0 text-spice-700" aria-hidden="true" />,
-  cash_on_delivery: <Banknote className="size-5 shrink-0 text-spice-700" aria-hidden="true" />,
+  manual_eft: <Landmark className="size-5 shrink-0 text-accent" aria-hidden="true" />,
+  cash_on_delivery: <Banknote className="size-5 shrink-0 text-accent" aria-hidden="true" />,
 };
 
 /** Payment methods as radio cards. Cash is shown but disabled for courier deliveries. */

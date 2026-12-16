@@ -56,7 +56,7 @@ export function DeliveryOptions({
               title={titles?.[option.value]?.replaceAll("{area}", area) || option.title}
               aside={option.cost}
               description={compact && !checked ? undefined : option.description}
-              icon={<Icon className="size-5 shrink-0 text-spice-700" aria-hidden="true" />}
+              icon={<Icon className="size-5 shrink-0 text-accent" aria-hidden="true" />}
               size={compact ? "sm" : "md"}
             />
           );

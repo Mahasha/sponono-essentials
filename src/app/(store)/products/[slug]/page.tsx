@@ -72,11 +72,11 @@ async function ProductContent(props: Props) {
           {!product.imageUrl && <p className="absolute inset-x-0 bottom-4 text-center text-ink-soft">Photo pending</p>}
         </div>
         <div>
-          <p className="type-eyebrow text-spice-700">{product.category.name}</p>
-          <h1 className="mt-2 type-page text-ink">{product.name}</h1>
+          <p className="type-eyebrow text-accent">{product.category.name}</p>
+          <h1 className="mt-2 type-page text-brand">{product.name}</h1>
           {product.description && <p className="mt-3 type-body text-ink-soft">{product.description}</p>}
           <p className="mt-4 type-label text-ink">Currently unavailable</p>
-          <Link className="mt-3 inline-flex min-h-11 items-center text-spice-800 underline" href={`/?category=${product.category.slug}#catalogue`}>
+          <Link className="mt-3 inline-flex min-h-11 items-center text-accent underline" href={`/?category=${product.category.slug}#catalogue`}>
             Browse {product.category.name}
           </Link>
         </div>

@@ -204,8 +204,8 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       className={cn(
         "inline-flex min-h-11 shrink-0 items-center rounded-control border px-3 text-sm font-semibold whitespace-nowrap transition-colors",
         active
-          ? "border-spice-700 bg-spice-700 text-white"
-          : "border-line-strong bg-white text-ink hover:border-spice-600 hover:text-spice-800",
+          ? "border-accent bg-accent text-white ring-1 ring-accent"
+          : "border-line-strong bg-white text-ink hover:border-spice-600 hover:text-accent",
       )}
     >
       {children}
