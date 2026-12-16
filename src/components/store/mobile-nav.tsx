@@ -71,10 +71,10 @@ export function MobileNav({
               {categories.map((category) => (
                 <MenuLink
                   key={category.id}
-                  href={`/?category=${category.slug}#catalogue`}
+                  href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}
                   onNavigate={() => setOpen(false)}
                 >
-                  {category.name}
+                  {category.productCount ? category.name : `${category.name} · Coming soon`}
                 </MenuLink>
               ))}
             </ul>

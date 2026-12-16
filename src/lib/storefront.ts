@@ -57,12 +57,11 @@ export function selectedPhoto(variant: CatalogVariant, base: string | null) {
 
 export function galleryLabel(matches: CatalogVariant[]) {
   if (!matches.length) return "";
-  const { flavour, weight } = matches[0].attributes;
-  if (flavour && weight && matches.every(v => v.attributes.flavour === flavour && v.attributes.weight === weight)) {
-    return optionLabel(flavour) + ", " + weight;
-  }
-  if (matches.length === 1) return optionLabel(matches[0].label);
-  return weight && matches.every(v => v.attributes.weight === weight) ? weight : "";
+  const attributes = matches[0].attributes;
+  // Shared photos describe only the options common to every matching SKU.
+  const keys = ["flavour", ...Object.keys(attributes).filter(k => k !== "flavour" && k !== "weight"), "weight"];
+  return keys.filter(k => attributes[k] && matches.every(v => v.attributes[k] === attributes[k]))
+    .map(k => optionLabel(attributes[k])).join(", ");
 }
 
 // Compare whole packs of the same recipe only, using the current catalogue.

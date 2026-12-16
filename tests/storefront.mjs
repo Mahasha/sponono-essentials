@@ -68,9 +68,13 @@ try {
     await page.evaluate(()=>localStorage.clear());
     console.log("layout",width);
   }
+  await page.goto("/missing-page");
+  assert.equal(await page.title(), "Page not found | Sponono Essentials");
+  await page.goto("/");
+  await page.locator('header a[href="/#school"]').filter({hasText:/Coming soon/}).first().waitFor();
   await visit("/?category=school-everyday-essentials#catalogue");
   await page.getByText("No products are available in this category yet.").waitFor();
-  assert.equal(await page.getByText(/Coming soon/i).count(), 1);
+  assert.equal(await page.locator("main").getByText(/Coming soon/i).count(), 1);
   assert.equal(await page.locator('nav a[href*="school-everyday"]').count(), 0);
   await button("Show all products").click();
   for (const query of ["pap", "mielie meal", "sorghum"]) {
@@ -87,7 +91,7 @@ try {
   }
   await page.goto("/products/religious-vests?variant=VEST-GREEN-XL");
   await page.getByText("Error 404").waitFor();
-  assert.match(await page.title(), /Page not found/);
+  assert.equal(await page.title(), "Page not found | Sponono Essentials");
   await visit("/?category=religious-regalia#catalogue");
   await page.getByText("2 products in Church & Religious Wear").waitFor();
   await page.getByRole("link", { name: "Church Boots", exact: true }).waitFor();

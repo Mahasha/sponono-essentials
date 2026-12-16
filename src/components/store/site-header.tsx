@@ -43,8 +43,8 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
           <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
             <NavLink href="/#catalogue">Shop</NavLink>
             {categories.map((category) => (
-              <NavLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
-                {category.name}
+              <NavLink key={category.id} href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}>
+                {category.productCount ? category.name : `${category.name} · Coming soon`}
               </NavLink>
             ))}
             <NavLink href="/track">Track order</NavLink>

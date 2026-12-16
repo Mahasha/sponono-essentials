@@ -61,3 +61,7 @@ test("only leopard-print options belong to the replacement vest", () => {
   assert.equal(matchesListing("religious-vests", {pattern:"Leopard Print"}), true);
   assert.equal(matchesListing("church-boots", {colour:"White"}), true);
 });
+
+test("gallery includes all unique attributes", () => {
+  assert.equal(galleryLabel([{attributes:{colour:"Black", size:"UK5"}}]), "Black, UK5");
+});

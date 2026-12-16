@@ -41,8 +41,8 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
         <FooterColumn title="Shop">
           <FooterLink href="/#catalogue">All products</FooterLink>
           {categories.map((category) => (
-            <FooterLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
-              {category.name}
+            <FooterLink key={category.id} href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}>
+              {category.productCount ? category.name : `${category.name} · Coming soon`}
             </FooterLink>
           ))}
         </FooterColumn>
