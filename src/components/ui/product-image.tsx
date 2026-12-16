@@ -5,6 +5,15 @@ import { useState } from "react";
 import { cn } from "./cn";
 import { PRODUCT_FRAME_BG, ProductPlaceholder } from "./placeholders/product-placeholder";
 
+// Use the new backgrounds for the original Storage photos only.
+function backgroundPhoto(src: string) {
+  if (!src.includes("/storage/v1/object/public/")) return src;
+  const file = src.slice(src.lastIndexOf("/products/"));
+  return /^\/products\/(church-boots\/boots|boyne-mabele-maize-meal\/fine-(2|5|10|12-5)kg)\.jpg$/.test(file)
+    ? "/images" + file
+    : src;
+}
+
 /**
  * Product photo that fills its (relatively positioned, sized) parent.
  *
@@ -40,7 +49,7 @@ export function ProductImage({
   if (src && src !== failedSrc) {
     return (
       <Image
-        src={src}
+        src={backgroundPhoto(src)}
         alt={alt}
         fill
         sizes={sizes}
