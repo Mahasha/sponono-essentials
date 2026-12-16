@@ -9,7 +9,7 @@ export function DemoStoreBanner() {
         <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-gold-900">{DEMO_STORE.label}</span>
         <p className="font-medium">
           <span className="sm:hidden">{DEMO_STORE.bannerShort}</span>
-          <span className="hidden sm:inline">{DEMO_STORE.banner}</span>
+          <span className="hidden sm:inline">{DEMO_STORE.banner} Some catalogue photos are AI-edited.</span>
         </p>
       </Container>
     </div>

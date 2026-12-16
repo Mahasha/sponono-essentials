@@ -1,5 +1,6 @@
 "use client";
 
+import { referenceNote } from "@/lib/storefront";
 import { cn } from "@/components/ui/cn";
 import { ProductImage } from "@/components/ui/product-image";
 
@@ -24,21 +25,22 @@ export function ProductGallery({
   productSlug: string;
 }) {
   return (
-    <div className="space-y-3">
-      <div className="relative aspect-square overflow-hidden rounded-media border border-line bg-white shadow-card">
+    <div className="space-y-2">
+      <div className={cn("relative overflow-hidden rounded-media border border-line bg-white",
+        activeUrl ? "h-44 sm:h-56 md:h-auto md:aspect-square" : "h-32 sm:h-44 md:h-72")}>
         <ProductImage
           src={activeUrl}
           productSlug={productSlug}
-          alt={[productName, activeUrl && labels[images.indexOf(activeUrl)]].filter(Boolean).join(" — ")}
+          alt={[productName, referenceNote(activeUrl) ?? (activeUrl && labels[images.indexOf(activeUrl)])].filter(Boolean).join(" — ")}
           sizes="(max-width: 767px) calc(100vw - 32px), (min-width: 1152px) 540px, 46vw"
+          pendingLabel
           preload
         />
-        {!activeUrl && <p className="absolute inset-x-0 bottom-2 text-center type-secondary text-ink-soft">Photo coming soon</p>}
       </div>
 
-      {/* Thumbnails wrap rather than scroll, so every photo is in view (atchar has one per flavour). */}
-      {images.length > 1 ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Product photos">
+      {referenceNote(activeUrl) && <p className="text-center text-sm text-ink-soft">{referenceNote(activeUrl)}</p>}
+      {images.length > 1 || (!activeUrl && images.length > 0) ? (
+        <ul className="flex gap-1.5 overflow-x-auto p-1 md:flex-wrap" aria-label="Product photos">
           {images.map((url, index) => {
             const active = url === activeUrl;
             return (
@@ -49,11 +51,11 @@ export function ProductGallery({
                   aria-pressed={active}
                   aria-label={`Show ${labels[index] || "photo " + (index + 1)}`}
                   className={cn(
-                    "relative block size-14 overflow-hidden rounded-control border bg-white sm:size-20",
+                    "relative block size-11 overflow-hidden rounded-control border bg-white md:size-14",
                     active ? "border-accent ring-2 ring-accent" : "border-line hover:border-spice-600",
                   )}
                 >
-                  <ProductImage loading="eager" src={url} alt="" sizes="(max-width: 639px) 56px, 80px" className="object-contain p-1" />
+                  <ProductImage loading="eager" src={url} alt="" sizes="(max-width: 767px) 44px, 56px" className="object-contain p-1" />
                 </button>
               </li>
             );

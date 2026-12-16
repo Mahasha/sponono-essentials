@@ -23,6 +23,9 @@ export const vestSlug = "religious-vests";
 // Preserve the old stock records for order history. Only explicitly matched
 // variants may supply price, stock and options for the replacement.
 export function matchesListing(slug: string, attributes: VariantAttributes) {
+  if (slug === "mango-atchar" && ["20kg", "50kg"].includes(attributes.weight)) {
+    return attributes.flavour === "Plain";
+  }
   if (slug !== vestSlug) return true;
   const print = attributes.pattern || attributes.colour;
   return /^leopard[ -]print$/i.test(print?.trim() ?? "");
@@ -44,15 +47,49 @@ export function optionLabel(value: string) {
   return value.replace(/\bX Hot\b/g, "Extra Hot").replace(" + Garlic", " with Garlic");
 }
 
-// Withhold the disputed original artwork, including previously saved cart images.
+const coatRange = "/images/products/religious-dust-coats/colour-range.jpg";
+const boots = "/images/products/church-boots/boots.jpg";
+const tubs: Record<string, string> = {
+  Plain: "plain", Mild: "mild", Hot: "hot", "X Hot": "x-hot",
+  "Mild + Garlic": "mild-garlic", "Hot + Garlic": "hot-garlic", "X Hot + Garlic": "x-hot-garlic",
+};
+
+// The old catalogue is for demonstration only. Uploaded replacements take precedence.
+// The old 20kg bag says Hot. Neither plain bulk pack has a matching photo.
+export function cataloguePhoto(demo: boolean, slug: string, attributes: VariantAttributes, price: number) {
+  if (!demo) return null;
+  if (slug === "mango-atchar" && attributes.weight === "1kg" && price === 50) {
+    const file = tubs[attributes.flavour];
+    return typeof file === "string" ? `/images/products/mango-atchar/${file}.jpg` : null;
+  }
+  if (slug === mabeleSlug && ["2kg", "5kg", "10kg", "12.5kg"].includes(attributes.weight)) {
+    return `/images/products/${slug}/fine-${attributes.weight.replace(".", "-")}.jpg`;
+  }
+  return null;
+}
+
+export function stylePhoto(demo: boolean, slug: string) {
+  if (!demo) return null;
+  if (slug === "church-boots") return boots;
+  return slug === "religious-dust-coats" ? coatRange : null;
+}
+
+export function referenceNote(url: string | null) {
+  if (url === boots) return "Style example only · Colour differs";
+  if (url === coatRange) return "Previous colour range · Examples only";
+  return null;
+}
+
+// Filter demo originals before using database paths or restoring a saved cart.
 // Replacement photos uploaded through the admin use Supabase Storage URLs.
 export function storefrontPhoto(url: string | null) {
+  if (url && [coatRange, "/images/products/religious-dust-coats/red.jpg"].includes(url)) return null;
   if (url && /^\/images\/products\/(mango-atchar|boyne-mabele-maize-meal|church-boots)\//.test(url)) return null;
   return url;
 }
 
 export function selectedPhoto(variant: CatalogVariant, base: string | null) {
-  return storefrontPhoto(variant.imageUrl) ?? storefrontPhoto(base);
+  return variant.imageUrl ?? base;
 }
 
 export function galleryLabel(matches: CatalogVariant[]) {

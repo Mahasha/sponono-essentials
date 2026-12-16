@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, SETTINGS_TAG } from "./cache-tags";
-import { categoryName, matchesListing, optionLabel, productName, storefrontPhoto, vestSlug } from "./storefront";
+import { cataloguePhoto, stylePhoto, categoryName, matchesListing, optionLabel, productName, storefrontPhoto, vestSlug } from "./storefront";
 import { optionSummary, priceRange, productAvailability } from "./product-facts";
 import { createPublicClient } from "./supabase/public";
 import type { Tables } from "./supabase/database.types";
@@ -155,7 +155,9 @@ export async function getCatalog(): Promise<Catalog> {
     }));
     const available = facts.filter(v => v.stockQuantity > 0);
     const prices = facts.length ? priceRange(available.length ? available : facts) : null;
-    const photos = variants.map(v => storefrontPhoto(v.image_url) ?? storefrontPhoto(product.base_image_url));
+    const photos = variants.map((v, i) => storefrontPhoto(v.image_url) ?? storefrontPhoto(product.base_image_url)
+      ?? cataloguePhoto(settings.demoMode, product.slug, facts[i].attributes, facts[i].priceZar)
+      ?? stylePhoto(settings.demoMode, product.slug));
 
     products.push({
       id: product.id,
@@ -163,13 +165,14 @@ export async function getCatalog(): Promise<Catalog> {
       slug: product.slug,
       categoryId: product.category_id,
       categoryName: categoryName(product.categories.name),
-      imageUrl: !variants.length ? product.base_image_url : photos.find((url, i) => url && facts[i].priceZar === prices?.min && (!available.length || facts[i].stockQuantity > 0)) ?? null,
+      imageUrl: !variants.length ? storefrontPhoto(product.base_image_url) : photos.find((url, i) => url && facts[i].priceZar === prices?.min && (!available.length || facts[i].stockQuantity > 0)) ?? null,
       fromPrice: prices?.min ?? null,
       maxPrice: prices?.max ?? null,
       variantCount: variants.length,
       inStock: variants.some((variant) => variant.stock_quantity > 0),
       availability: productAvailability(facts).status,
-      optionSummary: optionSummary(resolveAttributeKeys(product.attribute_keys, facts), facts),
+      optionSummary: optionSummary(resolveAttributeKeys(product.attribute_keys, facts), facts)
+        .map(label => product.slug === "mango-atchar" && label.includes("flavour") ? label + " in 1kg" : label),
       searchText: searchParts.join(" ").toLowerCase(),
     });
   }
@@ -222,7 +225,8 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       priceZar: Number(variant.price_zar),
       stockQuantity: variant.stock_quantity,
       lowStockThreshold: variant.low_stock_threshold ?? settings.defaultLowStockThreshold,
-      imageUrl: storefrontPhoto(variant.image_url),
+      imageUrl: storefrontPhoto(variant.image_url) ?? (storefrontPhoto(product.base_image_url) ? null :
+        cataloguePhoto(settings.demoMode, product.slug, toVariantAttributes(variant.attributes), Number(variant.price_zar))),
     }));
 
   if (variants.length === 0 && product.slug !== vestSlug) return null;
@@ -235,7 +239,8 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     allergens: product.allergens?.trim(),
     shelfLife: product.shelf_life?.trim(),
     description: starterDescriptions.get(product.description ?? "") ?? product.description,
-    imageUrl: storefrontPhoto(product.base_image_url),
+    imageUrl: storefrontPhoto(product.base_image_url)
+      ?? (variants.some(v => v.imageUrl) ? null : stylePhoto(settings.demoMode, product.slug)),
     category: {
       id: product.categories.id,
       name: categoryName(product.categories.name),

@@ -68,15 +68,12 @@ function Coat() {
   );
 }
 
-// Boots: a leather boot with a gold sole.
+// Neutral outline avoids implying a colour for a missing boot photo.
 function Boot() {
   return (
-    <>
-      <rect x="45" y="26" width="17" height="9" rx="2.5" className="fill-spice-700" />
-      <path d="M46 32h15v36l18 12a8 8 0 0 1 4 7v3H46z" className="fill-spice-800" />
-      <path d="M43 86h41a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H43a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z" className="fill-gold-400" />
-      <path d="M49 44h9M49 52h9M49 60h9" className="stroke-gold-300" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-    </>
+    <g fill="none" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" className="stroke-ink-soft">
+      <path d="M40 26h25v38l17 11q7 4 7 12v5H40zM40 84h49M40 36h25M55 46h10M55 54h10M55 62h10" />
+    </g>
   );
 }
 

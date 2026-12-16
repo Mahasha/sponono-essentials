@@ -10,10 +10,12 @@ import type { NavCategory } from "@/lib/types";
 
 /** Hamburger menu for small screens: search, categories, tracking and WhatsApp. */
 export function MobileNav({
+  hasContact,
   categories,
   whatsappNumber,
   freeDeliveryArea,
 }: {
+  hasContact: boolean;
   categories: NavCategory[];
   whatsappNumber: string | null;
   freeDeliveryArea: string;
@@ -85,6 +87,7 @@ export function MobileNav({
               <MenuLink href="/track" onNavigate={() => setOpen(false)} icon={<PackageSearch className="size-5" aria-hidden="true" />}>
                 Track your order
               </MenuLink>
+              {hasContact && <MenuLink href="/contact" onNavigate={() => setOpen(false)}>Contact us</MenuLink>}
               {whatsappNumber ? (
                 <li>
                   <a

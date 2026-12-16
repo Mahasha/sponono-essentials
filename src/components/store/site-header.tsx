@@ -7,13 +7,15 @@ import { CartButton } from "./cart-button";
 import { MobileNav } from "./mobile-nav";
 
 type HeaderProps = {
+  hasContact: boolean;
+  days?: string | null;
   storeName: string;
   categories: NavCategory[];
   whatsappNumber: string | null;
   freeDeliveryArea: string;
 };
 
-export function SiteHeader({ storeName, categories, whatsappNumber, freeDeliveryArea }: HeaderProps) {
+export function SiteHeader({ hasContact, days, storeName, categories, whatsappNumber, freeDeliveryArea }: HeaderProps) {
   return (
     // The whole header is sticky (a sticky child could only stick inside the header's own box).
     // From md it sticks 2.25rem above the top, so the h-9 utility bar scrolls away and the main bar stays.
@@ -23,7 +25,7 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
         <Container className="flex h-9 items-center justify-between gap-4 text-sm">
           <p className="flex items-center gap-2 font-medium">
             <Truck className="size-4 text-gold-300" aria-hidden="true" />
-            Free delivery around {freeDeliveryArea}
+            Free delivery around {freeDeliveryArea}{days && ` · ${days}`}
           </p>
           <p className="flex items-center gap-2 font-medium">
             <Store className="size-4 text-gold-300" aria-hidden="true" />
@@ -44,10 +46,11 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
             <NavLink href="/#catalogue">Shop</NavLink>
             {categories.map((category) => (
               <NavLink key={category.id} href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}>
-                {category.productCount ? category.name : `${category.name} · Coming soon`}
+                {category.productCount ? (category.slug === "religious-regalia" ? "Church Wear" : category.name) : "School · Coming soon"}
               </NavLink>
             ))}
             <NavLink href="/track">Track order</NavLink>
+            {hasContact && <NavLink href="/contact">Contact</NavLink>}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -71,7 +74,7 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
               <Search className="size-5" aria-hidden="true" />
             </Link>
             <CartButton />
-            <MobileNav categories={categories} whatsappNumber={whatsappNumber} freeDeliveryArea={freeDeliveryArea} />
+            <MobileNav hasContact={hasContact} categories={categories} whatsappNumber={whatsappNumber} freeDeliveryArea={freeDeliveryArea} />
           </div>
         </Container>
       </div>

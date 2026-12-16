@@ -1,10 +1,10 @@
-/** Formats an amount as South African Rand, e.g. "R 1,200.00". */
+/** Formats an amount as South African Rand, e.g. "R1,200.00". */
 export function formatZAR(value: number | string | null | undefined): string {
   const amount = typeof value === "string" ? Number(value) : (value ?? 0);
   const safe = Number.isFinite(amount) ? amount : 0;
   const [whole, cents] = Math.abs(safe).toFixed(2).split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${safe < 0 ? "-" : ""}R ${grouped}.${cents}`;
+  return `${safe < 0 ? "-" : ""}R${grouped}.${cents}`;
 }
 
 const SA_TIME_ZONE = "Africa/Johannesburg";

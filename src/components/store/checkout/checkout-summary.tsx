@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { CourierNote } from "../courier-note";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/ui/product-image";
-import { lineTotal, type CartItem } from "@/lib/cart/store";
+import { cartPhoto, lineTotal, type CartItem } from "@/lib/cart/store";
 import { deliveryOption } from "@/lib/delivery";
 import { formatZAR } from "@/lib/format";
 import { formatSaPhone, normalizeSaPhone } from "@/lib/phone";
@@ -26,9 +26,11 @@ export function CheckoutSummary({
   area,
   whatsapp,
   review,
+  demo = false,
   onEditCart,
   children,
 }: {
+  demo?: boolean;
   items: CartItem[];
   count: number;
   subtotal: number;
@@ -43,7 +45,7 @@ export function CheckoutSummary({
   const option = deliveryOption(delivery, area);
 
   return (
-    <aside aria-labelledby="summary-heading" className="lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
+    <aside aria-labelledby="summary-heading" className={review ? "lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]" : undefined}>
       <div className="rounded-card border border-line bg-white shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <h2 id="summary-heading" className="type-card text-brand">
@@ -58,13 +60,13 @@ export function CheckoutSummary({
           {items.map((item) => (
             <li key={item.variantId} className="flex flex-wrap gap-3 px-4 py-3">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-control border border-line bg-white">
-                <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt="" sizes="56px" />
+                <ProductImage src={cartPhoto(item, demo)} productSlug={item.productSlug} alt="" sizes="56px" />
               </div>
               <div className="min-w-24 flex-1">
                 <p className="type-label text-ink">{item.productName}</p>
                 <p className="type-secondary text-ink-soft">{item.variantLabel}</p>
                 <p className="type-secondary text-ink-soft tabular-nums">
-                  {item.quantity} × {formatZAR(item.unitPrice)}
+                  {item.quantity === 1 ? "Quantity: 1" : `${item.quantity} × ${formatZAR(item.unitPrice)}`}
                 </p>
               </div>
               <p className="type-label whitespace-nowrap text-ink tabular-nums">{formatZAR(lineTotal(item))}</p>

@@ -4,6 +4,13 @@ do $$
 begin
   if not public.store_in_demo_mode() then raise exception 'Expected demo mode'; end if;
 end $$;
+do $$
+begin
+  if (select count(*) from public.product_variants where sku in ('MA-20KG-PLAIN','MA-50KG-PLAIN') and is_active) <> 2
+     or exists (select 1 from public.product_variants v join public.products p on p.id=v.product_id
+       where p.slug='mango-atchar' and v.is_active and v.attributes->>'weight' in ('20kg','50kg')
+         and v.attributes->>'flavour' is distinct from 'Plain') then raise exception 'Invalid bulk variants'; end if;
+end $$;
 create temporary table baseline as select (select count(*) from public.orders) orders,
   (select jsonb_object_agg(id, stock_quantity) from public.product_variants) stock;
 set local role anon;
@@ -43,7 +50,7 @@ begin
     if position('Only ' in sqlerrm)=0 then raise; end if;
   end;
   select jsonb_build_array(jsonb_build_object('variant_id',id,'quantity',1)) into strict line
-    from public.product_variants where sku='MA-50KG-XHOT-GARLIC';
+    from public.product_variants where sku='VEST-GREEN-XL';
   begin
     perform public.place_order('Local Test','0821234567','collection',null,'cash_on_delivery',null,line);
     raise exception 'Unexpected order success';

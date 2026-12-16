@@ -86,12 +86,12 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
   const emptyCategory = selected !== null && !products.some((product) => product.categoryId === selected.id);
 
   return (
-    <section id="catalogue" aria-labelledby="catalogue-heading" className="scroll-mt-24 py-section">
+    <section id="catalogue" aria-labelledby="catalogue-heading" className="scroll-mt-20 py-5 md:py-7">
       <Suspense fallback={null}>
         <UrlFilterSync onChange={applyUrl} />
       </Suspense>
       <Container>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           {/* A chosen category (from the nav, a category card or a chip) titles the shelf. */}
           <SectionHeading
             id="catalogue-heading"
@@ -132,7 +132,7 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
           <div
             role="group"
             aria-label="Filter by category"
-            className="mt-4 flex flex-wrap gap-2 pb-1"
+            className="mt-3 flex flex-wrap gap-2 pb-1"
           >
             <FilterChip active={category === ALL} onClick={() => chooseCategory(ALL)}>
               All products
@@ -145,21 +145,21 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
           </div>
         ) : null}
 
-        <p className="mt-4 type-secondary text-ink-soft" aria-live="polite">
+        <p className="mt-3 type-secondary text-ink-soft" aria-live="polite">
           {visible.length} {visible.length === 1 ? "product" : "products"}
           {activeName ? ` in ${activeName}` : ""}
           {trimmed ? ` matching "${trimmed}"` : ""}
         </p>
 
         {visible.length > 0 ? (
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {visible.map((product, index) => (
               // The first row is often on screen (category links land on #catalogue), so load it eagerly.
               <ProductCard key={product.id} product={product} eager={index < 4} />
             ))}
           </ul>
         ) : (
-          <div className="mt-4 rounded-card border border-dashed border-line-strong bg-white px-6 py-16 text-center">
+          <div className="mt-3 rounded-card border border-dashed border-line-strong bg-white px-6 py-16 text-center">
             <p className="type-card text-ink">
               {emptyCategory
                 ? "No products are available in this category yet."

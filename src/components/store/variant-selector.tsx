@@ -44,9 +44,10 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
             </legend>
             <div className="flex flex-wrap gap-2">
               {values.map((value) => {
-                const candidates = variants.filter(
-                  (variant) => variant.attributes[key] === value && matchesSelection(variant, selection, key),
-                );
+                const options = variants.filter(v => v.attributes[key] === value);
+                const matches = options.filter(v => matchesSelection(v, selection, key));
+                // A plain-only bag remains selectable and priced from any tub flavour.
+                const candidates = key === "weight" && options.length === 1 ? options : matches;
                 const unit = key === "weight" && candidates.length === 1
                   ? pricePerKg(value, candidates[0].priceZar) : null;
                 const combinable = candidates.length > 0;

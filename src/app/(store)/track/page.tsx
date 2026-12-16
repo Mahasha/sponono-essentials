@@ -30,19 +30,13 @@ export default async function TrackPage() {
             </p>}
           </div>
         </header>
-        <a href="/privacy" className="mt-4 inline-block underline">Privacy policy</a>
+        {privacy && <a href="/privacy" className="mt-4 inline-block underline">Privacy policy</a>}
         {demo ? (
           <p className="mt-6 rounded-control border border-gold-200 bg-gold-50 px-4 py-3 type-secondary text-gold-900">
             {DEMO_STORE.trackNote}
           </p>
         ) : (
         <div className="mt-8">
-          {privacy && (
-            <details className="mb-4 type-secondary">
-              <summary className="cursor-pointer py-3 font-semibold">{privacy.title}</summary>
-              <p className="whitespace-pre-line">{privacy.body}</p>
-            </details>
-          )}
           {/* The order number can come from ?order=, which is only known in the browser. */}
           <Suspense fallback={<div className="h-80 animate-pulse rounded-card bg-sand" aria-hidden="true" />}>
             <TrackOrder settings={settings} />

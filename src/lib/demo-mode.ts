@@ -24,18 +24,9 @@ export const DEMO_STORE = {
   banner: "Browse and fill your cart. Online ordering isn't open yet.",
   /** Phones: one line. */
   bannerShort: "Online ordering isn't open yet.",
-  cartNote: "This is a demo store, so orders can't be placed yet. Your cart stays saved on this device.",
-  /** The cart drawer's checkout button: checkout only shows the cart in demo mode. */
-  cartButton: "Review your cart",
-  checkoutIntro: "Review what's in your cart.",
-  checkoutTitle: "Ordering isn't open yet",
-  checkoutBody: (storeName: string) =>
-    `This is a demo of ${storeName}. You can browse products, choose options and build a cart, but orders can't be placed and no payments are taken yet.`,
-  checkoutWorks: [
-    "Browse the shop and compare products",
-    "Choose weights, flavours, sizes and colours",
-    "Add to your cart and change quantities",
-  ],
+  cartNote: "Demo store · Ordering isn’t open yet.",
+  cartButton: "Review order",
+  checkoutTitle: "Online ordering isn’t open yet.",
   checkoutSaved: "Your cart stays saved on this device.",
   footer: "Online ordering isn't open yet.",
   trackNote: "This is a demo store, so there are no orders to track yet.",

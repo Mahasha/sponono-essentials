@@ -1,3 +1,4 @@
+import { hasContact, sections } from "@/lib/approved-content";
 import { BusinessDetails } from "./business-details";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
@@ -23,6 +24,7 @@ async function currentYear() {
 }
 
 export async function SiteFooter({ settings, categories }: { settings: PublicStoreSettings; categories: NavCategory[] }) {
+  const policies = sections.filter(s => ["returns", "privacy", "terms"].includes(s.id));
   const year = await currentYear();
   // Only name payment methods checkout actually offers (none in demo mode).
   const offered = availablePaymentMethods(settings);
@@ -30,12 +32,13 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
 
   return (
     <footer className="surface-inverse mt-section border-t border-brand bg-brand text-cream">
-      <Container className="grid gap-10 py-section sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <Container className="grid gap-1 py-6 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
         <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
           <Logo name={settings.storeName} size="md" tone="inverse" />
-          <p className="mt-4 max-w-xs type-secondary text-spice-100">
+          <p className="mt-4 hidden max-w-xs type-secondary text-spice-100 md:block">
             {settings.tagline ?? "Everyday essentials. Close to home."}
           </p>
+          {hasContact(settings) && <BusinessDetails settings={settings} />}
         </div>
 
         <FooterColumn title="Shop">
@@ -48,17 +51,14 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
         </FooterColumn>
 
         <FooterColumn title="Customer care">
-          <FooterLink href="/contact">Contact us</FooterLink>
-          <FooterLink href="/returns">Returns and refunds</FooterLink>
-          <FooterLink href="/privacy">Privacy policy</FooterLink>
-          <FooterLink href="/terms">Terms and conditions</FooterLink>
+          {hasContact(settings) && <FooterLink href="/contact">Contact us</FooterLink>}
+          {policies.map(s => <FooterLink key={s.id} href={`/${s.id}`}>{s.title}</FooterLink>)}
           <li>
-            <Link href="/track" className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300">
+            <Link href="/track" className="inline-flex min-h-11 items-center gap-2 hover:text-gold-300">
               <PackageSearch className="size-4" aria-hidden="true" />
               Track your order
             </Link>
           </li>
-          <li><BusinessDetails settings={settings} /></li>
           {isDemoStore(settings) ? (
             <li className="py-1 type-secondary text-spice-100">{DEMO_STORE.footer}</li>
           ) : payments.length > 0 ? (
@@ -96,8 +96,14 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="type-eyebrow text-gold-300">{title}</h2>
-      <ul className="mt-2 space-y-1 text-sm font-medium">{children}</ul>
+      <details className="border-b border-spice-600 md:hidden">
+        <summary className="cursor-pointer py-3 font-semibold text-gold-300">{title}</summary>
+        <ul className="pb-3 text-sm font-medium">{children}</ul>
+      </details>
+      <div className="hidden md:block">
+        <h2 className="type-eyebrow text-gold-300">{title}</h2>
+        <ul className="mt-2 text-sm font-medium">{children}</ul>
+      </div>
     </div>
   );
 }
@@ -105,8 +111,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ href, children }: { href: string; children: string }) {
   return (
     <li>
-      {/* 32px tall rows: comfortable to tap on phones without spreading the list out. */}
-      <Link href={href} className="inline-flex min-h-8 items-center hover:text-gold-300">
+      <Link href={href} className="inline-flex min-h-11 items-center hover:text-gold-300">
         {children}
       </Link>
     </li>

@@ -9,8 +9,7 @@ import { PRODUCT_FRAME_BG, ProductPlaceholder } from "./placeholders/product-pla
  * Product photo that fills its (relatively positioned, sized) parent.
  *
  * - Photos are the shop's own (public/images/products) or uploads in Supabase
- *   Storage, via next/image. Every product frame is square and so are the
- *   shop's photos, so they fill it edge to edge; an upload of another shape
+ *   Storage, via next/image. Frames reserve a consistent size. Each photo
  *   is scaled with object-contain on the white frame and never cropped.
  * - When there is no photo, or the photo fails to load (for example it was
  *   deleted from Storage), a branded placeholder chosen by the product slug is
@@ -23,6 +22,7 @@ export function ProductImage({
   preload,
   loading,
   productSlug,
+  pendingLabel = false,
   className,
 }: {
   src: string | null;
@@ -32,6 +32,7 @@ export function ProductImage({
   loading?: "eager" | "lazy";
   /** Picks the placeholder motif. Ignored while a photo is shown. */
   productSlug?: string;
+  pendingLabel?: boolean;
   className?: string;
 }) {
   // The URL that failed, so a different photo (e.g. another variant) still gets a try.
@@ -53,5 +54,12 @@ export function ProductImage({
     );
   }
 
-  return <ProductPlaceholder slug={productSlug} alt={alt} className={className} />;
+  return (
+    <>
+      <ProductPlaceholder slug={productSlug} alt={alt ? `Illustration: ${alt}` : ""} className={className} />
+      {pendingLabel && (
+        <span className="absolute inset-x-0 bottom-1 text-center text-xs text-ink-soft">Photo coming soon</span>
+      )}
+    </>
+  );
 }

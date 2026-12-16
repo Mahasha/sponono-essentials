@@ -62,14 +62,14 @@ select c.id, p.name, p.slug, p.description, p.attribute_keys, true
   join public.categories c on c.slug = p.category_slug
 on conflict (slug) do nothing;
 
--- Mango Atchar: 3 weights x 7 flavours ------------------------------------------
+-- Mango Atchar: 7 flavours in 1kg buckets, plain bulk bags ------------------------------------------
 insert into public.product_variants (product_id, sku, label, attributes, price_zar, stock_quantity, display_order)
 select pr.id,
        'MA-' || w.code || '-' || f.code,
        w.weight || ' - ' || f.flavour,
        jsonb_build_object('weight', w.weight, 'flavour', f.flavour),
        w.price,
-       case when w.code = '50KG' and f.code = 'XHOT-GARLIC' then 0 else w.stock end,
+       w.stock,
        w.position * 10 + f.position
   from public.products pr
  cross join (
@@ -87,6 +87,7 @@ select pr.id,
            ('X Hot + Garlic', 'XHOT-GARLIC', 7)
   ) as f(flavour, code, position)
  where pr.slug = 'mango-atchar'
+   and (w.code = '1KG' or f.code = 'PLAIN')
 on conflict (sku) do nothing;
 
 -- Boyne Roller Mills Mabele Maize Meal: 4 weights -------------------------------
@@ -171,7 +172,7 @@ update public.products p
    and p.base_image_url is null;
 update public.product_variants v
    set image_url = '/images/products/mango-atchar/'
-       || case when v.attributes ->> 'weight' = '20kg' then 'bulk-20kg' else photo.file end
+       || photo.file
        || '.jpg'
   from public.products p,
        (values
@@ -181,6 +182,7 @@ update public.product_variants v
  where p.id = v.product_id
    and p.slug = 'mango-atchar'
    and v.attributes ->> 'flavour' = photo.flavour
+   and v.attributes ->> 'weight' = '1kg'
    and v.image_url is null;
 update public.product_variants v
    set image_url = '/images/products/boyne-mabele-maize-meal/fine-' || photo.file || '.jpg'

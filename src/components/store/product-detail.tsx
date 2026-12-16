@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button";
 import { StockBadge } from "@/components/ui/stock-badge";
 import { cart, MAX_LINE_QUANTITY, useCartItems } from "@/lib/cart/store";
 import { formatZAR, humanizeKey } from "@/lib/format";
-import { availabilitySummary, priceRange, pricesByAttribute, productAvailability } from "@/lib/product-facts";
 import type { CatalogVariant, ProductDetail as Product, VariantAttributes } from "@/lib/types";
-import { attributeValues, findVariant } from "@/lib/variants";
+import { findVariant } from "@/lib/variants";
 import { useCartUI } from "./cart-provider";
 import type { ProductInfo } from "@/lib/approved-content";
 import { bulkValue, galleryLabel, optionLabel, selectedPhoto } from "@/lib/storefront";
@@ -72,16 +71,27 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
   const allergens = product.allergens || info?.allergens;
   const shelfLife = product.shelfLife || info?.shelfLife;
   const description = info?.descriptionsBySku?.[variant.sku];
-  const images = galleryImages(product);
-  const { lead, more } = splitDescription(product.description);
+  const plainBag = product.slug === "mango-atchar" && ["20kg", "50kg"].includes(variant.attributes.weight);
+  const images = galleryImages(product).filter(url => !plainBag || url === imageUrl);
+  const { lead, more } = splitDescription(plainBag
+    ? "Bulk bags are plain. Choose a 1kg bucket for flavour options."
+    : product.description);
   const optionNames = keys.map((key) => humanizeKey(key).toLowerCase()).join(" or ");
+
+  function selectVariant(next: CatalogVariant) {
+    setSelection(pickAttributes(next, keys));
+    const url = new URL(window.location.href);
+    url.searchParams.set("variant", next.sku);
+    window.history.replaceState(null, "", url);
+  }
 
   function handleSelect(key: string, value: string) {
     setViewing(null);
     setRequestedQuantity(1);
     const next = { ...selection, [key]: value };
-    if (findVariant(product.variants, next, keys)) {
-      setSelection(next);
+    const exact = findVariant(product.variants, next, keys);
+    if (exact) {
+      selectVariant(exact);
       return;
     }
     // No exact match: jump to the closest variant with this value, preferring
@@ -95,7 +105,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           (candidate.stockQuantity > 0 ? 1 : 0),
       }))
       .sort((a, b) => b.score - a.score)[0]?.candidate;
-    if (best) setSelection(pickAttributes(best, keys));
+    if (best) selectVariant(best);
   }
 
   function handleAdd() {
@@ -148,7 +158,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
 
   return (
     <div>
-      <nav aria-label="Breadcrumb" className="mb-6">
+      <nav aria-label="Breadcrumb" className="mb-2 md:mb-6">
         <ol className="flex flex-wrap items-center gap-1 type-secondary text-ink-soft">
           <li>
             <Link href="/#catalogue" className="inline-flex min-h-11 items-center hover:text-accent hover:underline">
@@ -179,7 +189,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           is the whole page section and it can stick from the top of the page, even when the
           product details start near the bottom of a short screen. */}
       <div className="max-md:contents md:grid md:grid-cols-2 md:gap-10 lg:gap-14">
-        <div className="max-md:mb-8 md:sticky md:top-[calc(var(--spacing-header)+1.5rem)] md:self-start">
+        <div className="max-md:mb-4 md:sticky md:top-[calc(var(--spacing-header)+1.5rem)] md:self-start">
           <ProductGallery
             images={images}
             activeUrl={viewing ?? imageUrl}
@@ -189,7 +199,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
               const match = product.variants.find(v => v.imageUrl === url && v.attributes.flavour === variant.attributes.flavour)
                 ?? product.variants.find(v => v.imageUrl === url);
               if (match) {
-                setSelection(pickAttributes(match, keys));
+                selectVariant(match);
                 setViewing(null);
               } else setViewing(url);
             }}
@@ -203,16 +213,16 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
         </div>
 
         <div className="max-md:contents">
-          <p className="type-eyebrow text-accent">{product.category.name}</p>
+          <p className="hidden type-eyebrow text-accent md:block">{product.category.name}</p>
           <h1 className="mt-2 type-page text-brand">{product.name}</h1>
           {lead ? <p className="mt-3 max-w-prose type-body whitespace-pre-line text-ink-soft">{lead}</p> : null}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3" aria-live="polite">
+          <div className="mt-3 flex flex-wrap items-center gap-3" aria-live="polite">
             <p className="type-price-lg text-ink">{formatZAR(variant.priceZar)}</p>
             <StockBadge quantity={variant.stockQuantity} threshold={variant.lowStockThreshold} />
           </div>
           {multi ? (
-            <p aria-live="polite" className="mt-1 type-secondary text-ink-soft">
+            <p aria-live="polite" className="mt-1 hidden type-secondary text-ink-soft md:block">
               Selected: <span className="font-medium text-ink">{optionLabel(variant.label)}</span>
             </p>
           ) : null}
@@ -234,10 +244,10 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           ) : null}
 
           {keys.length > 0 && multi ? (
-            <div className="mt-6 border-t border-line pt-6">
+            <div className="mt-3 border-t border-line pt-3">
               <VariantSelector
                 productId={product.id}
-                attributeKeys={keys}
+                attributeKeys={plainBag ? keys.filter(key => key !== "flavour") : keys}
                 variants={product.variants}
                 selection={selection}
                 onSelect={handleSelect}
@@ -249,8 +259,13 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           {/* On phones this bar sticks to the bottom of the screen until its place in the page is reached. */}
           <div
             data-buy-bar="inline"
-            className="sticky bottom-0 z-20 -mx-gutter mt-2 flex items-center gap-3 border-t border-line bg-cream px-gutter pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
+            className="sticky bottom-0 z-20 -mx-gutter mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line bg-cream px-gutter pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
           >
+            {multi && (
+              <p className="w-full text-sm font-semibold text-brand md:hidden" aria-live="polite">
+                Selected: {optionLabel(variant.label)}
+              </p>
+            )}
             {stepper && <div className="shrink-0">{stepper}</div>}
             <Button variant="buy" size="lg" onClick={handleAdd} disabled={!canAdd} className="min-w-0 flex-1">
               <ShoppingBag className="size-5 max-[22.5rem]:hidden" aria-hidden="true" />
@@ -276,14 +291,16 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             <InfoRow icon={<Store className="size-5" aria-hidden="true" />}>Local collection available</InfoRow>
           </ul>
 
-          <ProductFacts product={product} />
           {(ingredients || allergens || shelfLife || info?.storage) && (
-            <dl className="mt-3 divide-y divide-line type-secondary">
-              {ingredients && <FactRow label="Ingredients">{ingredients}</FactRow>}
-              {allergens && <FactRow label="Allergens">{allergens}</FactRow>}
-              {info?.storage && <FactRow label="Storage">{info.storage}</FactRow>}
-              {shelfLife && <FactRow label="Shelf life">{shelfLife}</FactRow>}
-            </dl>
+            <section className="mt-6">
+              <h2 className="type-card text-brand">Product details</h2>
+              <dl className="mt-3 divide-y divide-line rounded-card border border-line bg-white type-secondary">
+                {ingredients && <FactRow label="Ingredients">{ingredients}</FactRow>}
+                {allergens && <FactRow label="Allergens">{allergens}</FactRow>}
+                {info?.storage && <FactRow label="Storage">{info.storage}</FactRow>}
+                {shelfLife && <FactRow label="Shelf life">{shelfLife}</FactRow>}
+              </dl>
+            </section>
           )}
 
           {more.length > 0 ? (
@@ -313,68 +330,6 @@ function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
       {children}
     </li>
   );
-}
-
-/** Options, prices and stock at a glance, all worked out from the variants. */
-function ProductFacts({ product }: { product: Product }) {
-  const options = product.attributeKeys
-    .map((key) => ({ key, values: attributeValues(product.variants, key) }))
-    .filter(({ values }) => values.length > 0);
-  const byAttribute = pricesByAttribute(product.attributeKeys, product.variants);
-  const range = priceRange(product.variants);
-  const availability = productAvailability(product.variants);
-
-  return (
-    <section aria-labelledby="details-heading" className="mt-8">
-      <h2 id="details-heading" className="type-card text-brand">
-        Product details
-      </h2>
-      <dl className="mt-3 divide-y divide-line rounded-card border border-line bg-white type-secondary">
-        {options.map(({ key, values }) => (
-          <FactRow key={key} label={humanizeKey(key)}>
-            <ValueList values={values} />
-          </FactRow>
-        ))}
-        {byAttribute ? (
-          <FactRow label={`Price by ${humanizeKey(byAttribute.key).toLowerCase()}`}>
-            <ul className="space-y-1">
-              {byAttribute.groups.map((group) => (
-                <li key={group.price} className="flex flex-wrap justify-between gap-3">
-                  <span>
-                    <ValueList values={group.values} />
-                  </span>
-                  <span className="font-semibold whitespace-nowrap tabular-nums">{formatZAR(group.price)}</span>
-                </li>
-              ))}
-            </ul>
-          </FactRow>
-        ) : (
-          <FactRow label="Price">
-            {range.min === range.max ? formatZAR(range.min) : `${formatZAR(range.min)} to ${formatZAR(range.max)}`}
-          </FactRow>
-        )}
-        <FactRow label="Availability">{availabilitySummary(availability)}</FactRow>
-        <FactRow label="Category">
-          <Link
-            href={`/?category=${product.category.slug}#catalogue`}
-            className="font-medium text-accent underline-offset-4 hover:text-accent hover:underline"
-          >
-            {product.category.name}
-          </Link>
-        </FactRow>
-      </dl>
-    </section>
-  );
-}
-
-/** "Plain, Mild, X Hot + Garlic": lines only break between values, never inside one. */
-function ValueList({ values }: { values: string[] }) {
-  return values.map((value, index) => (
-    <span key={value}>
-      <span className="wrap-anywhere">{optionLabel(value)}</span>
-      {index < values.length - 1 ? ", " : null}
-    </span>
-  ));
 }
 
 function FactRow({ label, children }: { label: string; children: ReactNode }) {

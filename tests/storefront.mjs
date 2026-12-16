@@ -29,7 +29,7 @@ try {
       await button("Open menu").click();
       await page.getByRole("dialog").getByText("Church & Religious Wear").first().waitFor();
       await page.keyboard.press("Escape");
-    } else await page.getByRole("navigation",{name:"Main"}).getByText("Church & Religious Wear").waitFor();
+    } else await page.getByRole("navigation",{name:"Main"}).getByText("Church Wear").waitFor();
     await visit(product);
     await layout(width, product);
     if (width < 768) {
@@ -89,10 +89,10 @@ try {
   await visit("/products/boyne-mabele-maize-meal");
   for (const [weight,price] of [["2kg","38"],["5kg","85"],["10kg","155"],["12.5kg","189"]]) {
     await choose(weight);
-    await page.locator(".type-price-lg").filter({hasText:"R "+price+".00"}).waitFor();
+    await page.locator(".type-price-lg").filter({hasText:"R"+price+".00"}).waitFor();
     const unit = (Number(price) / parseFloat(weight)).toFixed(2);
-    await page.getByText("R " + unit + " per kg").waitFor();
-    await page.getByText("R " + unit + "/kg", {exact:true}).waitFor();
+    await page.getByText("R" + unit + " per kg").waitFor();
+    await page.getByText("R" + unit + "/kg", {exact:true}).waitFor();
   }
   await page.goto("/products/religious-vests?variant=VEST-GREEN-XL");
   await page.getByText("Error 404").waitFor();
@@ -116,29 +116,37 @@ try {
     await choose(flavour);
     assert.ok(await page.locator(`input[value="${flavour}"]`).isChecked());
   }
-  await choose("50kg");
-  assert.ok(await button("Out of Stock").isDisabled());
-  assert.equal(await page.locator('main img[alt^="Mango Atchar"]').count(),0);
-  await choose("20kg");
-  await page.getByText(/R 30.00 per kg.*Save R 400.00/).waitFor();
-  await page.getByText("Photo coming soon").waitFor();
-  await choose("Mild + Garlic");
+  await button("Show Hot with Garlic, 1kg").click();
+  assert.equal(new URL(page.url()).searchParams.get("variant"), "MA-1KG-HOT-GARLIC");
+  await page.reload();
+  await page.locator('input[value="Hot + Garlic"]:checked').waitFor({state:"attached"});
+  for (const weight of ["50kg", "20kg"]) {
+    await choose(weight);
+    assert.equal(await page.locator('input[value="Mild"]').count(), 0);
+    assert.equal(new URL(page.url()).searchParams.get("variant"), "MA-" + weight.toUpperCase() + "-PLAIN");
+    await page.getByText(/Bulk bags are plain/).waitFor();
+    await page.getByText("Photo coming soon").waitFor();
+    assert.equal(await page.locator('main img[alt^="Mango Atchar"]').count(),0);
+  }
+  await page.getByText(/R30.00 per kg.*Save R400.00/).waitFor();
+  await page.reload();
+  await page.locator('input[value="20kg"]:checked').waitFor({state:"attached"});
   const share = new URL(await page.getByText("Share on WhatsApp").getAttribute("href"));
   assert.equal(share.host,"wa.me");
-  assert.match(share.searchParams.get("text"),/Mango Atchar.*20kg.*Mild with Garlic.*600\.00\s+https:\/\/sponono-essentials\.netlify\.app\/products\/mango-atchar/);
+  assert.match(share.searchParams.get("text"),/Mango Atchar.*20kg.*Plain.*600\.00\s+https:\/\/sponono-essentials\.netlify\.app\/products\/mango-atchar/);
   await page.evaluate(() => Object.defineProperty(navigator,"share",{value:async data=>{window.shared=data}}));
   await button("Share product").click();
   assert.equal(await page.evaluate(()=>window.shared.url),share.searchParams.get("text").split("\n").pop());
   assert.deepEqual(await items(),[]);
   const sharedUrl = new URL(share.searchParams.get("text").split("\n").pop());
-  assert.equal(sharedUrl.searchParams.get("variant"), "MA-20KG-MILD-GARLIC");
+  assert.equal(sharedUrl.searchParams.get("variant"), "MA-20KG-PLAIN");
   await visit(product + "?variant=MA-50KG-XHOT-GARLIC");
-  assert.ok(await button("Out of Stock").isDisabled());
+  await page.getByText(/The shared option is unavailable/).waitFor();
   assert.equal(await page.locator('meta[property="og:image"]').count(), 0);
   await visit(product + "?variant=unavailable");
   await page.getByText(/The shared option is unavailable/).waitFor();
   await visit(sharedUrl.pathname + sharedUrl.search);
-  assert.ok(await page.locator('input[value="Mild + Garlic"]').isChecked());
+  assert.equal(await page.locator('input[value="Mild + Garlic"]').count(), 0);
   assert.ok(await page.locator('input[value="20kg"]').isChecked());
   assert.equal(await page.locator('meta[property="og:image"]').count(), 0);
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), sharedUrl.href);
@@ -155,12 +163,26 @@ try {
   await drawer.getByText(/Outside Ermelo/).first().click();
   await drawer.getByText("Quoted separately", { exact: true }).waitFor();
   await drawer.getByText("Local Collection").click();
-  await drawer.getByRole("link",{name:"Review your cart"}).click();
+  await drawer.getByRole("link",{name:"Review order"}).click();
   await page.locator("#demo-checkout-heading").waitFor();
   assert.equal(await page.locator("main form").count(),0);
   assert.doesNotMatch(await page.content(), /Example Bank/);
   await button(/Open cart/).click();
   await button(/Remove Mango/).click();
+  assert.deepEqual(await items(),[]);
+  await page.setViewportSize({width:320,height:640});
+  await visit("/products/church-boots?variant=BOOT-BLACK-UK5");
+  await button("Increase quantity").click();
+  await button("Increase quantity").click();
+  await button(/Add to cart/).click();
+  await drawer.waitFor();
+  assert.equal((await items())[0].quantity,3);
+  const change = await button("Change delivery").boundingBox();
+  assert.ok(change && change.y >= 0 && change.y + change.height <= 640);
+  await page.keyboard.press("Escape");
+  await page.getByText("All available stock is in your cart").first().waitFor();
+  await button(/Open cart/).click();
+  await button(/Remove Church Boots/).click();
   assert.deepEqual(await items(),[]);
   console.log("catalogue, sharing, cart and demo passed");
   await page.setViewportSize({width:390,height:844});

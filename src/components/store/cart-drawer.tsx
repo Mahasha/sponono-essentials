@@ -6,7 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ProductImage } from "@/components/ui/product-image";
 import { setDeliveryChoice, useDeliveryChoice } from "@/lib/cart/delivery-choice";
-import { cart, cartTotals, lineTotal, MAX_LINE_QUANTITY, useCartItems, type CartItem } from "@/lib/cart/store";
+import { cart, cartPhoto, cartTotals, lineTotal, MAX_LINE_QUANTITY, useCartItems, type CartItem } from "@/lib/cart/store";
 import { deliveryOption } from "@/lib/delivery";
 import { DEMO_STORE } from "@/lib/demo-mode";
 import { formatZAR } from "@/lib/format";
@@ -57,17 +57,19 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
       description={count > 0 ? `${count} item${count === 1 ? "" : "s"}` : undefined}
       footer={
         items.length > 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-2">
             <dl className="space-y-1.5 type-secondary">
-              <div className="flex justify-between gap-4">
+              <div className="hidden justify-between gap-4 sm:flex">
                 <dt className="text-ink-soft">Subtotal</dt>
                 <dd className="font-semibold text-ink tabular-nums">{formatZAR(subtotal)}</dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-soft">Delivery</dt>
+              <div className="flex items-center justify-between gap-4">
+                <dt><button type="button" className="min-h-9 font-semibold text-accent underline" onClick={() => {
+                  document.querySelector<HTMLInputElement>('input[name="cart-delivery"]:checked')?.focus();
+                }}>Change delivery</button></dt>
                 <dd className="font-semibold text-ink">{option.totalLabel}</dd>
               </div>
-              <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2.5">
+              <div className="flex items-baseline justify-between gap-4 border-t border-line pt-1">
                 <dt className="type-label text-ink">Total</dt>
                 <dd className="text-xl font-bold text-ink tabular-nums">{formatZAR(subtotal)}</dd>
               </div>
@@ -76,7 +78,7 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
               {`Cart total ${formatZAR(subtotal)}`}
             </p>
             {demoMode ? (
-              <p className="rounded-control border border-gold-200 bg-gold-50 px-3 py-2 type-secondary text-gold-900">
+              <p className="text-sm text-ink-soft">
                 {DEMO_STORE.cartNote}
               </p>
             ) : null}
@@ -85,7 +87,7 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
                 {demoMode ? DEMO_STORE.cartButton : "Proceed to checkout"}
                 <ArrowRight className="size-5" aria-hidden="true" />
               </ButtonLink>
-              <Button variant="ghost" fullWidth onClick={close}>
+              <Button variant="ghost" className="max-sm:hidden" fullWidth onClick={close}>
                 Continue shopping
               </Button>
             </div>
@@ -120,7 +122,7 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
         <>
           <ul aria-label="Items in your cart" className="divide-y divide-line">
             {items.map((item) => (
-              <CartLine key={item.variantId} item={item} onRemove={remove} onNavigate={close} />
+              <CartLine demo={demoMode} key={item.variantId} item={item} onRemove={remove} onNavigate={close} />
             ))}
           </ul>
           <div className="mt-2 border-t border-line pt-4">
@@ -140,6 +142,9 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
               </>
             ) : null}
           </div>
+          <Button variant="ghost" className="mt-3 sm:hidden" fullWidth onClick={close}>
+            Continue shopping
+          </Button>
         </>
       )}
     </Dialog>
@@ -147,10 +152,12 @@ export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: {
 }
 
 function CartLine({
+  demo,
   item,
   onRemove,
   onNavigate,
 }: {
+  demo: boolean;
   item: CartItem;
   onRemove: (item: CartItem) => void;
   onNavigate: () => void;
@@ -161,7 +168,7 @@ function CartLine({
   return (
     <li className="flex gap-3 py-4 first:pt-0">
       <div className="relative size-14 shrink-0 sm:size-20 overflow-hidden rounded-control border border-line bg-white">
-        <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt="" sizes="80px" />
+        <ProductImage src={cartPhoto(item, demo)} productSlug={item.productSlug} alt="" sizes="80px" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-col items-start justify-between gap-1 sm:flex-row sm:gap-3">
@@ -177,7 +184,7 @@ function CartLine({
           </div>
           <p className="type-price whitespace-nowrap text-ink">{formatZAR(lineTotal(item))}</p>
         </div>
-        <p className="type-secondary text-ink-soft">{formatZAR(item.unitPrice)} each</p>
+        {item.quantity > 1 && <p className="type-secondary text-ink-soft">{formatZAR(item.unitPrice)} each</p>}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <QuantityStepper
             size="sm"

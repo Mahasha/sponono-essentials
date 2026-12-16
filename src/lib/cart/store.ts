@@ -1,4 +1,4 @@
-import { productName, storefrontPhoto } from "../storefront";
+import { cataloguePhoto, productName, storefrontPhoto } from "../storefront";
 import { useSyncExternalStore } from "react";
 import type { VariantSnapshot } from "@/lib/types";
 
@@ -16,6 +16,13 @@ export type CartItem = {
   /** Stock when the item was added or last re-checked; caps the quantity. */
   maxQuantity: number;
 };
+
+// Only exact pack matches are suitable for the cart. Do not carry demonstration
+// imagery across to a live checkout via localStorage.
+export function cartPhoto(item: CartItem, demo: boolean) {
+  const [weight, flavour] = item.variantLabel.split(" - ");
+  return storefrontPhoto(item.imageUrl) ?? cataloguePhoto(demo, item.productSlug, { weight, flavour }, item.unitPrice);
+}
 
 export const MAX_LINE_QUANTITY = 999;
 const STORAGE_KEY = "sponono-cart-v1";
@@ -44,7 +51,9 @@ function readStorage(): CartItem[] {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_CART;
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCartItem).map(item => ({
+    return Array.isArray(parsed) ? parsed.filter(isCartItem).filter(item =>
+      item.productSlug !== "mango-atchar" || !/^(20|50)kg\b/i.test(item.variantLabel) || /\bPlain$/i.test(item.variantLabel)
+    ).map(item => ({
       ...item,
       imageUrl: storefrontPhoto(item.imageUrl),
       productName: productName({ slug: item.productSlug, name: item.productName }),
@@ -156,7 +165,7 @@ export const cart = {
         notes.push(`Only ${snapshot.stockQuantity} of ${name} left, so we updated the quantity.`);
       }
       if (Math.abs(snapshot.unitPrice - line.unitPrice) >= 0.005) {
-        notes.push(`The price of ${name} changed to R ${snapshot.unitPrice.toFixed(2)}.`);
+        notes.push(`The price of ${name} changed to R${snapshot.unitPrice.toFixed(2)}.`);
       }
       next.push({
         ...line,

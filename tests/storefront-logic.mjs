@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pricePerKg, bulkValue, matchesListing, storefrontPhoto, galleryLabel } from "../src/lib/storefront.ts";
+import { cataloguePhoto, stylePhoto, pricePerKg, bulkValue, matchesListing, storefrontPhoto, galleryLabel } from "../src/lib/storefront.ts";
 import { availablePaymentMethods, paymentAllowed } from "../src/lib/payment.ts";
 import { deliveryOptions, needsAddress } from "../src/lib/delivery.ts";
 
@@ -16,7 +16,7 @@ test("no demo payments, live configuration and courier restrictions", () => {
 });
 
 test("disputed artwork is withheld while replacement uploads can render", () => {
-  for (const asset of ["mango-atchar/mild", "church-boots/boots", "boyne-mabele-maize-meal/fine-2kg"]) {
+  for (const asset of ["mango-atchar/mild", "church-boots/boots", "religious-dust-coats/red", "boyne-mabele-maize-meal/fine-2kg"]) {
     assert.equal(storefrontPhoto("/images/products/" + asset + ".jpg"), null);
   }
   const replacement = "/storage/v1/object/public/product-images/verified.webp";
@@ -72,4 +72,18 @@ test("unit price follows weight including fractional kg and grams", () => {
   assert.equal(pricePerKg("50kg",1200),24);
   assert.equal(pricePerKg("0kg",20),null);
   assert.equal(pricePerKg("UK5",20),null);
+});
+
+test("demo photos require the correct product, size, flavour and printed price", () => {
+  const tub = { weight: "1kg", flavour: "Mild + Garlic" };
+  assert.match(cataloguePhoto(true, "mango-atchar", tub, 50), /mild-garlic.jpg$/);
+  assert.equal(cataloguePhoto(false, "mango-atchar", tub, 50), null);
+  assert.equal(cataloguePhoto(true, "mango-atchar", tub, 55), null);
+  assert.equal(stylePhoto(false, "church-boots"), null);
+  assert.match(cataloguePhoto(true, "boyne-mabele-maize-meal", { weight: "12.5kg" }, 189), /fine-12-5kg.jpg$/);
+  for (const weight of ["20kg","50kg"]) {
+    assert.equal(matchesListing("mango-atchar", {weight, flavour:"Plain"}), true);
+    assert.equal(matchesListing("mango-atchar", {weight, flavour:"Hot"}), false);
+    assert.equal(cataloguePhoto(true, "mango-atchar", {weight, flavour:"Plain"}, 600), null);
+  }
 });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { productInfo } from "@/lib/approved-content";
-import { optionLabel, productUrl, selectedPhoto, siteOrigin } from "@/lib/storefront";
+import { optionLabel, productUrl, selectedPhoto, siteOrigin, storefrontPhoto } from "@/lib/storefront";
 import { ProductImage } from "@/components/ui/product-image";
 import { ProductDetail } from "@/components/store/product-detail";
 import { getActiveProductSlugs, getProductBySlug, getStoreSettings } from "@/lib/catalog";
@@ -35,7 +35,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!resolved) return { title: "Page not found", robots: { index: false } };
   const { product, initial, shared } = resolved;
   const title = shared ? `${product.name} — ${optionLabel(shared.label)}` : product.name;
-  const photo = initial ? selectedPhoto(initial, product.imageUrl) : product.imageUrl;
+  const photo = storefrontPhoto(initial ? selectedPhoto(initial, product.imageUrl) : product.imageUrl);
   const info = productInfo(product.slug);
   const description = (initial && info?.descriptionsBySku?.[initial.sku]) ?? product.description;
   return {

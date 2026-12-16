@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { CheckoutForm } from "@/components/store/checkout/checkout-form";
 import { DemoCheckout } from "@/components/store/checkout/demo-checkout";
 import { getStoreSettings } from "@/lib/catalog";
-import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
+import { isDemoStore } from "@/lib/demo-mode";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -32,11 +32,9 @@ export default async function CheckoutPage() {
           </li>
         </ol>
       </nav>
-      <div className="mb-8">
+      <div className="mb-4">
         <h1 className="type-page text-brand">Checkout</h1>
-        <p className="mt-2 type-body text-ink-soft">
-          {demo ? DEMO_STORE.checkoutIntro : "Add your details, choose delivery and how you'd like to pay."}
-        </p>
+        {!demo && <p className="mt-2 type-body text-ink-soft">Add your details, choose delivery and how you’d like to pay.</p>}
       </div>
       {demo ? <DemoCheckout settings={settings} /> : <CheckoutForm settings={settings} />}
     </div>

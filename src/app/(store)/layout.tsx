@@ -1,3 +1,4 @@
+import { hasContact } from "@/lib/approved-content";
 import { CustomerCare } from "@/components/store/customer-care";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { CartProvider } from "@/components/store/cart-provider";
@@ -21,6 +22,8 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <SiteHeader
+        days={settings.days}
+        hasContact={hasContact(settings)}
         storeName={settings.storeName}
         categories={shoppingCategories}
         whatsappNumber={settings.whatsappNumber}
