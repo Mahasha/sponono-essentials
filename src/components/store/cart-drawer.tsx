@@ -11,11 +11,12 @@ import { deliveryOption } from "@/lib/delivery";
 import { DEMO_STORE } from "@/lib/demo-mode";
 import { formatZAR } from "@/lib/format";
 import { useCartUI } from "./cart-provider";
+import { BusinessDetails } from "./business-details";
 import { CourierNote } from "./courier-note";
 import { DeliveryOptions } from "./delivery-options";
 import { QuantityStepper } from "./quantity-stepper";
 
-export function CartDrawer({ freeDeliveryArea, demoMode, whatsapp }: { whatsapp: string | null; freeDeliveryArea: string; demoMode: boolean }) {
+export function CartDrawer({ settings, freeDeliveryArea, demoMode, whatsapp }: { settings: import("@/lib/types").PublicStoreSettings; whatsapp: string | null; freeDeliveryArea: string; demoMode: boolean }) {
   const { isOpen, closeCart } = useCartUI();
   const items = useCartItems();
   const delivery = useDeliveryChoice();
@@ -71,9 +72,6 @@ export function CartDrawer({ freeDeliveryArea, demoMode, whatsapp }: { whatsapp:
                 <dd className="text-xl font-bold text-ink tabular-nums">{formatZAR(subtotal)}</dd>
               </div>
             </dl>
-            {delivery === "outside_area_quote" ? (
-              <CourierNote whatsapp={whatsapp} />
-            ) : null}
             <p className="sr-only" aria-live="polite">
               {`Cart total ${formatZAR(subtotal)}`}
             </p>
@@ -109,7 +107,7 @@ export function CartDrawer({ freeDeliveryArea, demoMode, whatsapp }: { whatsapp:
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center px-4 py-14 text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-sand text-spice-700">
+          <span className="grid size-16 place-items-center rounded-full bg-sand text-accent">
             <ShoppingBag className="size-8" aria-hidden="true" />
           </span>
           <p className="mt-4 type-card text-ink">Your cart is empty</p>
@@ -126,7 +124,7 @@ export function CartDrawer({ freeDeliveryArea, demoMode, whatsapp }: { whatsapp:
             ))}
           </ul>
           <div className="mt-2 border-t border-line pt-4">
-            <DeliveryOptions
+            <DeliveryOptions titles={settings.deliveryTitles}
               name="cart-delivery"
               idPrefix="cart-delivery"
               area={freeDeliveryArea}
@@ -135,6 +133,12 @@ export function CartDrawer({ freeDeliveryArea, demoMode, whatsapp }: { whatsapp:
               legend="Delivery"
               compact
             />
+            {delivery === "outside_area_quote" ? (
+              <>
+                <CourierNote whatsapp={whatsapp} />
+                <BusinessDetails settings={settings} />
+              </>
+            ) : null}
           </div>
         </>
       )}
@@ -165,7 +169,7 @@ function CartLine({
             <a
               href={`/products/${item.productSlug}`}
               onClick={onNavigate}
-              className="line-clamp-2 type-label text-ink hover:text-spice-800 hover:underline"
+              className="line-clamp-2 type-label text-ink hover:text-accent hover:underline"
             >
               {item.productName}
             </a>

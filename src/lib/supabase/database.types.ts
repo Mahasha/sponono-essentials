@@ -233,6 +233,10 @@ export type Database = {
       };
       products: {
         Row: {
+          ingredients: string | null;
+          allergens: string | null;
+          shelf_life: string | null;
+          search_keywords: string[];
           attribute_keys: string[];
           base_image_url: string | null;
           category_id: string;
@@ -245,6 +249,10 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          ingredients?: string | null;
+          allergens?: string | null;
+          shelf_life?: string | null;
+          search_keywords?: string[];
           attribute_keys?: string[];
           base_image_url?: string | null;
           category_id: string;
@@ -257,6 +265,10 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          ingredients?: string | null;
+          allergens?: string | null;
+          shelf_life?: string | null;
+          search_keywords?: string[];
           attribute_keys?: string[];
           base_image_url?: string | null;
           category_id?: string;
@@ -334,6 +346,12 @@ export type Database = {
       };
       store_settings: {
         Row: {
+          phone: string | null;
+          email: string | null;
+          physical_address: string | null;
+          business_hours: string | null;
+          delivery_days: string | null;
+          delivery_options: Json;
           default_low_stock_threshold: number;
           demo_mode: boolean;
           eft_account_holder: string | null;
@@ -349,6 +367,12 @@ export type Database = {
           whatsapp_number: string | null;
         };
         Insert: {
+          phone?: string | null;
+          email?: string | null;
+          physical_address?: string | null;
+          business_hours?: string | null;
+          delivery_days?: string | null;
+          delivery_options?: Json;
           default_low_stock_threshold?: number;
           demo_mode?: boolean;
           eft_account_holder?: string | null;
@@ -364,6 +388,12 @@ export type Database = {
           whatsapp_number?: string | null;
         };
         Update: {
+          phone?: string | null;
+          email?: string | null;
+          physical_address?: string | null;
+          business_hours?: string | null;
+          delivery_days?: string | null;
+          delivery_options?: Json;
           default_low_stock_threshold?: number;
           demo_mode?: boolean;
           eft_account_holder?: string | null;

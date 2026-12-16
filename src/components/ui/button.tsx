@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
-type Variant = "primary" | "gold" | "secondary" | "ghost" | "danger" | "whatsapp";
+type Variant = "buy" | "primary" | "gold" | "secondary" | "ghost" | "danger" | "whatsapp";
 type Size = "sm" | "md" | "lg";
 
 // Colour and border only (rule 4 in globals.css): sizes and base never set these.
 const VARIANTS: Record<Variant, string> = {
-  primary: "border border-transparent bg-spice-700 text-white shadow-control hover:bg-spice-800 active:bg-spice-900",
+  buy: "border border-on-action bg-action text-on-action shadow-control hover:shadow-none active:shadow-none",
+  primary: "border border-transparent bg-accent text-white shadow-control hover:underline active:underline",
   gold: "border border-transparent bg-gold-400 text-ink shadow-control hover:bg-gold-300 active:bg-gold-500",
   secondary: "border border-line-strong bg-white text-ink shadow-control hover:bg-sand active:bg-line",
   ghost: "border border-transparent text-ink hover:bg-sand active:bg-line",

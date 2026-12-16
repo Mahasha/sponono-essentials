@@ -78,7 +78,7 @@ function ConfirmationHeader({ order, demo }: { order: CustomerOrder; demo: boole
       >
         <Icon className="size-8" aria-hidden="true" />
       </span>
-      <p className="mt-4 type-eyebrow text-spice-700">
+      <p className="mt-4 type-eyebrow text-accent">
         {cancelled
           ? "Order cancelled"
           : completed
@@ -87,7 +87,7 @@ function ConfirmationHeader({ order, demo }: { order: CustomerOrder; demo: boole
               ? "Order saved"
               : "Order placed"}
       </p>
-      <h1 className="mt-2 type-page text-ink">{cancelled ? "This order was cancelled" : `Thank you, ${firstName}!`}</h1>
+      <h1 className="mt-2 type-page text-brand">{cancelled ? "This order was cancelled" : `Thank you, ${firstName}!`}</h1>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
         <p className="type-body text-ink">
           Order number <strong className="font-bold tracking-wide">{order.orderNumber}</strong>
@@ -115,10 +115,10 @@ function LockedOrder({
 
   return (
     <div className="rounded-card border border-line bg-white p-6 shadow-card sm:p-8">
-      <span className="grid size-12 place-items-center rounded-full bg-spice-50 text-spice-700 ring-1 ring-spice-200">
+      <span className="grid size-12 place-items-center rounded-full bg-spice-50 text-accent ring-1 ring-spice-200">
         <PackageSearch className="size-6" aria-hidden="true" />
       </span>
-      <h1 className="mt-4 type-page text-ink">View your order</h1>
+      <h1 className="mt-4 type-page text-brand">View your order</h1>
       {valid ? (
         <>
           <p className="mt-2 type-body text-ink-soft">
@@ -138,7 +138,7 @@ function LockedOrder({
       {valid ? (
         <p className="mt-6 type-secondary text-ink-soft">
           Looking for another order?{" "}
-          <Link href="/track" className="font-semibold text-spice-700 underline underline-offset-4 hover:text-spice-800">
+          <Link href="/track" className="font-semibold text-accent underline underline-offset-4 hover:text-accent">
             Track an order
           </Link>
         </p>

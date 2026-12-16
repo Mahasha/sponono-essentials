@@ -73,7 +73,7 @@ function OrderStatusCard({ order, demo }: { order: CustomerOrder; demo: boolean 
   return (
     <section aria-labelledby="status-heading" className="rounded-card border border-line bg-white p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="status-heading" className="type-card text-ink">
+        <h2 id="status-heading" className="type-card text-brand">
           Order status
         </h2>
         <div className="flex flex-wrap gap-2">

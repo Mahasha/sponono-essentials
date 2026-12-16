@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/components/ui/cn";
-import { optionLabel } from "@/lib/storefront";
+import { optionLabel, pricePerKg } from "@/lib/storefront";
 import { formatZAR, humanizeKey } from "@/lib/format";
 import type { CatalogVariant, VariantAttributes } from "@/lib/types";
 import { attributeValues, matchesSelection } from "@/lib/variants";
@@ -11,9 +11,9 @@ type PillState = "selected" | "available" | "outOfStock" | "otherCombination";
 // One complete class set per state, so states never compete for the same property.
 // Out of stock is struck through and dashed (not colour alone).
 const PILL_STATES: Record<PillState, string> = {
-  selected: "border-spice-700 bg-spice-700 text-white shadow-control",
-  available: "border-line-strong bg-white text-ink hover:border-spice-700 hover:text-spice-800",
-  outOfStock: "border-dashed border-line-strong bg-white text-ink-soft line-through decoration-1 hover:border-spice-700",
+  selected: "border-accent bg-accent text-white ring-1 ring-accent shadow-control",
+  available: "border-line-strong bg-white text-ink hover:border-accent hover:text-accent",
+  outOfStock: "border-dashed border-line-strong bg-white text-ink-soft line-through decoration-1 hover:border-accent",
   otherCombination: "border-dashed border-line bg-white text-ink-soft hover:border-line-strong hover:text-ink",
 };
 
@@ -47,6 +47,8 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                 const candidates = variants.filter(
                   (variant) => variant.attributes[key] === value && matchesSelection(variant, selection, key),
                 );
+                const unit = key === "weight" && candidates.length === 1
+                  ? pricePerKg(value, candidates[0].priceZar) : null;
                 const combinable = candidates.length > 0;
                 const inStock = candidates.some((variant) => variant.stockQuantity > 0);
                 const checked = selection[key] === value;
@@ -78,10 +80,13 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                         PILL_STATES[state],
                       )}
                     >
-                      {optionLabel(value)}
-                      {key === "weight" && candidates.length === 1 && (
-                        <span className="ml-2 font-normal">{formatZAR(candidates[0].priceZar)}</span>
-                      )}
+                      <span className="text-center">
+                        {optionLabel(value)}
+                        {key === "weight" && candidates.length === 1 && (
+                          <span className="ml-2 font-normal">{formatZAR(candidates[0].priceZar)}</span>
+                        )}
+                        {unit !== null && <span className="block text-xs font-normal">{formatZAR(unit)}/kg</span>}
+                      </span>
                       {state === "outOfStock" ? <span className="sr-only"> (out of stock)</span> : null}
                       {state === "otherCombination" ? <span className="sr-only"> (other options will change)</span> : null}
                     </label>

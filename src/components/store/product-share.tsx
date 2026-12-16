@@ -21,7 +21,7 @@ export function ProductShare({ name, slug, variant }: { name: string; slug: stri
     fallback.current?.click();
   }
   return (
-    <div className="mt-3 flex flex-wrap gap-x-5 type-label text-spice-800 underline underline-offset-4">
+    <div className="mt-3 flex flex-wrap gap-x-5 type-label text-accent underline underline-offset-4">
       <button type="button" className="min-h-11 cursor-pointer" onClick={share}>Share product</button>
       <a ref={fallback} className="inline-flex min-h-11 items-center" href={"https://wa.me/?text=" + encodeURIComponent(text + "\n\n" + url)}>
         Share on WhatsApp

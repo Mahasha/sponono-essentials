@@ -19,7 +19,7 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
     // From md it sticks 2.25rem above the top, so the h-9 utility bar scrolls away and the main bar stays.
     <header className="sticky top-0 z-30 md:-top-9">
       {/* Utility bar: delivery and collection. */}
-      <div className="surface-inverse hidden bg-spice-800 text-cream md:block">
+      <div className="surface-inverse hidden bg-brand text-cream md:block">
         <Container className="flex h-9 items-center justify-between gap-4 text-sm">
           <p className="flex items-center gap-2 font-medium">
             <Truck className="size-4 text-gold-300" aria-hidden="true" />
@@ -33,7 +33,7 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
       </div>
 
       {/* Main bar: stays on screen while scrolling. */}
-      <div className="border-b border-line bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
+      <div className="border-b border-line bg-cream">
         <Container className="flex h-header items-center justify-between gap-1 sm:gap-4">
           <Link href="/" className="inline-flex min-h-11 min-w-0 items-center rounded-control">
             <Logo name={storeName} size="sm" />
@@ -43,8 +43,8 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
           <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
             <NavLink href="/#catalogue">Shop</NavLink>
             {categories.map((category) => (
-              <NavLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
-                {category.name}
+              <NavLink key={category.id} href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}>
+                {category.productCount ? category.name : `${category.name} · Coming soon`}
               </NavLink>
             ))}
             <NavLink href="/track">Track order</NavLink>
@@ -83,7 +83,7 @@ function NavLink({ href, children }: { href: string; children: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-ink transition-colors hover:bg-sand hover:text-spice-800"
+      className="inline-flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-accent transition-colors hover:bg-sand hover:text-accent"
     >
       {children}
     </Link>

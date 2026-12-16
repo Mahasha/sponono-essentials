@@ -13,7 +13,7 @@ export function CustomerCare({ whatsapp }: { whatsapp: string | null }) {
   return (
     <section className="page-container mb-10 wrap-anywhere" aria-labelledby="care-heading">
       <h2 id="care-heading" className="type-section">Customer care</h2>
-      <div className="flex flex-wrap gap-x-6 font-semibold text-spice-800 underline underline-offset-4">
+      <div className="flex flex-wrap gap-x-6 font-semibold text-accent underline underline-offset-4">
         {whatsapp && <a className="py-3" href={`https://wa.me/${whatsapp}`}>WhatsApp {formatSaPhone("+" + whatsapp)}</a>}
         {contacts?.telephone && <a className="py-3" href={"tel:" + contacts.telephone}>{formatSaPhone(contacts.telephone)}</a>}
         {contacts?.email && <a className="py-3" href={"mailto:" + contacts.email}>{contacts.email}</a>}

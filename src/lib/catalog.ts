@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, SETTINGS_TAG } from "./cache-tags";
-import { categoryName, matchesListing, optionLabel, mabeleSlug, productName, storefrontPhoto, vestSlug } from "./storefront";
+import { categoryName, matchesListing, optionLabel, productName, storefrontPhoto, vestSlug } from "./storefront";
 import { optionSummary, priceRange, productAvailability } from "./product-facts";
 import { createPublicClient } from "./supabase/public";
 import type { Tables } from "./supabase/database.types";
@@ -63,6 +63,10 @@ function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSett
     /[1-9]/.test(row.eft_account_number ?? "") && /[1-9]/.test(row.eft_branch_code ?? "") && row.eft_account_holder && row.eft_account_number && row.eft_branch_code;
   return {
     storeName: row.store_name,
+    phone: row.phone, email: row.email, address: row.physical_address,
+    hours: row.business_hours, days: row.delivery_days,
+    deliveryTitles: Object.fromEntries(Object.entries(row.delivery_options ?? {})
+      .filter(([, title]) => typeof title === "string" && title.trim())) ,
     tagline: row.tagline,
     whatsappNumber: row.whatsapp_number,
     freeDeliveryArea: row.free_delivery_area,
@@ -109,7 +113,7 @@ export async function getCatalog(): Promise<Catalog> {
     supabase
       .from("products")
       .select(
-        "id, name, slug, base_image_url, category_id, attribute_keys, categories!inner(name, is_active), product_variants(label, attributes, price_zar, stock_quantity, low_stock_threshold, image_url, display_order, is_active)",
+        "id, name, slug, search_keywords, base_image_url, category_id, attribute_keys, categories!inner(name, is_active), product_variants(label, attributes, price_zar, stock_quantity, low_stock_threshold, image_url, display_order, is_active)",
       )
       .eq("is_active", true)
       .eq("categories.is_active", true)
@@ -138,7 +142,7 @@ export async function getCatalog(): Promise<Catalog> {
     if (variants.length === 0 && product.slug !== vestSlug) continue;
 
     const searchParts = [productName(product), product.categories.name, categoryName(product.categories.name)];
-    if (product.slug === mabeleSlug) searchParts.push("pap mielie meal sorghum mabele");
+    searchParts.push(...product.search_keywords);
     for (const variant of variants) {
       searchParts.push(variant.label, optionLabel(variant.label), ...Object.values(toVariantAttributes(variant.attributes)));
     }
@@ -191,7 +195,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     supabase
       .from("products")
       .select(
-        "id, name, slug, description, base_image_url, attribute_keys, categories!inner(id, name, slug, description, is_active), product_variants(id, sku, label, attributes, price_zar, stock_quantity, low_stock_threshold, image_url, display_order, is_active)",
+        "id, name, slug, description, ingredients, allergens, shelf_life, base_image_url, attribute_keys, categories!inner(id, name, slug, description, is_active), product_variants(id, sku, label, attributes, price_zar, stock_quantity, low_stock_threshold, image_url, display_order, is_active)",
       )
       .eq("slug", slug)
       .eq("is_active", true)
@@ -227,6 +231,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     id: product.id,
     name: productName(product),
     slug: product.slug,
+    ingredients: product.ingredients?.trim(),
+    allergens: product.allergens?.trim(),
+    shelfLife: product.shelf_life?.trim(),
     description: starterDescriptions.get(product.description ?? "") ?? product.description,
     imageUrl: storefrontPhoto(product.base_image_url),
     category: {

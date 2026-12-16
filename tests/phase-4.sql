@@ -42,6 +42,14 @@ begin
   exception when raise_exception then
     if position('Only ' in sqlerrm)=0 then raise; end if;
   end;
+  select jsonb_build_array(jsonb_build_object('variant_id',id,'quantity',1)) into strict line
+    from public.product_variants where sku='MA-50KG-XHOT-GARLIC';
+  begin
+    perform public.place_order('Local Test','0821234567','collection',null,'cash_on_delivery',null,line);
+    raise exception 'Unexpected order success';
+  exception when raise_exception then
+    if position('is out of stock' in sqlerrm)=0 then raise; end if;
+  end;
   if public.get_order_tracking('UNKNOWN','0821234567') is not null or
     public.can_upload_payment_proof('invalid') then raise exception 'Unexpected access'; end if;
 end $$;

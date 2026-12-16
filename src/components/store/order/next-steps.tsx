@@ -16,7 +16,7 @@ export function NextSteps({ steps, label = "Next steps", className }: { steps: N
               aria-hidden="true"
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full border text-sm font-bold",
-                state === "done" && "border-spice-700 bg-spice-700 text-white",
+                state === "done" && "border-accent bg-accent text-white ring-1 ring-accent",
                 state === "current" && "border-gold-500 bg-gold-400 text-ink",
                 state === "upcoming" && "border-line-strong bg-white text-ink-soft",
               )}

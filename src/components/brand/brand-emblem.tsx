@@ -14,10 +14,10 @@ export type BrandTone = "default" | "inverse";
 // White); "inverse" is for dark ones (Spice Brown, Deep Charcoal).
 const TONES: Record<BrandTone, Record<EmblemPart, string>> = {
   default: {
-    ring: "stroke-spice-700",
+    ring: "stroke-brand",
     sun: "fill-gold-400",
     rays: "stroke-gold-400",
-    basket: "fill-spice-700",
+    basket: "fill-brand",
     weave: "stroke-cream",
     leaves: "fill-olive-600",
   },
@@ -26,7 +26,7 @@ const TONES: Record<BrandTone, Record<EmblemPart, string>> = {
     sun: "fill-gold-400",
     rays: "stroke-gold-400",
     basket: "fill-cream",
-    weave: "stroke-spice-700",
+    weave: "stroke-brand",
     leaves: "fill-olive-300",
   },
 };

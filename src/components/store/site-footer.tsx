@@ -1,11 +1,11 @@
+import { BusinessDetails } from "./business-details";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { MapPin, MessageCircle, PackageSearch, Truck } from "lucide-react";
+import { MapPin, PackageSearch, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
 import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 import { availablePaymentMethods } from "@/lib/payment";
-import { formatSaPhone } from "@/lib/phone";
 import type { NavCategory, PaymentMethod, PublicStoreSettings } from "@/lib/types";
 
 const PAYMENT_NAMES: Record<PaymentMethod, string> = {
@@ -29,7 +29,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
   const payments = FOOTER_PAYMENT_ORDER.filter((method) => offered.includes(method)).map((method) => PAYMENT_NAMES[method]);
 
   return (
-    <footer className="surface-inverse mt-section border-t border-spice-900 bg-spice-800 text-cream">
+    <footer className="surface-inverse mt-section border-t border-brand bg-brand text-cream">
       <Container className="grid gap-10 py-section sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
           <Logo name={settings.storeName} size="md" tone="inverse" />
@@ -41,32 +41,24 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
         <FooterColumn title="Shop">
           <FooterLink href="/#catalogue">All products</FooterLink>
           {categories.map((category) => (
-            <FooterLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
-              {category.name}
+            <FooterLink key={category.id} href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}>
+              {category.productCount ? category.name : `${category.name} · Coming soon`}
             </FooterLink>
           ))}
         </FooterColumn>
 
         <FooterColumn title="Customer care">
+          <FooterLink href="/contact">Contact us</FooterLink>
+          <FooterLink href="/returns">Returns and refunds</FooterLink>
+          <FooterLink href="/privacy">Privacy policy</FooterLink>
+          <FooterLink href="/terms">Terms and conditions</FooterLink>
           <li>
             <Link href="/track" className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300">
               <PackageSearch className="size-4" aria-hidden="true" />
               Track your order
             </Link>
           </li>
-          {settings.whatsappNumber ? (
-            <li>
-              <a
-                href={`https://wa.me/${settings.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300"
-              >
-                <MessageCircle className="size-4" aria-hidden="true" />
-                WhatsApp {formatSaPhone(`+${settings.whatsappNumber}`)}
-              </a>
-            </li>
-          ) : null}
+          <li><BusinessDetails settings={settings} /></li>
           {isDemoStore(settings) ? (
             <li className="py-1 type-secondary text-spice-100">{DEMO_STORE.footer}</li>
           ) : payments.length > 0 ? (
@@ -89,7 +81,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
 
       {/* The bottom padding grows by the height of a host's bottom overlay (e.g. a
           "Powered by" badge), so the last line is never stuck underneath it. */}
-      <div className="border-t border-spice-900">
+      <div className="border-t border-accent">
         <Container className="flex flex-col gap-1 pt-5 pb-5 type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {settings.storeName}

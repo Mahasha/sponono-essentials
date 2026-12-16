@@ -37,7 +37,7 @@ export function SectionHeading({
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {eyebrow ? <p className="mb-1.5 type-eyebrow text-spice-700">{eyebrow}</p> : null}
-        <Heading id={id} className={cn(LEVELS[level], "text-ink")}>
+        <Heading id={id} className={cn(LEVELS[level], "text-brand")}>
           {title}
         </Heading>
         {description ? <p className="mt-1 type-secondary text-ink-soft">{description}</p> : null}

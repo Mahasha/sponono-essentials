@@ -68,9 +68,13 @@ try {
     await page.evaluate(()=>localStorage.clear());
     console.log("layout",width);
   }
+  await page.goto("/missing-page");
+  assert.equal(await page.title(), "Page not found | Sponono Essentials");
+  await page.goto("/");
+  await page.locator('header a[href="/#school"]').filter({hasText:/Coming soon/}).first().waitFor();
   await visit("/?category=school-everyday-essentials#catalogue");
   await page.getByText("No products are available in this category yet.").waitFor();
-  assert.equal(await page.getByText(/Coming soon/i).count(), 1);
+  assert.equal(await page.locator("main").getByText(/Coming soon/i).count(), 1);
   assert.equal(await page.locator('nav a[href*="school-everyday"]').count(), 0);
   await button("Show all products").click();
   for (const query of ["pap", "mielie meal", "sorghum"]) {
@@ -78,16 +82,21 @@ try {
     await page.getByText("1 product matching \"" + query + "\"").waitFor();
     await page.getByRole("link",{name:"Boyne Roller Mills Mabele Fine"}).waitFor();
   }
+  for (const query of ["achar", "achaar", "pickle"]) {
+    await page.locator("#catalogue-search").fill(query);
+    await page.getByRole("link",{name:"Mango Atchar",exact:true}).waitFor();
+  }
   await visit("/products/boyne-mabele-maize-meal");
   for (const [weight,price] of [["2kg","38"],["5kg","85"],["10kg","155"],["12.5kg","189"]]) {
     await choose(weight);
     await page.locator(".type-price-lg").filter({hasText:"R "+price+".00"}).waitFor();
     const unit = (Number(price) / parseFloat(weight)).toFixed(2);
     await page.getByText("R " + unit + " per kg").waitFor();
+    await page.getByText("R " + unit + "/kg", {exact:true}).waitFor();
   }
   await page.goto("/products/religious-vests?variant=VEST-GREEN-XL");
   await page.getByText("Error 404").waitFor();
-  assert.match(await page.title(), /Page not found/);
+  assert.equal(await page.title(), "Page not found | Sponono Essentials");
   await visit("/?category=religious-regalia#catalogue");
   await page.getByText("2 products in Church & Religious Wear").waitFor();
   await page.getByRole("link", { name: "Church Boots", exact: true }).waitFor();

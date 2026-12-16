@@ -71,10 +71,10 @@ export function MobileNav({
               {categories.map((category) => (
                 <MenuLink
                   key={category.id}
-                  href={`/?category=${category.slug}#catalogue`}
+                  href={category.productCount ? `/?category=${category.slug}#catalogue` : "/#school"}
                   onNavigate={() => setOpen(false)}
                 >
-                  {category.name}
+                  {category.productCount ? category.name : `${category.name} · Coming soon`}
                 </MenuLink>
               ))}
             </ul>
@@ -102,7 +102,7 @@ export function MobileNav({
           </nav>
 
           <p className="flex items-center gap-2 rounded-control bg-sand px-3 py-2.5 type-secondary text-ink-soft">
-            <Truck className="size-4 shrink-0 text-spice-700" aria-hidden="true" />
+            <Truck className="size-4 shrink-0 text-accent" aria-hidden="true" />
             Free delivery around {freeDeliveryArea}
           </p>
         </div>

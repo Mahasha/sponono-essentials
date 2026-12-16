@@ -18,6 +18,7 @@ const ICONS: Record<DeliveryMethod, LucideIcon> = {
  */
 export function DeliveryOptions({
   name,
+  titles,
   idPrefix,
   area,
   value,
@@ -26,6 +27,7 @@ export function DeliveryOptions({
   hideLegend = false,
   compact = false,
 }: {
+  titles?: Partial<Record<DeliveryMethod, string>>;
   name: string;
   /** Radio ids are `${idPrefix}-${method}`; must be unique on the page. */
   idPrefix: string;
@@ -51,10 +53,10 @@ export function DeliveryOptions({
               value={option.value}
               checked={checked}
               onChange={() => onChange(option.value)}
-              title={option.title}
+              title={titles?.[option.value]?.replaceAll("{area}", area) || option.title}
               aside={option.cost}
               description={compact && !checked ? undefined : option.description}
-              icon={<Icon className="size-5 shrink-0 text-spice-700" aria-hidden="true" />}
+              icon={<Icon className="size-5 shrink-0 text-accent" aria-hidden="true" />}
               size={compact ? "sm" : "md"}
             />
           );

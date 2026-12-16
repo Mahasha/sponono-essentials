@@ -110,7 +110,7 @@ export function ProofOfPaymentUpload({
 
   return (
     <div className="rounded-control border border-line bg-white p-4">
-      <h3 className="type-ui-heading text-ink">
+      <h3 className="type-ui-heading text-brand">
         {received ? "Proof of payment" : alreadyUploaded ? "Upload a different proof of payment" : "Upload your proof of payment"}
       </h3>
 
@@ -150,7 +150,7 @@ export function ProofOfPaymentUpload({
         <div className="mt-4">
           <div className="flex items-center justify-between gap-3 type-secondary">
             <span className="flex min-w-0 items-center gap-2 font-medium text-ink">
-              <FileText className="size-4 shrink-0 text-spice-700" aria-hidden="true" />
+              <FileText className="size-4 shrink-0 text-accent" aria-hidden="true" />
               <span className="truncate">{state.fileName}</span>
             </span>
             <span className="shrink-0 text-ink-soft tabular-nums">{formatSize(state.size)}</span>
