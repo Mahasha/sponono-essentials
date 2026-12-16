@@ -1,5 +1,6 @@
 "use client";
 
+import { BankingContact } from "../banking-contact";
 import { ButtonLink } from "@/components/ui/button";
 import { useDeliveryChoice } from "@/lib/cart/delivery-choice";
 import { cartTotals, useCartItems, useHydrated } from "@/lib/cart/store";
@@ -42,6 +43,7 @@ export function DemoCheckout({ settings }: { settings: PublicStoreSettings }) {
           onEditCart={openCart}
         />
       )}
+      <BankingContact number={settings.whatsappNumber} demo />
       <ButtonLink href="/#catalogue" size="lg" fullWidth>Continue shopping</ButtonLink>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, Eye, Hash, Landmark, MessageCircle, Save, Store, Truck, type LucideIcon } from "lucide-react";
+import { Boxes, Eye, Hash, MessageCircle, Save, Store, Truck, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,6 @@ export type SettingsValues = {
   storeName: string;
   tagline: string;
   whatsappNumber: string;
-  eftBankName: string;
-  eftAccountHolder: string;
-  eftAccountNumber: string;
-  eftBranchCode: string;
   freeDeliveryArea: string;
   defaultLowStockThreshold: number;
   orderNumberPrefix: string;
@@ -33,7 +29,6 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
   const { state, formProps, pending } = useFormAction(updateSettings);
   const errors = state.fieldErrors ?? {};
   const whatsappOn = values.whatsappNumber !== "";
-  const eftOn = Boolean(values.eftBankName && values.eftAccountHolder && values.eftAccountNumber && values.eftBranchCode);
   const year = new Date().getFullYear();
 
   return (
@@ -83,7 +78,7 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
         icon={MessageCircle}
         title="WhatsApp ordering"
         status={<StatusBadge on={whatsappOn} onText="On" offText="Off" />}
-        description="Customers send WhatsApp orders to this number, and it's shown as a contact link. Leave empty to switch WhatsApp ordering off."
+        description="Customers use this number for enquiries, orders and banking details. Keep it configured for EFT."
       >
         <TextField
           id="whatsappNumber"
@@ -96,34 +91,6 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
         />
       </Group>
 
-      <Group
-        icon={Landmark}
-        title="EFT banking details"
-        status={<StatusBadge on={eftOn} onText="EFT checkout on" offText="EFT checkout off" />}
-        description="Shown to customers who pay by Manual EFT. EFT checkout stays off until all four fields are filled in."
-      >
-        <TextField id="eftBankName" label="Bank" defaultValue={values.eftBankName} error={errors.eftBankName} />
-        <TextField
-          id="eftAccountHolder"
-          label="Account holder"
-          defaultValue={values.eftAccountHolder}
-          error={errors.eftAccountHolder}
-        />
-        <TextField
-          id="eftAccountNumber"
-          label="Account number"
-          inputMode="numeric"
-          defaultValue={values.eftAccountNumber}
-          error={errors.eftAccountNumber}
-        />
-        <TextField
-          id="eftBranchCode"
-          label="Branch code"
-          inputMode="numeric"
-          defaultValue={values.eftBranchCode}
-          error={errors.eftBranchCode}
-        />
-      </Group>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Group icon={Truck} title="Delivery" columns={1}>

@@ -50,17 +50,14 @@ const DEFAULT_SETTINGS: PublicStoreSettings = {
   whatsappNumber: null,
   freeDeliveryArea: "Ermelo",
   defaultLowStockThreshold: 5,
-  eft: null,
+  eft: false,
   demoMode: true,
 };
 
-function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSettings {
+function toPublicSettings(row: Pick<Tables<"store_settings">, "id" | "phone" | "email" | "physical_address" | "business_hours" | "delivery_days" | "delivery_options" | "default_low_stock_threshold" | "demo_mode" | "eft_enabled" | "free_delivery_area" | "store_name" | "tagline" | "whatsapp_number"> | null): PublicStoreSettings {
   if (!row) return DEFAULT_SETTINGS;
   // A database without the demo_mode column yet counts as a demo store (the safe side).
   const demoMode = row.demo_mode ?? true;
-  const eftComplete =
-    row.eft_bank_name && row.eft_bank_name.trim().toLowerCase() !== "example bank" &&
-    /[1-9]/.test(row.eft_account_number ?? "") && /[1-9]/.test(row.eft_branch_code ?? "") && row.eft_account_holder && row.eft_account_number && row.eft_branch_code;
   return {
     storeName: row.store_name,
     phone: row.phone, email: row.email, address: row.physical_address,
@@ -71,16 +68,7 @@ function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSett
     whatsappNumber: row.whatsapp_number,
     freeDeliveryArea: row.free_delivery_area,
     defaultLowStockThreshold: row.default_low_stock_threshold,
-    // Banking details are payment instructions: never sent to the browser in demo mode.
-    eft:
-      eftComplete && !demoMode
-        ? {
-            bankName: row.eft_bank_name!,
-            accountHolder: row.eft_account_holder!,
-            accountNumber: row.eft_account_number!,
-            branchCode: row.eft_branch_code!,
-          }
-        : null,
+    eft: row.eft_enabled && !demoMode,
     demoMode,
   };
 }
@@ -91,7 +79,7 @@ export async function getStoreSettings(): Promise<PublicStoreSettings> {
   cacheLife("hours");
 
   const supabase = createPublicClient();
-  const { data, error } = await supabase.from("store_settings").select("*").eq("id", 1).maybeSingle();
+  const { data, error } = await supabase.from("store_settings").select("id,phone,email,physical_address,business_hours,delivery_days,delivery_options,default_low_stock_threshold,demo_mode,eft_enabled,free_delivery_area,store_name,tagline,whatsapp_number").eq("id", 1).maybeSingle();
   if (error) throw new Error(`Could not load store settings: ${error.message}`);
   return toPublicSettings(data);
 }

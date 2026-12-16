@@ -24,7 +24,7 @@ begin
   for attempt in select * from (values
     ('collection','cash_on_delivery',null,1,'demo store'),
     ('collection','manual_eft',null,1,'demo store'),
-    ('collection','whatsapp',null,1,'not available'),
+    ('collection','whatsapp',null,1,'demo store'),
     ('outside_area_quote','cash_on_delivery','Test address',1,'only available'),
     ('free_local_delivery','cash_on_delivery',null,1,'delivery address'),
     ('collection','cash_on_delivery',null,999,'Only '),

@@ -2,9 +2,7 @@
 -- Sponono Essentials: sample data
 --
 -- Safe to run more than once (rows are matched on slug / SKU).
--- The WhatsApp number and banking details below are deliberately fake so no
--- test order or payment can reach a real person. Replace them in
--- /admin/settings before going live.
+-- Keep the configured WhatsApp number. Demo ordering remains disabled.
 -- =============================================================================
 
 -- Store settings ---------------------------------------------------------------
@@ -13,9 +11,6 @@ insert into public.store_settings (id) values (1) on conflict (id) do nothing;
 update public.store_settings
    set store_name                  = 'Sponono Essentials',
        tagline                     = 'Everyday essentials. Close to home.',
-       -- Not configured: WhatsApp ordering and links stay hidden until the owner
-       -- enters the business number in /admin/settings.
-       whatsapp_number             = null,
        eft_bank_name               = 'Example Bank',
        eft_account_holder          = 'Sponono Essentials',
        eft_account_number          = '0000000000',   -- placeholder

@@ -356,6 +356,7 @@ export type Database = {
           demo_mode: boolean;
           eft_account_holder: string | null;
           eft_account_number: string | null;
+          eft_enabled: boolean;
           eft_bank_name: string | null;
           eft_branch_code: string | null;
           free_delivery_area: string;

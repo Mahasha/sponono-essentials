@@ -305,7 +305,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
     payment === "whatsapp"
       ? "Place order & open WhatsApp"
       : payment === "manual_eft"
-        ? "Place order & get banking details"
+        ? "Place order for EFT"
         : "Place order";
 
   return (

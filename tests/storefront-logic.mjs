@@ -6,6 +6,7 @@ import { deliveryOptions, needsAddress } from "../src/lib/delivery.ts";
 
 test("no demo payments, live configuration and courier restrictions", () => {
   const configured = {whatsappNumber: true, eft: true};
+  assert.deepEqual(availablePaymentMethods({eft:true, whatsappNumber:null}), ["cash_on_delivery"]);
   assert.deepEqual(availablePaymentMethods({...configured, demoMode:true}), []);
   assert.deepEqual(availablePaymentMethods({demoMode:false}), ["cash_on_delivery"]);
   assert.deepEqual(availablePaymentMethods(configured), ["whatsapp","manual_eft","cash_on_delivery"]);

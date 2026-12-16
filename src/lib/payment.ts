@@ -10,7 +10,7 @@ export const PAYMENT_OPTIONS: Record<PaymentMethod, { title: string; description
   },
   manual_eft: {
     title: "Manual EFT",
-    description: "Pay by bank transfer, then upload your proof of payment.",
+    description: "Request banking details via WhatsApp, then pay by EFT and upload your proof of payment.",
   },
   cash_on_delivery: {
     title: "Cash on Delivery / Collection",
@@ -27,7 +27,7 @@ export function availablePaymentMethods(settings: PublicStoreSettings): PaymentM
   if (settings.demoMode) return [];
   const methods: PaymentMethod[] = [];
   if (settings.whatsappNumber) methods.push("whatsapp");
-  if (settings.eft) methods.push("manual_eft");
+  if (settings.eft && settings.whatsappNumber) methods.push("manual_eft");
   methods.push("cash_on_delivery");
   return methods;
 }
@@ -43,7 +43,7 @@ export function nextStepText(method: PaymentMethod, delivery: DeliveryMethod): s
     case "whatsapp":
       return "We'll save your order and give you an order number, then open WhatsApp with your itemised order. Send the message so we can confirm it.";
     case "manual_eft":
-      return "We'll save your order and show our banking details. Pay using your order number as the reference, then upload your proof of payment.";
+      return "After placing your order, request banking details on WhatsApp. Pay using your order number as the reference, then upload your proof of payment.";
     case "cash_on_delivery":
       return `We'll save your order and contact you to confirm it. Pay in cash when your order is ${
         delivery === "collection" ? "collected" : "delivered"

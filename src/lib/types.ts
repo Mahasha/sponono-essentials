@@ -11,13 +11,6 @@ export type VariantAttributes = Record<string, string>;
 
 export type StockStatus = "in_stock" | "low_stock" | "out_of_stock";
 
-export type EftDetails = {
-  bankName: string;
-  accountHolder: string;
-  accountNumber: string;
-  branchCode: string;
-};
-
 /** Store settings that are safe to send to the browser. */
 export type PublicStoreSettings = {
   phone?: string | null;
@@ -32,8 +25,7 @@ export type PublicStoreSettings = {
   whatsappNumber: string | null;
   freeDeliveryArea: string;
   defaultLowStockThreshold: number;
-  /** Null when banking details are incomplete, and always in demo mode (EFT checkout is then hidden). */
-  eft: EftDetails | null;
+  eft: boolean;
   /** Demo store: browsing and carts only, no ordering (see src/lib/demo-mode.ts). */
   demoMode: boolean;
 };
