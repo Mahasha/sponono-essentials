@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageCircle, PackageSearch, Store, Truck } from "lucide-react";
+import { MessageCircle, Search, Store, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
 import type { NavCategory } from "@/lib/types";
@@ -34,12 +34,13 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
 
       {/* Main bar: stays on screen while scrolling. */}
       <div className="border-b border-line bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
-        <Container className="flex h-header items-center justify-between gap-4">
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-control" aria-label={`${storeName} home`}>
+        <Container className="flex h-header items-center justify-between gap-1 sm:gap-4">
+          <Link href="/" className="inline-flex min-h-11 min-w-0 items-center rounded-control">
             <Logo name={storeName} size="sm" />
+            <span className="sr-only"> home</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
             <NavLink href="/#catalogue">Shop</NavLink>
             {categories.map((category) => (
               <NavLink key={category.id} href={`/?category=${category.slug}#catalogue`}>
@@ -55,19 +56,19 @@ export function SiteHeader({ storeName, categories, whatsappNumber, freeDelivery
                 href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-sm font-semibold text-whatsapp hover:bg-sand"
+                className="hidden min-h-11 items-center gap-2 rounded-control sm:flex sm:px-2.5 text-sm font-semibold text-whatsapp hover:bg-sand"
                 aria-label="Chat on WhatsApp"
               >
                 <MessageCircle className="size-5" aria-hidden="true" />
-                <span className="hidden xl:inline">WhatsApp</span>
+                <span className="hidden 2xl:inline">WhatsApp</span>
               </a>
             ) : null}
             <Link
-              href="/track"
-              className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-sand lg:hidden"
-              aria-label="Track order"
+              href="/#catalogue-search"
+              className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-sand"
+              aria-label="Search products"
             >
-              <PackageSearch className="size-5" aria-hidden="true" />
+              <Search className="size-5" aria-hidden="true" />
             </Link>
             <CartButton />
             <MobileNav categories={categories} whatsappNumber={whatsappNumber} freeDeliveryArea={freeDeliveryArea} />

@@ -17,10 +17,9 @@ export function CategoryCards({ categories }: { categories: NavCategory[] }) {
         <SectionHeading
           id="categories-heading"
           title="Shop by category"
-          description="Everything you need, close to home."
           className="mb-6"
         />
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:has-[li:nth-child(3)]:grid-cols-3">
           {categories.map((category) => (
             <li key={category.id}>
               <CategoryCard category={category} />
@@ -35,12 +34,11 @@ export function CategoryCards({ categories }: { categories: NavCategory[] }) {
 function CategoryCard({ category }: { category: NavCategory }) {
   const available = category.productCount > 0;
   const photo = CATEGORY_PHOTOS[category.slug];
-  // Phones and small tablets: a compact row (photo on the left). From md: photo on top.
   const media = (
-    <div className="relative w-28 shrink-0 overflow-hidden bg-sand md:aspect-[5/3] md:w-auto">
+    <div className="relative w-1/3 shrink-0 overflow-hidden bg-white md:w-2/5">
       {photo ? (
         // Decorative: the card's heading names the category.
-        <Image src={photo} alt="" fill placeholder="blur" sizes="(min-width: 48rem) 23rem, 7rem" className="object-cover" />
+        <Image src={photo} alt="" fill placeholder="blur" sizes="(min-width: 48rem) 14rem, 30vw" className="object-contain" />
       ) : (
         <CategoryArt slug={category.slug} label={category.name} />
       )}
@@ -50,10 +48,10 @@ function CategoryCard({ category }: { category: NavCategory }) {
     <div className="flex flex-1 flex-col p-4 md:p-5">
       <h3 className="type-card text-ink">{category.name}</h3>
       {category.description ? <p className="mt-1 type-secondary text-ink-soft">{category.description}</p> : null}
-      <p className="mt-4 inline-flex items-center gap-1.5 type-label text-spice-700">
+      <p className="mt-2 inline-flex items-center gap-1.5 type-label text-spice-700">
         {available ? (
           <>
-            Shop {category.name}
+            View products
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </>
         ) : (
@@ -63,7 +61,7 @@ function CategoryCard({ category }: { category: NavCategory }) {
     </div>
   );
 
-  const shell = "group flex h-full flex-row overflow-hidden rounded-card border border-line bg-white shadow-card md:flex-col";
+  const shell = "group flex h-full flex-row overflow-hidden rounded-card border border-line bg-white";
 
   if (!available) {
     return (

@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, SETTINGS_TAG } from "./cache-tags";
+import { categoryName, matchesListing, optionLabel, productName, variantPhoto, vestSlug } from "./storefront";
 import { optionSummary, priceRange, productAvailability } from "./product-facts";
 import { createPublicClient } from "./supabase/public";
 import type { Tables } from "./supabase/database.types";
@@ -21,6 +22,16 @@ import { resolveAttributeKeys, toVariantAttributes } from "./variants";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// The starter descriptions include manufacturing and material claims that
+// have not been verified. Keep owner edits intact, even with similar wording.
+const starterDescriptions = new Map([
+  ["Home-style mango atchar made in small batches with sunflower oil and our own spice blend. Choose your heat, from Plain to X Hot + Garlic, in household and bulk sizes.", "Choose a flavour and pack weight for your mango atchar."],
+  ["Stone-ground mabele (sorghum) maize meal from Boyne Roller Mills. Perfect for soft porridge, ting and traditional pap.", "Compare the available pack weights and prices below."],
+  ["Durable, easy-care dust coats for church services and gatherings. Available per denomination and size.", "Choose your denomination and size."],
+  ["Comfortable cotton-blend church vests with a neat finish.", "Sleeveless religious vest with a black scoop neckline and a brown, black and white leopard print."],
+  ["Polished leather-look church boots with a cushioned sole for long services.", "Choose a colour and UK shoe size."],
+]);
+
 const DEFAULT_SETTINGS: PublicStoreSettings = {
   storeName: "Sponono Essentials",
   tagline: null,
@@ -36,7 +47,8 @@ function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSett
   // A database without the demo_mode column yet counts as a demo store (the safe side).
   const demoMode = row.demo_mode ?? true;
   const eftComplete =
-    row.eft_bank_name && row.eft_account_holder && row.eft_account_number && row.eft_branch_code;
+    row.eft_bank_name && row.eft_bank_name.trim().toLowerCase() !== "example bank" &&
+    /[1-9]/.test(row.eft_account_number ?? "") && /[1-9]/.test(row.eft_branch_code ?? "") && row.eft_account_holder && row.eft_account_number && row.eft_branch_code;
   return {
     storeName: row.store_name,
     tagline: row.tagline,
@@ -101,16 +113,17 @@ export async function getCatalog(): Promise<Catalog> {
     throw new Error(`Could not load products: ${productsResult.error.message}`);
   }
 
+  for (const category of categoriesResult.data) category.name = categoryName(category.name);
   const products: ProductSummary[] = [];
   for (const product of productsResult.data) {
     const variants = [...product.product_variants]
-      .filter((variant) => variant.is_active)
+      .filter((variant) => variant.is_active && matchesListing(product.slug, toVariantAttributes(variant.attributes)))
       .sort((a, b) => a.display_order - b.display_order);
-    if (variants.length === 0) continue;
+    if (variants.length === 0 && product.slug !== vestSlug) continue;
 
-    const searchParts = [product.name, product.categories.name];
+    const searchParts = [productName(product), product.categories.name, categoryName(product.categories.name)];
     for (const variant of variants) {
-      searchParts.push(variant.label, ...Object.values(toVariantAttributes(variant.attributes)));
+      searchParts.push(variant.label, optionLabel(variant.label), ...Object.values(toVariantAttributes(variant.attributes)));
     }
 
     const facts = variants.map((variant) => ({
@@ -119,17 +132,19 @@ export async function getCatalog(): Promise<Catalog> {
       stockQuantity: variant.stock_quantity,
       lowStockThreshold: variant.low_stock_threshold ?? settings.defaultLowStockThreshold,
     }));
-    const prices = priceRange(facts);
+    const available = facts.filter(v => v.stockQuantity > 0);
+    const prices = facts.length ? priceRange(available.length ? available : facts) : null;
+    const photos = variants.map((v, i) => variantPhoto(v.image_url ?? product.base_image_url, facts[i].attributes, facts[i].priceZar));
 
     products.push({
       id: product.id,
-      name: product.name,
+      name: productName(product),
       slug: product.slug,
       categoryId: product.category_id,
-      categoryName: product.categories.name,
-      imageUrl: product.base_image_url ?? variants.find((variant) => variant.image_url)?.image_url ?? null,
-      fromPrice: prices.min,
-      maxPrice: prices.max,
+      categoryName: categoryName(product.categories.name),
+      imageUrl: !variants.length ? product.base_image_url : photos.find((url, i) => url && facts[i].priceZar === prices?.min && (!available.length || facts[i].stockQuantity > 0)) ?? null,
+      fromPrice: prices?.min ?? null,
+      maxPrice: prices?.max ?? null,
       variantCount: variants.length,
       inStock: variants.some((variant) => variant.stock_quantity > 0),
       availability: productAvailability(facts).status,
@@ -176,7 +191,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   if (!product) return null;
 
   const variants: CatalogVariant[] = [...product.product_variants]
-    .filter((variant) => variant.is_active)
+    .filter((variant) => variant.is_active && matchesListing(product.slug, toVariantAttributes(variant.attributes)))
     .sort((a, b) => a.display_order - b.display_order)
     .map((variant) => ({
       id: variant.id,
@@ -186,20 +201,20 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       priceZar: Number(variant.price_zar),
       stockQuantity: variant.stock_quantity,
       lowStockThreshold: variant.low_stock_threshold ?? settings.defaultLowStockThreshold,
-      imageUrl: variant.image_url,
+      imageUrl: variantPhoto(variant.image_url, toVariantAttributes(variant.attributes), Number(variant.price_zar)),
     }));
 
-  if (variants.length === 0) return null;
+  if (variants.length === 0 && product.slug !== vestSlug) return null;
 
   return {
     id: product.id,
-    name: product.name,
+    name: productName(product),
     slug: product.slug,
-    description: product.description,
-    imageUrl: product.base_image_url,
+    description: starterDescriptions.get(product.description ?? "") ?? product.description,
+    imageUrl: !variants.length || variants.some(v => variantPhoto(product.base_image_url, v.attributes, v.priceZar)) ? product.base_image_url : null,
     category: {
       id: product.categories.id,
-      name: product.categories.name,
+      name: categoryName(product.categories.name),
       slug: product.categories.slug,
       description: product.categories.description,
     },

@@ -34,7 +34,7 @@ export function MobileNav({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-sand lg:hidden"
+        className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-sand xl:hidden"
         aria-label="Open menu"
         aria-haspopup="dialog"
       >

@@ -156,11 +156,11 @@ function CartLine({
 
   return (
     <li className="flex gap-3 py-4 first:pt-0">
-      <div className="relative size-20 shrink-0 overflow-hidden rounded-control border border-line bg-white">
+      <div className="relative size-14 shrink-0 sm:size-20 overflow-hidden rounded-control border border-line bg-white">
         <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt="" sizes="80px" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col items-start justify-between gap-1 sm:flex-row sm:gap-3">
           <div className="min-w-0">
             <Link
               href={`/products/${item.productSlug}`}

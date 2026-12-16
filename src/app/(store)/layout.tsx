@@ -1,3 +1,4 @@
+import { CustomerCare } from "@/components/store/customer-care";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { CartProvider } from "@/components/store/cart-provider";
 import { DemoStoreBanner } from "@/components/store/demo-store-banner";
@@ -18,16 +19,17 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      {demo ? <DemoStoreBanner /> : null}
       <SiteHeader
         storeName={settings.storeName}
         categories={categories}
         whatsappNumber={settings.whatsappNumber}
         freeDeliveryArea={settings.freeDeliveryArea}
       />
+      {demo ? <DemoStoreBanner /> : null}
       <main id="main" className="min-h-[60dvh]">
         {children}
       </main>
+      <CustomerCare whatsapp={settings.whatsappNumber} />
       <SiteFooter settings={settings} categories={categories} />
       <CartDrawer freeDeliveryArea={settings.freeDeliveryArea} demoMode={demo} />
     </CartProvider>

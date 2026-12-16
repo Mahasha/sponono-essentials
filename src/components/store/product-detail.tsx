@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, PackageSearch, ShoppingBag, Store, Truck } from "lucide-react";
+import { ChevronRight, ShoppingBag, Store, Truck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -14,6 +14,9 @@ import type { CatalogVariant, ProductDetail as Product, VariantAttributes } from
 import { useMediaQuery } from "@/lib/use-media-query";
 import { attributeValues, findVariant } from "@/lib/variants";
 import { useCartUI } from "./cart-provider";
+import type { ProductInfo } from "@/lib/approved-content";
+import { bulkValue, optionLabel, selectedPhoto } from "@/lib/storefront";
+import { ProductShare } from "./product-share";
 import { ProductGallery } from "./product-gallery";
 import { QuantityStepper } from "./quantity-stepper";
 import { VariantSelector } from "./variant-selector";
@@ -68,27 +71,33 @@ function useBuyBarLayout(): { layout: BuyBarLayout; stepperSize: "sm" | "md" } {
   return { layout: "above", stepperSize: "sm" };
 }
 
-export function ProductDetail({ product, freeDeliveryArea }: { product: Product; freeDeliveryArea: string }) {
+export function ProductDetail({ product, initialVariant, info, freeDeliveryArea }: {
+  product: Product;
+  initialVariant: CatalogVariant;
+  info?: ProductInfo;
+  freeDeliveryArea: string;
+}) {
   const { openCart } = useCartUI();
   const cartItems = useCartItems();
   const keys = product.attributeKeys;
   const multi = product.variants.length > 1;
 
-  const initialVariant = product.variants.find((variant) => variant.stockQuantity > 0) ?? product.variants[0];
   const [selection, setSelection] = useState<VariantAttributes>(() => pickAttributes(initialVariant, keys));
   const [requestedQuantity, setRequestedQuantity] = useState(1);
   // A thumbnail the shopper picked; cleared when the variant changes.
   const [viewing, setViewing] = useState<string | null>(null);
 
-  const variant =
-    (keys.length > 0 ? findVariant(product.variants, selection, keys) : product.variants[0]) ?? initialVariant;
+  const match = keys.length > 0 ? findVariant(product.variants, selection, keys) : product.variants[0];
+  const variant = match ?? initialVariant;
 
   const inCart = cartItems.find((item) => item.variantId === variant.id)?.quantity ?? 0;
   const maxAddable = Math.max(0, Math.min(variant.stockQuantity, MAX_LINE_QUANTITY) - inCart);
   const quantity = Math.max(1, Math.min(requestedQuantity, maxAddable || 1));
   const soldOut = variant.stockQuantity <= 0;
-  const canAdd = !soldOut && maxAddable > 0;
-  const imageUrl = variant.imageUrl ?? product.imageUrl;
+  const canAdd = !!match && !soldOut && maxAddable > 0;
+  const imageUrl = selectedPhoto(variant, product.imageUrl);
+  const bulk = product.slug === "mango-atchar" ? bulkValue(variant, product.variants) : null;
+  const description = info?.descriptionsBySku?.[variant.sku];
   const images = galleryImages(product);
   const { lead, more } = splitDescription(product.description);
   const optionNames = keys.map((key) => humanizeKey(key).toLowerCase()).join(" or ");
@@ -99,6 +108,7 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
 
   function handleSelect(key: string, value: string) {
     setViewing(null);
+    setRequestedQuantity(1);
     const next = { ...selection, [key]: value };
     if (findVariant(product.variants, next, keys)) {
       setSelection(next);
@@ -138,7 +148,7 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
 
   const lineTotal = formatZAR(variant.priceZar * quantity);
   const addLabel = (oneLine: boolean) =>
-    soldOut ? (
+    !match ? "Choose options" : soldOut ? (
       "Out of Stock"
     ) : maxAddable <= 0 ? (
       "All available stock is in your cart"
@@ -210,7 +220,20 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
           <ProductGallery
             images={images}
             activeUrl={viewing ?? imageUrl}
-            onSelect={setViewing}
+            onSelect={(url) => {
+              if (url === imageUrl) { setViewing(null); return; }
+              setRequestedQuantity(1);
+              const match = product.variants.find(v => v.imageUrl === url && v.attributes.flavour === variant.attributes.flavour)
+                ?? product.variants.find(v => v.imageUrl === url);
+              if (match) {
+                setSelection(pickAttributes(match, keys));
+                setViewing(null);
+              } else setViewing(url);
+            }}
+            labels={images.map(url => {
+              const matches = product.variants.filter(v => v.imageUrl === url);
+              return matches.length === 1 ? optionLabel(matches[0].label) : matches[0]?.attributes.weight ?? "";
+            })}
             productName={product.name}
             productSlug={product.slug}
           />
@@ -226,10 +249,23 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
             <StockBadge quantity={variant.stockQuantity} threshold={variant.lowStockThreshold} />
           </div>
           {multi ? (
-            <p className="mt-1 type-secondary text-ink-soft">
-              Selected: <span className="font-medium text-ink">{variant.label}</span>
+            <p aria-live="polite" className="mt-1 type-secondary text-ink-soft">
+              Selected: <span className="font-medium text-ink">{optionLabel(variant.label)}</span>
             </p>
           ) : null}
+          {bulk && (
+            <p className="mt-2 type-secondary text-ink">
+              {formatZAR(bulk.perKg)} per kg
+              {!soldOut && bulk.saving > 0 && <> · Save {formatZAR(bulk.saving)} compared with {bulk.kg} × 1 kg</>}
+            </p>
+          )}
+          {description && <p className="mt-2 type-body">{description}</p>}
+          {info?.sizeGuide && (
+            <details className="mt-3">
+              <summary className="cursor-pointer py-3 type-label text-spice-800">Size guide</summary>
+              {info.sizeGuide.map(row => <p key={row.size}><strong>{row.size}</strong> {row.measurements}</p>)}
+            </details>
+          )}
           {soldOut && multi && optionNames ? (
             <p className="mt-2 type-secondary text-ink">This option is out of stock. Choose another {optionNames}.</p>
           ) : null}
@@ -251,6 +287,7 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
             data-buy-bar={barLayout}
             className={cn(
               "sticky bottom-0 z-20 -mx-gutter mt-6 border-t border-line bg-cream/95 px-gutter py-3 backdrop-blur sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none",
+              barLayout !== "above" && "max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
               barLayout === "above" && "pb-[calc(0.75rem+var(--bottom-overlay-height))]",
             )}
           >
@@ -288,13 +325,21 @@ export function ProductDetail({ product, freeDeliveryArea }: { product: Product;
             </p>
           ) : null}
 
-          <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-white type-secondary text-ink">
+          <ProductShare name={product.name} slug={product.slug} variant={variant} />
+          <ul className="mt-3 divide-y divide-line rounded-card border border-line bg-white type-secondary text-ink">
             <InfoRow icon={<Truck className="size-5" aria-hidden="true" />}>Free delivery around {freeDeliveryArea}</InfoRow>
             <InfoRow icon={<Store className="size-5" aria-hidden="true" />}>Local collection available</InfoRow>
-            <InfoRow icon={<PackageSearch className="size-5" aria-hidden="true" />}>Track your order online after checkout</InfoRow>
           </ul>
 
           <ProductFacts product={product} />
+          {info && (
+            <dl className="mt-3 divide-y divide-line type-secondary">
+              {info.ingredients && <FactRow label="Ingredients">{info.ingredients}</FactRow>}
+              {info.allergens && <FactRow label="Allergens">{info.allergens}</FactRow>}
+              {info.storage && <FactRow label="Storage">{info.storage}</FactRow>}
+              {info.shelfLife && <FactRow label="Shelf life">{info.shelfLife}</FactRow>}
+            </dl>
+          )}
 
           {more.length > 0 ? (
             <section aria-labelledby="about-heading" className="mt-8">
@@ -349,7 +394,7 @@ function ProductFacts({ product }: { product: Product }) {
           <FactRow label={`Price by ${humanizeKey(byAttribute.key).toLowerCase()}`}>
             <ul className="space-y-1">
               {byAttribute.groups.map((group) => (
-                <li key={group.price} className="flex justify-between gap-3">
+                <li key={group.price} className="flex flex-wrap justify-between gap-3">
                   <span>
                     <ValueList values={group.values} />
                   </span>
@@ -381,7 +426,7 @@ function ProductFacts({ product }: { product: Product }) {
 function ValueList({ values }: { values: string[] }) {
   return values.map((value, index) => (
     <span key={value}>
-      <span className="whitespace-nowrap">{value}</span>
+      <span className="wrap-anywhere">{optionLabel(value)}</span>
       {index < values.length - 1 ? ", " : null}
     </span>
   ));
@@ -389,7 +434,7 @@ function ValueList({ values }: { values: string[] }) {
 
 function FactRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-3">
+    <div className="grid gap-1 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-3 px-4 py-3">
       <dt className="text-ink-soft">{label}</dt>
       <dd className="min-w-0 text-ink">{children}</dd>
     </div>

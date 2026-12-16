@@ -1,7 +1,7 @@
 import { DEMO_STORE } from "@/lib/demo-mode";
 import { Container } from "@/components/ui/container";
 
-/** Slim strip above the header while the store is in demo mode. Scrolls away with the page. */
+/** Slim strip below the header while the store is in demo mode. Scrolls away with the page. */
 export function DemoStoreBanner() {
   return (
     <div className="border-b border-gold-200 bg-gold-100 text-gold-900">

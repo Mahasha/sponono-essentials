@@ -36,8 +36,8 @@ function measure(previous: BottomOverlay | null): BottomOverlay | null {
     // Clipped to nothing: injected but not shown yet.
     if (/M\s*0\s+0\s*Z/i.test(style.clipPath)) continue;
     const rect = frame.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1 || rect.bottom < viewportHeight - 2) continue;
-    if (rect.height > MAX_FOOTPRINT_HEIGHT) return previous;
+    if (rect.width < 1 || rect.height < 1 || rect.bottom < viewportHeight - 32) continue;
+    if (viewportHeight - rect.top > MAX_FOOTPRINT_HEIGHT) return previous;
 
     const footprint = {
       width: Math.round(viewportWidth - rect.left),

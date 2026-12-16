@@ -53,11 +53,11 @@ export function CheckoutSummary({
 
         <ul aria-label="Items in your order" className="max-h-72 divide-y divide-line overflow-y-auto">
           {items.map((item) => (
-            <li key={item.variantId} className="flex gap-3 px-5 py-3">
+            <li key={item.variantId} className="flex flex-wrap gap-3 px-4 py-3">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-control border border-line bg-white">
                 <ProductImage src={item.imageUrl} productSlug={item.productSlug} alt="" sizes="56px" />
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-24 flex-1">
                 <p className="type-label text-ink">{item.productName}</p>
                 <p className="type-secondary text-ink-soft">{item.variantLabel}</p>
                 <p className="type-secondary text-ink-soft tabular-nums">

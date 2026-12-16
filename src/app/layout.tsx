@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Lora } from "next/font/google";
-import { cacheLife, cacheTag } from "next/cache";
+import localFont from "next/font/local";
+import { siteOrigin } from "@/lib/storefront";
 import { BottomOverlayWatcher } from "@/components/ui/bottom-overlay-watcher";
-import { SETTINGS_TAG } from "@/lib/cache-tags";
 import { getStoreSettings } from "@/lib/catalog";
 import { isDemoStore } from "@/lib/demo-mode";
 import "./globals.css";
@@ -10,30 +9,27 @@ import "./globals.css";
 // Brand typefaces (variable fonts, self-hosted by next/font). The metric-matched
 // fallbacks next/font generates keep layout shift low while the fonts load.
 // DM Sans: body text, navigation, buttons, forms and the admin interface.
-const bodyFont = DM_Sans({
-  subsets: ["latin"],
+const bodyFont = localFont({
+  src: "../assets/fonts/dm-sans-latin-wght-normal.woff2",
+  weight: "100 1000",
   variable: "--font-body",
   display: "swap",
 });
 
 // Lora: headings and editorial text.
-const headingFont = Lora({
-  subsets: ["latin"],
+const headingFont = localFont({
+  src: "../assets/fonts/lora-latin-wght-normal.woff2",
+  weight: "400 700",
+  adjustFontFallback: "Times New Roman",
   variable: "--font-heading",
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-
 // Store name and tagline come from the database (store_settings).
 export async function generateMetadata(): Promise<Metadata> {
-  "use cache";
-  cacheTag(SETTINGS_TAG);
-  cacheLife("hours");
-
   const settings = await getStoreSettings();
   return {
-    metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+    metadataBase: new URL(siteOrigin),
     title: { default: settings.storeName, template: `%s | ${settings.storeName}` },
     description: settings.tagline ?? `Shop ${settings.storeName} online.`,
     applicationName: settings.storeName,

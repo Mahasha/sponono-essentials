@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "@/components/ui/cn";
-import { humanizeKey } from "@/lib/format";
+import { optionLabel } from "@/lib/storefront";
+import { formatZAR, humanizeKey } from "@/lib/format";
 import type { CatalogVariant, VariantAttributes } from "@/lib/types";
 import { attributeValues, matchesSelection } from "@/lib/variants";
 
@@ -39,7 +40,7 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
           <fieldset key={key}>
             <legend className="mb-2 type-label text-ink">
               {humanizeKey(key)}
-              {selection[key] ? <span className="font-normal text-ink-soft">: {selection[key]}</span> : null}
+              {selection[key] ? <span className="font-normal text-ink-soft">: {optionLabel(selection[key])}</span> : null}
             </legend>
             <div className="flex flex-wrap gap-2">
               {values.map((value) => {
@@ -72,12 +73,15 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                     <label
                       htmlFor={id}
                       className={cn(
-                        "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors select-none",
+                        "inline-flex min-h-11 cursor-pointer items-center rounded-control border px-3 text-sm font-semibold transition-colors select-none",
                         "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
                         PILL_STATES[state],
                       )}
                     >
-                      {value}
+                      {optionLabel(value)}
+                      {key === "weight" && candidates.length === 1 && (
+                        <span className="ml-2 font-normal">{formatZAR(candidates[0].priceZar)}</span>
+                      )}
                       {state === "outOfStock" ? <span className="sr-only"> (out of stock)</span> : null}
                       {state === "otherCombination" ? <span className="sr-only"> (other options will change)</span> : null}
                     </label>

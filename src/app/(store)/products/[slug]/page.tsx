@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { productInfo } from "@/lib/approved-content";
+import { optionLabel, productUrl, selectedPhoto, siteOrigin } from "@/lib/storefront";
+import { ProductImage } from "@/components/ui/product-image";
 import { ProductDetail } from "@/components/store/product-detail";
 import { getActiveProductSlugs, getProductBySlug, getStoreSettings } from "@/lib/catalog";
 
@@ -13,32 +17,84 @@ export async function generateStaticParams() {
   return slugs.length > 0 ? slugs.map((slug) => ({ slug })) : [{ slug: PLACEHOLDER_SLUG }];
 }
 
-export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
+type Props = PageProps<"/products/[slug]">;
+
+// Resolve only active options belonging to this product. Never take price,
+// stock, labels or media from a link.
+async function resolveProduct({ params, searchParams }: Props) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product not found" };
+  const [product, { variant }] = await Promise.all([getProductBySlug(slug), searchParams]);
+  if (!product) notFound();
+  const shared = product.variants.find(v => v.sku === variant);
+  const initial = shared ?? product.variants.find(v => v.stockQuantity > 0) ?? product.variants[0];
+  return { product, initial, shared, unavailable: variant !== undefined && !shared };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { product, initial, shared } = await resolveProduct(props);
+  const title = shared ? `${product.name} — ${optionLabel(shared.label)}` : product.name;
+  const photo = initial ? selectedPhoto(initial, product.imageUrl) : product.imageUrl;
+  const info = productInfo(product.slug);
+  const description = (initial && info?.descriptionsBySku?.[initial.sku]) ?? product.description;
   return {
-    title: product.name,
-    description: product.description?.slice(0, 160) ?? undefined,
-    openGraph: product.imageUrl ? { images: [product.imageUrl] } : undefined,
+    title,
+    description: description?.slice(0, 160),
+    alternates: { canonical: productUrl(product.slug) },
+    openGraph: {
+      title,
+      url: productUrl(product.slug, shared?.sku),
+      images: photo ? [{ url: new URL(photo, siteOrigin).href, alt: title }] : [],
+    },
   };
 }
 
-export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+export default function ProductPage(props: Props) {
   return (
     <div className="page-container py-6 sm:py-10">
       <Suspense fallback={<ProductSkeleton />}>
-        <ProductContent params={params} />
+        <ProductContent {...props} />
       </Suspense>
     </div>
   );
 }
 
-async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "params">) {
-  const { slug } = await params;
-  const [product, settings] = await Promise.all([getProductBySlug(slug), getStoreSettings()]);
-  if (!product) notFound();
-  return <ProductDetail product={product} freeDeliveryArea={settings.freeDeliveryArea} />;
+async function ProductContent(props: Props) {
+  const [{ product, initial, unavailable }, settings] = await Promise.all([resolveProduct(props), getStoreSettings()]);
+  if (!initial) {
+    return (
+      <article className="grid items-center gap-6 md:grid-cols-2">
+        <div className="relative aspect-square overflow-hidden rounded-media border border-line bg-white">
+          <ProductImage src={product.imageUrl} alt={product.name} sizes="(max-width: 767px) 100vw, 50vw" />
+          {!product.imageUrl && <p className="absolute inset-x-0 bottom-4 text-center text-ink-soft">Photo pending</p>}
+        </div>
+        <div>
+          <p className="type-eyebrow text-spice-700">{product.category.name}</p>
+          <h1 className="mt-2 type-page text-ink">{product.name}</h1>
+          {product.description && <p className="mt-3 type-body text-ink-soft">{product.description}</p>}
+          <p className="mt-4 type-label text-ink">Currently unavailable</p>
+          <Link className="mt-3 inline-flex min-h-11 items-center text-spice-800 underline" href={`/?category=${product.category.slug}#catalogue`}>
+            Browse {product.category.name}
+          </Link>
+        </div>
+      </article>
+    );
+  }
+  return (
+    <>
+      {unavailable && (
+        <p role="status" className="mb-4 rounded-control bg-gold-100 p-3 text-gold-900">
+          The shared option is unavailable. Check the current selection before adding to your cart.
+        </p>
+      )}
+      <ProductDetail
+        key={initial.id}
+        initialVariant={initial}
+        product={product}
+        info={productInfo(product.slug)}
+        freeDeliveryArea={settings.freeDeliveryArea}
+      />
+    </>
+  );
 }
 
 function ProductSkeleton() {

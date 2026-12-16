@@ -72,6 +72,13 @@ export async function updateSettings(_previous: FormState, formData: FormData): 
   }
 
   const value = parsed.data;
+  const bank = [value.eftBankName, value.eftAccountHolder, value.eftAccountNumber, value.eftBranchCode];
+  if (!value.demoMode && bank.some(Boolean) && (
+    !bank.every(Boolean) || value.eftBankName.toLowerCase() === "example bank" ||
+    !/[1-9]/.test(value.eftAccountNumber) || !/[1-9]/.test(value.eftBranchCode)
+  )) {
+    return { status: "error", message: "Verify all EFT details or clear all four fields before opening checkout." };
+  }
   const { error } = await admin.supabase
     .from("store_settings")
     .update({

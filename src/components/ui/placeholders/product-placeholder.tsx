@@ -68,24 +68,6 @@ function Coat() {
   );
 }
 
-// Religious Vests: a sleeveless V-neck vest with a shirt collar.
-function Vest() {
-  return (
-    <>
-      <path
-        d="M44 46c0-7 7-12 16-12s16 5 16 12v42a4 4 0 0 1-4 4H48a4 4 0 0 1-4-4z"
-        className="fill-olive-600"
-      />
-      {/* The shirt underneath, in sand so it still shows on the white product frame. */}
-      <path d="M50 35l10 17 10-17-10-4z" className="fill-sand" />
-      <circle cx="42" cy="50" r="7" className="fill-spice-100" />
-      <circle cx="78" cy="50" r="7" className="fill-spice-100" />
-      <circle cx="60" cy="64" r="2.4" className="fill-cream" />
-      <circle cx="60" cy="76" r="2.4" className="fill-cream" />
-    </>
-  );
-}
-
 // Boots: a leather boot with a gold sole.
 function Boot() {
   return (
@@ -117,7 +99,6 @@ const REGISTRY: Record<string, Placeholder> = {
   "mango-atchar": { bg: "bg-gold-50", ground: "fill-gold-200", Motif: Jar },
   "boyne-mabele-maize-meal": { bg: "bg-olive-50", ground: "fill-olive-200", Motif: Sack },
   "religious-dust-coats": { bg: "bg-sand", ground: "fill-line", Motif: Coat },
-  "religious-vests": { bg: "bg-spice-50", ground: "fill-spice-200", Motif: Vest },
   "church-boots": { bg: "bg-terracotta-50", ground: "fill-terracotta-200", Motif: Boot },
 };
 

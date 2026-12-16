@@ -95,9 +95,8 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
           {/* A chosen category (from the nav, a category card or a chip) titles the shelf. */}
           <SectionHeading
             id="catalogue-heading"
-            eyebrow="Our shelves"
-            title={selected ? selected.name : "Shop the range"}
-            description={selected?.description ?? "Fresh stock, fair prices and friendly local service."}
+            title={selected ? selected.name : "Shop our products"}
+            description={selected?.description ?? undefined}
           />
           <div className="relative w-full sm:max-w-xs">
             <label htmlFor="catalogue-search" className="sr-only">
@@ -114,7 +113,7 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search e.g. atchar, maize, boots"
               autoComplete="off"
-              className={inputClasses({ className: "pr-10 pl-11 [&::-webkit-search-cancel-button]:hidden" })}
+              className={inputClasses({ className: "scroll-mt-24 pr-10 pl-11 [&::-webkit-search-cancel-button]:hidden" })}
             />
             {query ? (
               <button
@@ -133,7 +132,7 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
           <div
             role="group"
             aria-label="Filter by category"
-            className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+            className="mt-4 flex flex-wrap gap-2 pb-1"
           >
             <FilterChip active={category === ALL} onClick={() => chooseCategory(ALL)}>
               All products
@@ -170,7 +169,7 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
             </p>
             <p className="mt-1 type-secondary text-ink-soft">
               {emptyCategory
-                ? "We're stocking this category now. Please check back soon."
+                ? "Coming soon. Please check back for availability."
                 : products.length === 0
                   ? "Please check back soon."
                   : "Try a different word or choose another category."}
@@ -203,7 +202,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors",
+        "inline-flex min-h-11 shrink-0 items-center rounded-control border px-3 text-sm font-semibold whitespace-nowrap transition-colors",
         active
           ? "border-spice-700 bg-spice-700 text-white"
           : "border-line-strong bg-white text-ink hover:border-spice-600 hover:text-spice-800",

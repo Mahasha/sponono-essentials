@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { cn } from "@/components/ui/cn";
 import { ProductImage } from "@/components/ui/product-image";
 
@@ -10,12 +9,14 @@ import { ProductImage } from "@/components/ui/product-image";
  * the branded placeholder and no thumbnails.
  */
 export function ProductGallery({
+  labels,
   images,
   activeUrl,
   onSelect,
   productName,
   productSlug,
 }: {
+  labels: string[];
   images: string[];
   activeUrl: string | null;
   onSelect: (url: string) => void;
@@ -28,10 +29,11 @@ export function ProductGallery({
         <ProductImage
           src={activeUrl}
           productSlug={productSlug}
-          alt={productName}
-          sizes="(max-width: 768px) 100vw, 50vw"
+          alt={[productName, activeUrl && labels[images.indexOf(activeUrl)]].filter(Boolean).join(" — ")}
+          sizes="(max-width: 767px) calc(100vw - 32px), (min-width: 1152px) 540px, 46vw"
           preload
         />
+        {!activeUrl && <p className="absolute inset-x-0 bottom-2 text-center type-secondary text-ink-soft">Photo coming soon</p>}
       </div>
 
       {/* Thumbnails wrap rather than scroll, so every photo is in view (atchar has one per flavour). */}
@@ -45,13 +47,13 @@ export function ProductGallery({
                   type="button"
                   onClick={() => onSelect(url)}
                   aria-pressed={active}
-                  aria-label={`Show photo ${index + 1} of ${images.length}`}
+                  aria-label={`Show ${labels[index] || "photo " + (index + 1)}`}
                   className={cn(
-                    "relative block size-16 overflow-hidden rounded-control border bg-white sm:size-20",
+                    "relative block size-14 overflow-hidden rounded-control border bg-white sm:size-20",
                     active ? "border-spice-700 ring-2 ring-spice-700" : "border-line hover:border-spice-600",
                   )}
                 >
-                  <Image src={url} alt="" fill sizes="80px" className="object-contain p-1" />
+                  <ProductImage src={url} alt="" sizes="(max-width: 639px) 56px, 80px" className="object-contain p-1" />
                 </button>
               </li>
             );

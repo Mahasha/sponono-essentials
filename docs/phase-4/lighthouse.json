@@ -1,0 +1,50 @@
+[
+  {
+    "route": "/",
+    "profile": "mobile",
+    "lighthouse": "13.8.0",
+    "measured": "2026-12-16T10:45:38.536Z",
+    "performance": 97,
+    "accessibility": 100,
+    "lcp_ms": 2438.44,
+    "cls": 0,
+    "blocking_ms": 75,
+    "webp": 8
+  },
+  {
+    "route": "/products/mango-atchar",
+    "profile": "mobile",
+    "lighthouse": "13.8.0",
+    "measured": "2026-12-16T10:45:45.861Z",
+    "performance": 98,
+    "accessibility": 100,
+    "lcp_ms": 2358.53,
+    "cls": 0,
+    "blocking_ms": 47.5,
+    "webp": 8
+  },
+  {
+    "route": "/",
+    "profile": "desktop",
+    "lighthouse": "13.8.0",
+    "measured": "2026-12-16T10:45:53.567Z",
+    "performance": 100,
+    "accessibility": 100,
+    "lcp_ms": 699.76,
+    "cls": 0,
+    "blocking_ms": 2.0,
+    "webp": 8
+  },
+  {
+    "route": "/products/mango-atchar",
+    "profile": "desktop",
+    "lighthouse": "13.8.0",
+    "measured": "2026-12-16T10:46:01.170Z",
+    "performance": 100,
+    "accessibility": 100,
+    "lcp_ms": 567.05,
+    "cls": 0.03589,
+    "blocking_ms": 0,
+    "webp": 9
+  }
+]

@@ -62,9 +62,9 @@ export type ProductSummary = {
   categoryName: string;
   imageUrl: string | null;
   /** Cheapest active variant. */
-  fromPrice: number;
+  fromPrice: number | null;
   /** Dearest active variant (equal to fromPrice when every variant costs the same). */
-  maxPrice: number;
+  maxPrice: number | null;
   variantCount: number;
   inStock: boolean;
   /** Product-level stock: low_stock when every option still in stock is running low. */
