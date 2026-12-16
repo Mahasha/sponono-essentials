@@ -190,3 +190,12 @@ update public.product_variants v
    and p.slug = 'boyne-mabele-maize-meal'
    and v.attributes ->> 'weight' = photo.weight
    and v.image_url is null;
+
+-- Search aliases from 20261213000000_product_information. The migration fills
+-- existing rows, but a fresh reset seeds products afterwards, so repeat it here
+-- for parity. Only rows without owner-entered keywords are touched.
+update public.products set search_keywords =
+  case when name ilike '%maize meal%' then array['pap','mielie meal','maize'] else '{}'::text[] end ||
+  case when name ilike '%mabele%' then array['sorghum','mabele'] else '{}'::text[] end ||
+  case when name ilike '%atchar%' then array['achar','achaar','pickle'] else '{}'::text[] end
+where search_keywords = '{}' and name ilike any(array['%maize meal%','%mabele%','%atchar%']);
