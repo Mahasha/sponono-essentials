@@ -9,3 +9,4 @@
 [build.environment]
   # Matches "engines" in package.json (Node 22 or newer).
   NODE_VERSION = "22"
+  NEXT_PUBLIC_DEMO_WHATSAPP = "27717290106"

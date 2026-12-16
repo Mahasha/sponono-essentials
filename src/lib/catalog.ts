@@ -79,7 +79,22 @@ export async function getStoreSettings(): Promise<PublicStoreSettings> {
   cacheLife("hours");
 
   const supabase = createPublicClient();
-  const { data, error } = await supabase.from("store_settings").select("id,phone,email,physical_address,business_hours,delivery_days,delivery_options,default_low_stock_threshold,demo_mode,eft_enabled,free_delivery_area,store_name,tagline,whatsapp_number").eq("id", 1).maybeSingle();
+  const fields = "id,phone,email,physical_address,business_hours,delivery_days,delivery_options,default_low_stock_threshold,demo_mode,free_delivery_area,store_name,tagline,whatsapp_number";
+  const { data, error } = await supabase.from("store_settings").select(`${fields},eft_enabled`).eq("id", 1).maybeSingle();
+  // During a staged rollout, old schemas have no EFT eligibility flag.
+  // Never fetch bank fields. Keep checkout disabled until the migration lands.
+  if (error?.code === "42703" && error.message.includes("eft_enabled")) {
+    const previous = await supabase.from("store_settings").select(fields).eq("id", 1).maybeSingle();
+    if (previous.error) throw new Error(previous.error.message);
+    if (!previous.data) return DEFAULT_SETTINGS;
+    const contact = process.env.NEXT_PUBLIC_DEMO_WHATSAPP;
+    return toPublicSettings({
+      ...previous.data,
+      demo_mode: true,
+      eft_enabled: false,
+      whatsapp_number: previous.data.whatsapp_number ?? (contact && /^27[1-9]\d{8}$/.test(contact) ? contact : null),
+    });
+  }
   if (error) throw new Error(`Could not load store settings: ${error.message}`);
   return toPublicSettings(data);
 }
