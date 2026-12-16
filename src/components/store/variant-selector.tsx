@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/components/ui/cn";
-import { optionLabel } from "@/lib/storefront";
+import { optionLabel, pricePerKg } from "@/lib/storefront";
 import { formatZAR, humanizeKey } from "@/lib/format";
 import type { CatalogVariant, VariantAttributes } from "@/lib/types";
 import { attributeValues, matchesSelection } from "@/lib/variants";
@@ -47,6 +47,8 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                 const candidates = variants.filter(
                   (variant) => variant.attributes[key] === value && matchesSelection(variant, selection, key),
                 );
+                const unit = key === "weight" && candidates.length === 1
+                  ? pricePerKg(value, candidates[0].priceZar) : null;
                 const combinable = candidates.length > 0;
                 const inStock = candidates.some((variant) => variant.stockQuantity > 0);
                 const checked = selection[key] === value;
@@ -78,10 +80,13 @@ export function VariantSelector({ productId, attributeKeys, variants, selection,
                         PILL_STATES[state],
                       )}
                     >
-                      {optionLabel(value)}
+                      <span className="text-center">
+                        {optionLabel(value)}
                       {key === "weight" && candidates.length === 1 && (
                         <span className="ml-2 font-normal">{formatZAR(candidates[0].priceZar)}</span>
                       )}
+                        {unit !== null && <span className="block text-xs font-normal">{formatZAR(unit)}/kg</span>}
+                      </span>
                       {state === "outOfStock" ? <span className="sr-only"> (out of stock)</span> : null}
                       {state === "otherCombination" ? <span className="sr-only"> (other options will change)</span> : null}
                     </label>

@@ -233,6 +233,10 @@ export type Database = {
       };
       products: {
         Row: {
+          ingredients: string | null;
+          allergens: string | null;
+          shelf_life: string | null;
+          search_keywords: string[];
           attribute_keys: string[];
           base_image_url: string | null;
           category_id: string;
@@ -245,6 +249,10 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          ingredients?: string | null;
+          allergens?: string | null;
+          shelf_life?: string | null;
+          search_keywords?: string[];
           attribute_keys?: string[];
           base_image_url?: string | null;
           category_id: string;
@@ -257,6 +265,10 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          ingredients?: string | null;
+          allergens?: string | null;
+          shelf_life?: string | null;
+          search_keywords?: string[];
           attribute_keys?: string[];
           base_image_url?: string | null;
           category_id?: string;

@@ -64,6 +64,13 @@ export function galleryLabel(matches: CatalogVariant[]) {
     .map(k => optionLabel(attributes[k])).join(", ");
 }
 
+export function pricePerKg(weight: string, price: number) {
+  const match = /^(\d+(?:\.\d+)?)\s*(kg|g)$/i.exec(weight.trim());
+  if (!match || !Number(match[1])) return null;
+  const kg = Number(match[1]) / (match[2].toLowerCase() === "g" ? 1000 : 1);
+  return price / kg;
+}
+
 // Compare whole packs of the same recipe only, using the current catalogue.
 export function bulkValue(selected: CatalogVariant, variants: CatalogVariant[]) {
   const { weight, ...rest } = selected.attributes;

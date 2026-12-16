@@ -82,6 +82,9 @@ export type ProductSummary = {
 };
 
 export type ProductDetail = {
+  ingredients?: string;
+  allergens?: string;
+  shelfLife?: string;
   id: string;
   name: string;
   slug: string;

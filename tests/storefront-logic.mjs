@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bulkValue, matchesListing, storefrontPhoto, galleryLabel } from "../src/lib/storefront.ts";
+import { pricePerKg, bulkValue, matchesListing, storefrontPhoto, galleryLabel } from "../src/lib/storefront.ts";
 import { availablePaymentMethods, paymentAllowed } from "../src/lib/payment.ts";
 import { deliveryOptions, needsAddress } from "../src/lib/delivery.ts";
 
@@ -64,4 +64,12 @@ test("only leopard-print options belong to the replacement vest", () => {
 
 test("gallery includes all unique attributes", () => {
   assert.equal(galleryLabel([{attributes:{colour:"Black", size:"UK5"}}]), "Black, UK5");
+});
+
+test("unit price follows weight including fractional kg and grams", () => {
+  assert.equal(pricePerKg("12.5kg",189),15.12);
+  assert.equal(pricePerKg("500 g",25),50);
+  assert.equal(pricePerKg("50kg",1200),24);
+  assert.equal(pricePerKg("0kg",20),null);
+  assert.equal(pricePerKg("UK5",20),null);
 });

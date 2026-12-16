@@ -12,7 +12,7 @@ import type { CatalogVariant, ProductDetail as Product, VariantAttributes } from
 import { attributeValues, findVariant } from "@/lib/variants";
 import { useCartUI } from "./cart-provider";
 import type { ProductInfo } from "@/lib/approved-content";
-import { bulkValue, galleryLabel, mabeleSlug, optionLabel, selectedPhoto } from "@/lib/storefront";
+import { bulkValue, galleryLabel, optionLabel, selectedPhoto } from "@/lib/storefront";
 import { ProductShare } from "./product-share";
 import { ProductGallery } from "./product-gallery";
 import { QuantityStepper } from "./quantity-stepper";
@@ -67,7 +67,10 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
   const soldOut = variant.stockQuantity <= 0;
   const canAdd = !!match && !soldOut && maxAddable > 0;
   const imageUrl = selectedPhoto(variant, product.imageUrl);
-  const bulk = [mabeleSlug, "mango-atchar"].includes(product.slug) ? bulkValue(variant, product.variants) : null;
+  const bulk = bulkValue(variant, product.variants);
+  const ingredients = product.ingredients || info?.ingredients;
+  const allergens = product.allergens || info?.allergens;
+  const shelfLife = product.shelfLife || info?.shelfLife;
   const description = info?.descriptionsBySku?.[variant.sku];
   const images = galleryImages(product);
   const { lead, more } = splitDescription(product.description);
@@ -274,12 +277,12 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           </ul>
 
           <ProductFacts product={product} />
-          {info && (
+          {(ingredients || allergens || shelfLife || info?.storage) && (
             <dl className="mt-3 divide-y divide-line type-secondary">
-              {info.ingredients && <FactRow label="Ingredients">{info.ingredients}</FactRow>}
-              {info.allergens && <FactRow label="Allergens">{info.allergens}</FactRow>}
-              {info.storage && <FactRow label="Storage">{info.storage}</FactRow>}
-              {info.shelfLife && <FactRow label="Shelf life">{info.shelfLife}</FactRow>}
+              {ingredients && <FactRow label="Ingredients">{ingredients}</FactRow>}
+              {allergens && <FactRow label="Allergens">{allergens}</FactRow>}
+              {info?.storage && <FactRow label="Storage">{info.storage}</FactRow>}
+              {shelfLife && <FactRow label="Shelf life">{shelfLife}</FactRow>}
             </dl>
           )}
 
