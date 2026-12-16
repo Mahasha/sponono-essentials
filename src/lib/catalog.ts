@@ -63,6 +63,10 @@ function toPublicSettings(row: Tables<"store_settings"> | null): PublicStoreSett
     /[1-9]/.test(row.eft_account_number ?? "") && /[1-9]/.test(row.eft_branch_code ?? "") && row.eft_account_holder && row.eft_account_number && row.eft_branch_code;
   return {
     storeName: row.store_name,
+    phone: row.phone, email: row.email, address: row.physical_address,
+    hours: row.business_hours, days: row.delivery_days,
+    deliveryTitles: Object.fromEntries(Object.entries(row.delivery_options ?? {})
+      .filter(([, title]) => typeof title === "string" && title.trim())) ,
     tagline: row.tagline,
     whatsappNumber: row.whatsapp_number,
     freeDeliveryArea: row.free_delivery_area,

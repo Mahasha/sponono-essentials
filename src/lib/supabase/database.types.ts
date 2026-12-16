@@ -334,6 +334,12 @@ export type Database = {
       };
       store_settings: {
         Row: {
+          phone: string | null;
+          email: string | null;
+          physical_address: string | null;
+          business_hours: string | null;
+          delivery_days: string | null;
+          delivery_options: Json;
           default_low_stock_threshold: number;
           demo_mode: boolean;
           eft_account_holder: string | null;
@@ -349,6 +355,12 @@ export type Database = {
           whatsapp_number: string | null;
         };
         Insert: {
+          phone?: string | null;
+          email?: string | null;
+          physical_address?: string | null;
+          business_hours?: string | null;
+          delivery_days?: string | null;
+          delivery_options?: Json;
           default_low_stock_threshold?: number;
           demo_mode?: boolean;
           eft_account_holder?: string | null;
@@ -364,6 +376,12 @@ export type Database = {
           whatsapp_number?: string | null;
         };
         Update: {
+          phone?: string | null;
+          email?: string | null;
+          physical_address?: string | null;
+          business_hours?: string | null;
+          delivery_days?: string | null;
+          delivery_options?: Json;
           default_low_stock_threshold?: number;
           demo_mode?: boolean;
           eft_account_holder?: string | null;

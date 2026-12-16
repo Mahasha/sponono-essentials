@@ -20,6 +20,12 @@ export type EftDetails = {
 
 /** Store settings that are safe to send to the browser. */
 export type PublicStoreSettings = {
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  hours?: string | null;
+  days?: string | null;
+  deliveryTitles?: Partial<Record<DeliveryMethod, string>>;
   storeName: string;
   tagline: string | null;
   /** International format without "+", e.g. 27821234567. */

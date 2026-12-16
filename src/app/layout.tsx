@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { siteOrigin } from "@/lib/storefront";
 import { BottomOverlayWatcher } from "@/components/ui/bottom-overlay-watcher";
 import { getStoreSettings } from "@/lib/catalog";
-import { isDemoStore } from "@/lib/demo-mode";
+import { indexable } from "@/lib/indexing";
 import "./globals.css";
 
 // Brand typefaces (variable fonts, self-hosted by next/font). The metric-matched
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "en_ZA",
     },
     // A demo store's sample prices shouldn't turn up in search results.
-    ...(isDemoStore(settings) ? { robots: { index: false, follow: false } } : {}),
+    robots: { index: indexable(settings), follow: indexable(settings) },
   };
 }
 

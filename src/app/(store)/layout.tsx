@@ -32,7 +32,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </main>
       <CustomerCare whatsapp={settings.whatsappNumber} />
       <SiteFooter settings={settings} categories={shoppingCategories} />
-      <CartDrawer whatsapp={settings.whatsappNumber} freeDeliveryArea={settings.freeDeliveryArea} demoMode={demo} />
+      <CartDrawer settings={settings} whatsapp={settings.whatsappNumber} freeDeliveryArea={settings.freeDeliveryArea} demoMode={demo} />
     </CartProvider>
   );
 }

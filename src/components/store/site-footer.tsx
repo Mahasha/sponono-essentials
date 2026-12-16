@@ -1,11 +1,11 @@
+import { BusinessDetails } from "./business-details";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { MapPin, MessageCircle, PackageSearch, Truck } from "lucide-react";
+import { MapPin, PackageSearch, Truck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
 import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
 import { availablePaymentMethods } from "@/lib/payment";
-import { formatSaPhone } from "@/lib/phone";
 import type { NavCategory, PaymentMethod, PublicStoreSettings } from "@/lib/types";
 
 const PAYMENT_NAMES: Record<PaymentMethod, string> = {
@@ -48,25 +48,17 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
         </FooterColumn>
 
         <FooterColumn title="Customer care">
+          <FooterLink href="/contact">Contact us</FooterLink>
+          <FooterLink href="/returns">Returns and refunds</FooterLink>
+          <FooterLink href="/privacy">Privacy policy</FooterLink>
+          <FooterLink href="/terms">Terms and conditions</FooterLink>
           <li>
             <Link href="/track" className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300">
               <PackageSearch className="size-4" aria-hidden="true" />
               Track your order
             </Link>
           </li>
-          {settings.whatsappNumber ? (
-            <li>
-              <a
-                href={`https://wa.me/${settings.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-8 items-center gap-2 hover:text-gold-300"
-              >
-                <MessageCircle className="size-4" aria-hidden="true" />
-                WhatsApp {formatSaPhone(`+${settings.whatsappNumber}`)}
-              </a>
-            </li>
-          ) : null}
+          <li><BusinessDetails settings={settings} /></li>
           {isDemoStore(settings) ? (
             <li className="py-1 type-secondary text-spice-100">{DEMO_STORE.footer}</li>
           ) : payments.length > 0 ? (

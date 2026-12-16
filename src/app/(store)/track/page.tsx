@@ -30,6 +30,7 @@ export default async function TrackPage() {
             </p>}
           </div>
         </header>
+        <a href="/privacy" className="mt-4 inline-block underline">Privacy policy</a>
         {demo ? (
           <p className="mt-6 rounded-control border border-gold-200 bg-gold-50 px-4 py-3 type-secondary text-gold-900">
             {DEMO_STORE.trackNote}

@@ -407,7 +407,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
           </CheckoutSection>
 
           <CheckoutSection id="checkout-delivery" step={2} title="Delivery">
-            <DeliveryOptions
+            <DeliveryOptions titles={settings.deliveryTitles}
               name="deliveryMethod"
               idPrefix="deliveryMethod"
               area={area}
