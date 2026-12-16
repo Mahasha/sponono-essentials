@@ -125,7 +125,8 @@ try {
     assert.equal(await page.locator('input[value="Mild"]').count(), 0);
     assert.equal(new URL(page.url()).searchParams.get("variant"), "MA-" + weight.toUpperCase() + "-PLAIN");
     await page.getByText(/Bulk bags are plain/).waitFor();
-    await page.getByText("Photo coming soon").waitFor();
+    await page.getByText("Plain Mango Atchar", {exact:true}).waitFor();
+    await page.getByText("Bulk bag · Photo coming soon").waitFor();
     assert.equal(await page.locator('main img[alt^="Mango Atchar"]').count(),0);
   }
   await page.getByText(/R30.00 per kg.*Save R400.00/).waitFor();

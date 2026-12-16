@@ -65,13 +65,13 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
   const quantity = Math.max(1, Math.min(requestedQuantity, maxAddable || 1));
   const soldOut = variant.stockQuantity <= 0;
   const canAdd = !!match && !soldOut && maxAddable > 0;
-  const imageUrl = selectedPhoto(variant, product.imageUrl);
   const bulk = bulkValue(variant, product.variants);
   const ingredients = product.ingredients || info?.ingredients;
   const allergens = product.allergens || info?.allergens;
   const shelfLife = product.shelfLife || info?.shelfLife;
   const description = info?.descriptionsBySku?.[variant.sku];
   const plainBag = product.slug === "mango-atchar" && ["20kg", "50kg"].includes(variant.attributes.weight);
+  const imageUrl = plainBag ? variant.imageUrl : selectedPhoto(variant, product.imageUrl);
   const images = galleryImages(product).filter(url => !plainBag || url === imageUrl);
   const { lead, more } = splitDescription(plainBag
     ? "Bulk bags are plain. Choose a 1kg bucket for flavour options."
@@ -190,7 +190,13 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           product details start near the bottom of a short screen. */}
       <div className="max-md:contents md:grid md:grid-cols-2 md:gap-10 lg:gap-14">
         <div className="max-md:mb-4 md:sticky md:top-[calc(var(--spacing-header)+1.5rem)] md:self-start">
-          <ProductGallery
+          {plainBag && !imageUrl ? (
+            <div className="flex h-44 flex-col items-center justify-center rounded-media border border-line bg-sand text-brand sm:h-56 md:h-auto md:aspect-square">
+              <strong className="font-heading text-5xl">{variant.attributes.weight}</strong>
+              <span className="mt-2 type-card">Plain Mango Atchar</span>
+              <span className="mt-1 type-secondary text-ink-soft">Bulk bag · Photo coming soon</span>
+            </div>
+          ) : <ProductGallery
             images={images}
             activeUrl={viewing ?? imageUrl}
             onSelect={(url) => {
@@ -209,7 +215,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             })}
             productName={product.name}
             productSlug={product.slug}
-          />
+          />}
         </div>
 
         <div className="max-md:contents">

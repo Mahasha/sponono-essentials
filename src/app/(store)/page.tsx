@@ -16,7 +16,7 @@ export default async function HomePage() {
     <>
       <Hero settings={settings} showPreviousRange={settings.demoMode && catalog.products.some(p =>
         p.slug === "mango-atchar" && p.fromPrice === 50)} />
-      <CategoryCards categories={navCategories.filter((category) => category.productCount > 0)} />
+      <CategoryCards demo={settings.demoMode} categories={navCategories.filter((category) => category.productCount > 0)} />
       <Catalogue categories={catalog.allCategories} products={catalog.products} />
       {navCategories.some((category) => category.slug === "school-everyday-essentials" && !category.productCount) && (
         <section id="school" className="page-container mb-10 scroll-mt-32">
