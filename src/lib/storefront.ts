@@ -74,12 +74,6 @@ export function stylePhoto(demo: boolean, slug: string) {
   return slug === "religious-dust-coats" ? coatRange : null;
 }
 
-export function referenceNote(url: string | null) {
-  if (url === boots) return "Style example only · Colour differs";
-  if (url === coatRange) return "Previous colour range · Examples only";
-  return null;
-}
-
 // Filter demo originals before using database paths or restoring a saved cart.
 // Replacement photos uploaded through the admin use Supabase Storage URLs.
 export function storefrontPhoto(url: string | null) {

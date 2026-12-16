@@ -40,7 +40,7 @@ function CategoryCard({ category, demo }: { demo: boolean; category: NavCategory
       className="flex h-full min-h-14 items-center justify-between gap-3 rounded-control border border-line bg-white p-2 hover:border-accent"
     >
       {photo && <Image src={photo} width={96} height={96} sizes="(min-width: 768px) 96px, 80px"
-        alt={photo === food ? "Fine mabele and plain mango atchar, demo illustration" : "Dust coats in five colours"}
+        alt={photo === food ? "Fine mabele and plain mango atchar" : "Dust coats in five colours"}
         className="size-20 shrink-0 rounded-control object-contain md:size-24" />}
       <span className="min-w-0 flex-1">
         <span className="block type-label text-brand sm:type-card">{category.name}</span>

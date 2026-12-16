@@ -1,4 +1,3 @@
-import { referenceNote } from "@/lib/storefront";
 import { ArrowRight } from "lucide-react";
 import { StatusIndicator } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
@@ -37,7 +36,6 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        {referenceNote(product.imageUrl) && <p className="mb-1 text-xs text-ink-soft">{referenceNote(product.imageUrl)}</p>}
         <h3 className="type-card text-brand">
           <a
             href={`/products/${product.slug}`}

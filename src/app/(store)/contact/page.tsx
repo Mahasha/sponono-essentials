@@ -13,7 +13,7 @@ export default async function Page() {
     <article className="page-container max-w-narrow py-section">
       <h1 className="type-page">{metadata.title}</h1>
       <BusinessDetails settings={settings} />
-      <BankingContact number={settings.whatsappNumber} demo={settings.demoMode} />
+      <BankingContact number={settings.whatsappNumber} />
       <p className="mt-6 whitespace-pre-line">{section?.body ?? (!hasContact(settings) && "Contact details are awaiting approval.")}</p>
     </article>
   );

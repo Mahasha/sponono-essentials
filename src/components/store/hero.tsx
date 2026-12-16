@@ -25,9 +25,8 @@ export function Hero({ settings, showPreviousRange }: { settings: PublicStoreSet
         </div>
         {showPreviousRange && !photo && (
           <figure className="min-w-0">
-            <Image src={previousRange} alt="A coat, Mabele, mango atchar and boots from the previous catalogue"
+            <Image src={previousRange} alt="A red dust coat, Mabele, mango atchar and church boots"
               placeholder="blur" sizes="(min-width: 768px) 40vw, 95vw" preload className="w-full rounded-media" />
-            <figcaption className="mt-1 text-center text-xs text-ink-soft">Previous range · AI-edited catalogue example</figcaption>
           </figure>
         )}
         {photo && (

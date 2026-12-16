@@ -21,7 +21,7 @@ export default async function HomePage() {
       {navCategories.some((category) => category.slug === "school-everyday-essentials" && !category.productCount) && (
         <section id="school" className="page-container mb-10 scroll-mt-32">
           <div className="flex items-center overflow-hidden rounded-card border-l-4 border-gold-400 bg-sand">
-            {settings.demoMode && <Image src={school} alt="Stationery from the previous catalogue" sizes="(min-width: 768px) 210px, 30vw"
+            {settings.demoMode && <Image src={school} alt="Stationery and school supplies" sizes="(min-width: 768px) 210px, 30vw"
               className="w-[30%] max-w-52 self-stretch object-cover" />}
             <div className="p-5 sm:p-8">
               <h2 className="type-section">School &amp; Everyday Essentials</h2>

@@ -39,7 +39,8 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const starterDescriptions = new Map([
   ["Home-style mango atchar made in small batches with sunflower oil and our own spice blend. Choose your heat, from Plain to X Hot + Garlic, in household and bulk sizes.", "Choose a flavour and pack weight for your mango atchar."],
   ["Stone-ground mabele (sorghum) maize meal from Boyne Roller Mills. Perfect for soft porridge, ting and traditional pap.", "Compare the available pack weights and prices below."],
-  ["Durable, easy-care dust coats for church services and gatherings. Available per denomination and size.", "Choose your denomination and size."],
+  ["Durable, easy-care dust coats for church services and gatherings. Available per denomination and size.", "Choose your colour and size."],
+  ["Durable, easy-care dust coats for church services and gatherings. Available in khaki, green, blue, white and red, sizes S to XXL.", "Choose your colour and size."],
   ["Comfortable cotton-blend church vests with a neat finish.", "Sleeveless religious vest with a black scoop neckline and a brown, black and white leopard print."],
   ["Polished leather-look church boots with a cushioned sole for long services.", "Choose a colour and UK shoe size."],
 ]);

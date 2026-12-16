@@ -22,7 +22,6 @@ export function ProductImage({
   preload,
   loading,
   productSlug,
-  pendingLabel = false,
   className,
 }: {
   src: string | null;
@@ -57,9 +56,6 @@ export function ProductImage({
   return (
     <>
       <ProductPlaceholder slug={productSlug} alt={alt ? `Illustration: ${alt}` : ""} className={className} />
-      {pendingLabel && (
-        <span className="absolute inset-x-0 bottom-1 text-center text-xs text-ink-soft">Photo coming soon</span>
-      )}
     </>
   );
 }

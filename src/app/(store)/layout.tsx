@@ -2,7 +2,6 @@ import { hasContact } from "@/lib/approved-content";
 import { CustomerCare } from "@/components/store/customer-care";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { CartProvider } from "@/components/store/cart-provider";
-import { DemoStoreBanner } from "@/components/store/demo-store-banner";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
 import { getNavCategories, getStoreSettings } from "@/lib/catalog";
@@ -29,7 +28,6 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         whatsappNumber={settings.whatsappNumber}
         freeDeliveryArea={settings.freeDeliveryArea}
       />
-      {demo ? <DemoStoreBanner /> : null}
       <main id="main" className="min-h-[60dvh]">
         {children}
       </main>

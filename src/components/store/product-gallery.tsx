@@ -1,6 +1,5 @@
 "use client";
 
-import { referenceNote } from "@/lib/storefront";
 import { cn } from "@/components/ui/cn";
 import { ProductImage } from "@/components/ui/product-image";
 
@@ -31,14 +30,13 @@ export function ProductGallery({
         <ProductImage
           src={activeUrl}
           productSlug={productSlug}
-          alt={[productName, referenceNote(activeUrl) ?? (activeUrl && labels[images.indexOf(activeUrl)])].filter(Boolean).join(" — ")}
+          alt={[productName, activeUrl && labels[images.indexOf(activeUrl)]].filter(Boolean).join(" — ")}
           sizes="(max-width: 767px) calc(100vw - 32px), (min-width: 1152px) 540px, 46vw"
           pendingLabel
           preload
         />
       </div>
 
-      {referenceNote(activeUrl) && <p className="text-center text-sm text-ink-soft">{referenceNote(activeUrl)}</p>}
       {images.length > 1 || (!activeUrl && images.length > 0) ? (
         <ul className="flex gap-1.5 overflow-x-auto p-1 md:flex-wrap" aria-label="Product photos">
           {images.map((url, index) => {

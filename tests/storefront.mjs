@@ -12,7 +12,8 @@ const choose = value => page.locator(`input[value="${value}"] + label`).click();
 const items = () => page.evaluate(() => JSON.parse(localStorage.getItem("sponono-cart-v1") || "[]"));
 async function visit(path) {
   assert.equal((await page.goto(path)).status(), 200);
-  await page.getByText("Demo store", {exact:true}).first().waitFor({state:"attached"});
+  await page.getByRole("heading", { name: "Customer care" }).waitFor({ state: "attached" });
+  assert.equal(await page.getByText(/demo store|isn.t open/i).count(), 0, path + " shows demo wording");
 }
 async function layout(width, route) {
   await page.waitForTimeout(150);
@@ -126,7 +127,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("variant"), "MA-" + weight.toUpperCase() + "-PLAIN");
     await page.getByText(/Bulk bags are plain/).waitFor();
     await page.getByText("Plain Mango Atchar", {exact:true}).waitFor();
-    await page.getByText("Bulk bag · Photo coming soon").waitFor();
+    await page.getByText("Bulk bag", { exact: true }).waitFor();
     assert.equal(await page.locator('main img[alt^="Mango Atchar"]').count(),0);
   }
   await page.getByText(/R30.00 per kg.*Save R400.00/).waitFor();

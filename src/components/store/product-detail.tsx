@@ -194,7 +194,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             <div className="flex h-44 flex-col items-center justify-center rounded-media border border-line bg-sand text-brand sm:h-56 md:h-auto md:aspect-square">
               <strong className="font-heading text-5xl">{variant.attributes.weight}</strong>
               <span className="mt-2 type-card">Plain Mango Atchar</span>
-              <span className="mt-1 type-secondary text-ink-soft">Bulk bag · Photo coming soon</span>
+              <span className="mt-1 type-secondary text-ink-soft">Bulk bag</span>
             </div>
           ) : <ProductGallery
             images={images}

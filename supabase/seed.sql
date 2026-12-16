@@ -45,8 +45,8 @@ select c.id, p.name, p.slug, p.description, p.attribute_keys, true
         || 'Perfect for soft porridge, ting and traditional pap.',
         array['weight']),
       ('religious-regalia', 'Religious Dust Coats', 'religious-dust-coats',
-        'Durable, easy-care dust coats for church services and gatherings. Available per denomination and size.',
-        array['denomination', 'size']),
+        'Durable, easy-care dust coats for church services and gatherings. Available in khaki, green, blue, white and red, sizes S to XXL.',
+        array['colour', 'size']),
       ('religious-regalia', 'Religious Vests', 'religious-vests',
         'Comfortable cotton-blend church vests with a neat finish.',
         array['colour', 'size']),
@@ -98,17 +98,18 @@ select pr.id, 'BRM-MABELE-' || w.code, w.weight, jsonb_build_object('weight', w.
  where pr.slug = 'boyne-mabele-maize-meal'
 on conflict (sku) do nothing;
 
--- Religious Dust Coats: denomination x size --------------------------------------
-insert into public.product_variants (product_id, sku, label, attributes, price_zar, stock_quantity, display_order)
+-- Religious Dust Coats: colour x size (as migration 20261220000000_dust_coat_colours.sql) --
+insert into public.product_variants (product_id, sku, label, attributes, price_zar, stock_quantity, image_url, display_order)
 select pr.id,
-       'DC-' || d.code || '-' || s.size,
-       d.denomination || ' - ' || s.size,
-       jsonb_build_object('denomination', d.denomination, 'size', s.size),
+       'DC-' || upper(c.colour) || '-' || s.size,
+       c.colour || ' - ' || s.size,
+       jsonb_build_object('colour', c.colour, 'size', s.size),
        s.price,
        case when s.size = 'XXL' then 2 else 8 end,
-       d.position * 10 + s.position
+       '/images/products/religious-dust-coats/coat-' || lower(c.colour) || '.jpg',
+       100 + c.position * 10 + s.position
   from public.products pr
- cross join (values ('ZCC', 'ZCC', 1), ('Apostolic', 'APOSTOLIC', 2)) as d(denomination, code, position)
+ cross join (values ('Khaki', 1), ('Green', 2), ('Blue', 3), ('White', 4), ('Red', 5)) as c(colour, position)
  cross join (
     values ('S', 350.00, 1), ('M', 350.00, 2), ('L', 350.00, 3), ('XL', 350.00, 4), ('XXL', 380.00, 5)
   ) as s(size, price, position)
@@ -160,7 +161,6 @@ update public.products p
   from (values
     ('mango-atchar',            '/images/products/mango-atchar/plain.jpg'),
     ('boyne-mabele-maize-meal', '/images/products/boyne-mabele-maize-meal/fine-2kg.jpg'),
-    ('religious-dust-coats',    '/images/products/religious-dust-coats/red.jpg'),
     ('church-boots',            '/images/products/church-boots/boots.jpg')
   ) as photo(slug, url)
  where p.slug = photo.slug

@@ -12,28 +12,27 @@ import type { PublicStoreSettings } from "./types";
 //    database (supabase/migrations/20261209000000_demo_mode.sql);
 //  - search engines are asked not to index the shop.
 // Switch it off when prices, stock, banking and contact details are real.
-// All shopper-facing demo wording lives in DEMO_STORE below.
+// All shopper-facing wording for this mode lives in DEMO_STORE below. It reads
+// as a live shop that takes orders on WhatsApp; it never says "demo".
 
 export function isDemoStore(settings: Pick<PublicStoreSettings, "demoMode">): boolean {
   return settings.demoMode;
 }
 
 export const DEMO_STORE = {
-  /** Short label: the header strip and admin status badges. */
+  /** Admin status badges only. */
   label: "Demo store",
-  banner: "Browse and fill your cart. Online ordering isn't open yet.",
-  /** Phones: one line. */
-  bannerShort: "Online ordering isn't open yet.",
-  cartNote: "Demo store · Ordering isn’t open yet.",
+  cartNote: "We confirm stock, delivery and payment on WhatsApp.",
   cartButton: "Review order",
-  checkoutTitle: "Online ordering isn’t open yet.",
-  checkoutSaved: "Your cart stays saved on this device.",
-  footer: "Online ordering isn't open yet.",
-  trackNote: "This is a demo store, so there are no orders to track yet.",
-  paymentNotice: "No payments are taken in this demo store, so there is nothing to pay.",
+  checkoutTitle: "Send us your order on WhatsApp.",
+  checkoutSaved: "We'll confirm stock, delivery and payment with you directly.",
+  orderButton: "Send order on WhatsApp",
+  footer: "Orders are placed on WhatsApp.",
+  trackNote: "For an update on your order, message us on WhatsApp.",
+  paymentNotice: "We'll confirm payment details with you on WhatsApp.",
   /** Server Actions (the database refuses with the same meaning). */
-  orderRefused: "This is a demo store, so orders can't be placed yet.",
-  proofRefused: "This is a demo store, so payments and proofs of payment can't be accepted yet.",
+  orderRefused: "Online checkout isn't available. Please send your order on WhatsApp.",
+  proofRefused: "Please send your proof of payment on WhatsApp.",
 } as const;
 
 export const DEMO_STORE_ADMIN = {
