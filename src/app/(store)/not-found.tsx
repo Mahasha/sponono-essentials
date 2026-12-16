@@ -1,5 +1,7 @@
 import { NotFoundMessage } from "@/components/store/not-found-message";
 
+export const metadata = { title: "Page not found" };
+
 export default function StoreNotFound() {
   return (
     <div className="page-container py-section-wide">

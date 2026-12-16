@@ -111,7 +111,7 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search e.g. atchar, maize, boots"
+              placeholder="Search e.g. atchar, pap, boots"
               autoComplete="off"
               className={inputClasses({ className: "scroll-mt-24 pr-10 pl-11 [&::-webkit-search-cancel-button]:hidden" })}
             />
@@ -162,14 +162,14 @@ export function Catalogue({ categories, products }: { categories: CatalogCategor
           <div className="mt-4 rounded-card border border-dashed border-line-strong bg-white px-6 py-16 text-center">
             <p className="type-card text-ink">
               {emptyCategory
-                ? `${activeName} is coming soon.`
+                ? "No products are available in this category yet."
                 : products.length === 0
                   ? "New stock is on its way."
                   : "No products match your search."}
             </p>
             <p className="mt-1 type-secondary text-ink-soft">
               {emptyCategory
-                ? "Coming soon. Please check back for availability."
+                ? "Browse the rest of the shop in the meantime."
                 : products.length === 0
                   ? "Please check back soon."
                   : "Try a different word or choose another category."}

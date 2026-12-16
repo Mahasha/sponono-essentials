@@ -1,5 +1,54 @@
 # Sponono Essentials · Phase 4 implementation report
 
+## Storefront audit follow-up against ca29171
+
+**Keep demo mode enabled.** This local revision supersedes earlier image, tracking, navigation and test notes below. No hosted writes or deployment in this follow-up.
+
+| Current Chromium captures | Home | Mango Atchar |
+|---|---|---|
+| 390 × 900 | [Mobile](phase-4/audit-390-home.jpg) | [Mobile](phase-4/audit-390-product.jpg) |
+| 1440 × 900 | [Desktop](phase-4/audit-1440-home.jpg) | [Desktop](phase-4/audit-1440-product.jpg) |
+
+### Findings and changes
+
+- The earlier vest listing and its withdrawal were separate revisions. The local catalogue consistently returns four products. There is no proof of a CDN fault. Catalogue reads retain admin tag invalidation and now use 30 seconds client staleness, 60 seconds server revalidation and 300 seconds expiry. Confirm hosted refresh after the next approved edit.
+- Storefront and saved carts exclude the disputed bundled tubs, boots and Mabele artwork. Removed the coarse hero and branded food and stationery artwork from display. Originals remain intact. Existing placeholders cover missing photos. Approved replacement gallery thumbnails load eagerly with flavour and weight labels where applicable. No new packaging or photography was generated.
+- The public starter name is Boyne Roller Mills Mabele Fine. Search aliases include pap, mielie meal and sorghum. These are discovery terms only. Bulk unit prices use catalogue weights and prices. The slug, underlying records and order history are unchanged.
+- Product links use document navigation to avoid announcing the previous heading during streamed navigation. Chromium showed the product document title and the correct tracking and home route announcements. Missing product metadata now identifies the 404. Verify with actual screen readers before launch.
+- School stays in one coming-soon section until populated. Empty categories are omitted from shopping menus. Sharing sits directly after options. Storefront scroll space accounts for a detected fixed bottom badge without hiding it.
+- Demo tracking no longer requests phone numbers. Live tracking can display the approved privacy notice. Courier messaging includes the configured WhatsApp contact when available. No sample contact details were added.
+
+### Verification
+
+Production build, lint, type checking and six logic tests passed. Local Playwright covered the eight requested widths, mobile purchase controls, checkout totals with an injected fixed iframe, categories, local search, prices, cart persistence, sharing and demo restrictions. Axe returned zero violations in the selected WCAG A/AA checks on home, atchar, boots, checkout and tracking at 390px. Withheld thumbnail labels were tested in logic tests. Real photo loading still needs a check with replacement assets.
+
+Local anonymous REST and rolled-back SQL checks passed. Two lines requesting two pairs each against three seeded pairs were rejected. Order counts and inventory stayed unchanged. No price, payment, stock deduction, delivery calculation or lifecycle logic changed.
+
+### Additional launch gates
+
+- [ ] **Critical** — Decide how to handle competing pending orders before accepting payment. Supabase checks aggregate stock on placement and locks stock for deduction on confirmation or payment. Pending orders do not reserve it. Test simultaneous last-unit requests and payment resolution in staging before launch.
+- [ ] **High** — Obtain verified seller identity, physical address, contact channels, returns terms and privacy information. Have a South African legal adviser review ECT Act disclosures and POPIA notices, including tracking and checkout. Approve and populate the register below.
+- [ ] **High** — Confirm the exact manufacturer's Mabele name and grade, ingredients, allergens, storage and shelf life. Verify the 50 kg atchar seed price of R1,200 (R24/kg) against the live catalogue and owner price list. Obtain price-free stock photos by flavour, pack, boot colour and category, plus genuine hero and school photos. Verify remaining church wear artwork.
+- [ ] **High** — Test the actual Netlify badge on real devices, including checkout and keyboard use. No hosting plan change has been established as necessary.
+- [ ] **Medium** — Keep noindex and nofollow during demo. After launch approval verify removal on public catalogue pages, sitemap visibility and continued exclusion of private pages.
+
+### Current Lighthouse 13.8.0 results
+
+Single local production runs with placeholders. Accessibility scored 100 and CLS measured 0 throughout. Field INP was unavailable. Total blocking time is a separate lab metric.
+
+| Preset | Page | Performance | LCP | Total blocking time |
+|---|---|---:|---:|---:|
+| Mobile | Home | 100 | 0.96 s | 59 ms |
+| Mobile | Mango Atchar | 92 | 3.13 s | 157 ms |
+| Desktop | Home | 100 | 0.25 s | 4 ms |
+| Desktop | Mango Atchar | 100 | 0.25 s | 0 ms |
+
+**Medium** — Mobile product LCP exceeded 2.5 seconds. Lighthouse identified the description paragraph. Profile streamed content rendering on a hosted preview and repeat after approved photography is loaded.
+
+---
+
+## Earlier Phase 4 record
+
 **Decision — keep demo mode on.** The local production build passes. Commercial launch still needs the owner checks below. No deployment, hosted database write, real payment, message, stock adjustment or change of demo status took place.
 
 ## Baseline and visual evidence

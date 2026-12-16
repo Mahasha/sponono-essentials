@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG, SETTINGS_TAG } from "./cache-tags";
-import { categoryName, matchesListing, optionLabel, productName, variantPhoto, vestSlug } from "./storefront";
+import { categoryName, matchesListing, optionLabel, mabeleSlug, productName, storefrontPhoto, vestSlug } from "./storefront";
 import { optionSummary, priceRange, productAvailability } from "./product-facts";
 import { createPublicClient } from "./supabase/public";
 import type { Tables } from "./supabase/database.types";
@@ -24,6 +24,9 @@ import { resolveAttributeKeys, toVariantAttributes } from "./variants";
 const hiddenProducts = new Set([vestSlug]);
 
 function categoryDescription(slug: string, description: string | null) {
+  if (slug === "food-groceries" && description === "Pantry staples, home-style atchar and maize meal.") {
+    return "Mango atchar and fine mabele.";
+  }
   return slug === "religious-regalia" && hiddenProducts.has(vestSlug) && /\bvests?\b/i.test(description ?? "")
     ? "Dust coats and boots for church."
     : description;
@@ -93,7 +96,7 @@ export async function getCatalog(): Promise<Catalog> {
   "use cache";
   // Settings too: the default low-stock threshold decides "Low Stock" on the cards.
   cacheTag(CATALOG_TAG, SETTINGS_TAG);
-  cacheLife("minutes");
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   const supabase = createPublicClient();
   const [categoriesResult, productsResult, settings] = await Promise.all([
@@ -135,6 +138,7 @@ export async function getCatalog(): Promise<Catalog> {
     if (variants.length === 0 && product.slug !== vestSlug) continue;
 
     const searchParts = [productName(product), product.categories.name, categoryName(product.categories.name)];
+    if (product.slug === mabeleSlug) searchParts.push("pap mielie meal sorghum mabele");
     for (const variant of variants) {
       searchParts.push(variant.label, optionLabel(variant.label), ...Object.values(toVariantAttributes(variant.attributes)));
     }
@@ -147,7 +151,7 @@ export async function getCatalog(): Promise<Catalog> {
     }));
     const available = facts.filter(v => v.stockQuantity > 0);
     const prices = facts.length ? priceRange(available.length ? available : facts) : null;
-    const photos = variants.map((v, i) => variantPhoto(v.image_url ?? product.base_image_url, facts[i].attributes, facts[i].priceZar));
+    const photos = variants.map(v => storefrontPhoto(v.image_url) ?? storefrontPhoto(product.base_image_url));
 
     products.push({
       id: product.id,
@@ -178,7 +182,7 @@ export async function getCatalog(): Promise<Catalog> {
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
   "use cache";
   cacheTag(CATALOG_TAG, SETTINGS_TAG);
-  cacheLife("minutes");
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   if (hiddenProducts.has(slug) || !SLUG_PATTERN.test(slug) || slug.length > 120) return null;
 
@@ -214,7 +218,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       priceZar: Number(variant.price_zar),
       stockQuantity: variant.stock_quantity,
       lowStockThreshold: variant.low_stock_threshold ?? settings.defaultLowStockThreshold,
-      imageUrl: variantPhoto(variant.image_url, toVariantAttributes(variant.attributes), Number(variant.price_zar)),
+      imageUrl: storefrontPhoto(variant.image_url),
     }));
 
   if (variants.length === 0 && product.slug !== vestSlug) return null;
@@ -224,7 +228,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     name: productName(product),
     slug: product.slug,
     description: starterDescriptions.get(product.description ?? "") ?? product.description,
-    imageUrl: !variants.length || variants.some(v => variantPhoto(product.base_image_url, v.attributes, v.priceZar)) ? product.base_image_url : null,
+    imageUrl: storefrontPhoto(product.base_image_url),
     category: {
       id: product.categories.id,
       name: categoryName(product.categories.name),
@@ -238,8 +242,8 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
 
 export async function getActiveProductSlugs(): Promise<string[]> {
   "use cache";
-  cacheTag(CATALOG_TAG);
-  cacheLife("minutes");
+  cacheTag(CATALOG_TAG, SETTINGS_TAG);
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   const { products } = await getCatalog();
   return products.map((product) => product.slug);
@@ -248,8 +252,8 @@ export async function getActiveProductSlugs(): Promise<string[]> {
 /** Active categories (including empty ones) with their product counts, for navigation and category cards. */
 export async function getNavCategories(): Promise<NavCategory[]> {
   "use cache";
-  cacheTag(CATALOG_TAG);
-  cacheLife("minutes");
+  cacheTag(CATALOG_TAG, SETTINGS_TAG);
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   const { allCategories, products } = await getCatalog();
   return allCategories.map((category) => ({

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bulkValue, matchesListing, variantPhoto } from "../src/lib/storefront.ts";
+import { bulkValue, matchesListing, storefrontPhoto, galleryLabel } from "../src/lib/storefront.ts";
 import { availablePaymentMethods, paymentAllowed } from "../src/lib/payment.ts";
 import { deliveryOptions, needsAddress } from "../src/lib/delivery.ts";
 
@@ -15,12 +15,22 @@ test("no demo payments, live configuration and courier restrictions", () => {
     [["Free",true],["Free",false],["Quoted separately",true]]);
 });
 
-test("mismatched printed prices, flavours and weights never qualify", () => {
-  const url="/images/products/mango-atchar/mild.jpg";
-  assert.equal(variantPhoto(url,{weight:"1kg",flavour:"Mild"},51),null);
-  assert.equal(variantPhoto(url,{weight:"1kg",flavour:"Hot"},50),null);
-  assert.equal(variantPhoto(url,{weight:"50kg",flavour:"Mild"},50),null);
-  assert.equal(variantPhoto(url,{weight:"1kg",flavour:"Mild"},50),url);
+test("disputed artwork is withheld while replacement uploads can render", () => {
+  for (const asset of ["mango-atchar/mild", "church-boots/boots", "boyne-mabele-maize-meal/fine-2kg"]) {
+    assert.equal(storefrontPhoto("/images/products/" + asset + ".jpg"), null);
+  }
+  const replacement = "/storage/v1/object/public/product-images/verified.webp";
+  assert.equal(storefrontPhoto(replacement), replacement);
+});
+
+test("gallery distinguishes flavours and shared bulk photos", () => {
+  const flavours = ["Plain","Mild","Mild + Garlic","Hot","Hot + Garlic","X Hot","X Hot + Garlic"];
+  const tubs = flavours.map(flavour => ({attributes:{flavour, weight:"1kg"}}));
+  const labels = tubs.map(tub => galleryLabel([tub]));
+  assert.equal(new Set(labels).size, 7);
+  assert.equal(labels[4], "Hot with Garlic, 1kg");
+  assert.equal(labels[6], "Extra Hot with Garlic, 1kg");
+  assert.equal(galleryLabel(flavours.map(flavour => ({attributes:{flavour, weight:"20kg"}}))), "20kg");
 });
 
 test("bulk comparisons require the same flavour and an available single", () => {

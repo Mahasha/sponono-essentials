@@ -24,14 +24,16 @@ type Props = PageProps<"/products/[slug]">;
 async function resolveProduct({ params, searchParams }: Props) {
   const { slug } = await params;
   const [product, { variant }] = await Promise.all([getProductBySlug(slug), searchParams]);
-  if (!product) notFound();
+  if (!product) return null;
   const shared = product.variants.find(v => v.sku === variant);
   const initial = shared ?? product.variants.find(v => v.stockQuantity > 0) ?? product.variants[0];
   return { product, initial, shared, unavailable: variant !== undefined && !shared };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { product, initial, shared } = await resolveProduct(props);
+  const resolved = await resolveProduct(props);
+  if (!resolved) return { title: "Page not found", robots: { index: false } };
+  const { product, initial, shared } = resolved;
   const title = shared ? `${product.name} — ${optionLabel(shared.label)}` : product.name;
   const photo = initial ? selectedPhoto(initial, product.imageUrl) : product.imageUrl;
   const info = productInfo(product.slug);
@@ -59,7 +61,9 @@ export default function ProductPage(props: Props) {
 }
 
 async function ProductContent(props: Props) {
-  const [{ product, initial, unavailable }, settings] = await Promise.all([resolveProduct(props), getStoreSettings()]);
+  const [resolved, settings] = await Promise.all([resolveProduct(props), getStoreSettings()]);
+  if (!resolved) notFound();
+  const { product, initial, unavailable } = resolved;
   if (!initial) {
     return (
       <article className="grid items-center gap-6 md:grid-cols-2">

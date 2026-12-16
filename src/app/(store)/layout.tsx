@@ -9,6 +9,7 @@ import { isDemoStore } from "@/lib/demo-mode";
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const [settings, categories] = await Promise.all([getStoreSettings(), getNavCategories()]);
+  const shoppingCategories = categories.filter(category => category.productCount > 0);
   const demo = isDemoStore(settings);
 
   return (
@@ -21,7 +22,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </a>
       <SiteHeader
         storeName={settings.storeName}
-        categories={categories}
+        categories={shoppingCategories}
         whatsappNumber={settings.whatsappNumber}
         freeDeliveryArea={settings.freeDeliveryArea}
       />
@@ -30,8 +31,8 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <CustomerCare whatsapp={settings.whatsappNumber} />
-      <SiteFooter settings={settings} categories={categories} />
-      <CartDrawer freeDeliveryArea={settings.freeDeliveryArea} demoMode={demo} />
+      <SiteFooter settings={settings} categories={shoppingCategories} />
+      <CartDrawer whatsapp={settings.whatsappNumber} freeDeliveryArea={settings.freeDeliveryArea} demoMode={demo} />
     </CartProvider>
   );
 }

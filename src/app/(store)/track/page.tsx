@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PackageSearch } from "lucide-react";
+import { sections } from "@/lib/approved-content";
 import { TrackOrder } from "@/components/store/order/track-order";
 import { getStoreSettings } from "@/lib/catalog";
 import { DEMO_STORE, isDemoStore } from "@/lib/demo-mode";
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 export default async function TrackPage() {
   const settings = await getStoreSettings();
 
+  const demo = isDemoStore(settings);
+  const privacy = sections.find(section => section.id === "privacy");
   return (
     <div className="page-container py-8 sm:py-12">
       <div className="mx-auto max-w-narrow">
@@ -22,22 +25,29 @@ export default async function TrackPage() {
           </span>
           <div>
             <h1 className="type-page text-ink">Track your order</h1>
-            <p className="mt-2 type-body text-ink-soft">
+            {!demo && <p className="mt-2 type-body text-ink-soft">
               Enter the order number from your confirmation and the phone number you used at checkout.
-            </p>
+            </p>}
           </div>
         </header>
-        {isDemoStore(settings) ? (
+        {demo ? (
           <p className="mt-6 rounded-control border border-gold-200 bg-gold-50 px-4 py-3 type-secondary text-gold-900">
             {DEMO_STORE.trackNote}
           </p>
-        ) : null}
+        ) : (
         <div className="mt-8">
+          {privacy && (
+            <details className="mb-4 type-secondary">
+              <summary className="cursor-pointer py-3 font-semibold">{privacy.title}</summary>
+              <p className="whitespace-pre-line">{privacy.body}</p>
+            </details>
+          )}
           {/* The order number can come from ?order=, which is only known in the browser. */}
           <Suspense fallback={<div className="h-80 animate-pulse rounded-card bg-sand" aria-hidden="true" />}>
             <TrackOrder settings={settings} />
           </Suspense>
         </div>
+        )}
       </div>
     </div>
   );

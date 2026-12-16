@@ -38,8 +38,8 @@ export function deliveryOption(method: DeliveryMethod, area: string): DeliveryOp
     case "outside_area_quote":
       return {
         value: method,
-        title: `Outside ${area} — Courier Quote via WhatsApp`,
-        description: "We'll WhatsApp you a courier quote. The courier fee isn't included in your total.",
+        title: `Outside ${area} — Courier quote`,
+        description: "The courier fee is quoted separately and is excluded from the total.",
         cost: "Quote",
         totalLabel: "Quoted separately",
       };

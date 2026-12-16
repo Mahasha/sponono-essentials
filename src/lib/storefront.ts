@@ -28,7 +28,10 @@ export function matchesListing(slug: string, attributes: VariantAttributes) {
   return /^leopard[ -]print$/i.test(print?.trim() ?? "");
 }
 
+export const mabeleSlug = "boyne-mabele-maize-meal";
+
 export function productName({ slug, name }: { slug: string; name: string }) {
+  if (slug === mabeleSlug && name === "Boyne Roller Mills Mabele Maize Meal") return "Boyne Roller Mills Mabele Fine";
   if (slug === vestSlug && name === "Religious Vests") return "Leopard Print Religious Vest";
   return slug === "church-boots" && name === "Boots" ? "Church Boots" : name;
 }
@@ -41,25 +44,25 @@ export function optionLabel(value: string) {
   return value.replace(/\bX Hot\b/g, "Extra Hot").replace(" + Garlic", " with Garlic");
 }
 
-// These specific originals have printed weights and prices. Never substitute
-// a different tub, or show a printed price after a catalogue price change.
-const tubs: Record<string, string> = {
-  Plain: "plain", Mild: "mild", Hot: "hot", "X Hot": "x-hot",
-  "Mild + Garlic": "mild-garlic", "Hot + Garlic": "hot-garlic", "X Hot + Garlic": "x-hot-garlic",
-};
-const atcharPath = "/images/products/mango-atchar/";
-
-export function variantPhoto(url: string | null, attributes: VariantAttributes, price: number) {
-  if (url === "/images/products/church-boots/boots.jpg" && attributes.colour !== "Black") return null;
-  if (!url?.startsWith(atcharPath)) return url;
-  const { weight, flavour } = attributes;
-  const file = weight === "20kg" && price === 600 ? "bulk-20kg"
-    : weight === "1kg" && price === 50 ? tubs[flavour] : null;
-  return file && url === atcharPath + file + ".jpg" ? url : null;
+// Withhold the disputed original artwork, including previously saved cart images.
+// Replacement photos uploaded through the admin use Supabase Storage URLs.
+export function storefrontPhoto(url: string | null) {
+  if (url && /^\/images\/products\/(mango-atchar|boyne-mabele-maize-meal|church-boots)\//.test(url)) return null;
+  return url;
 }
 
 export function selectedPhoto(variant: CatalogVariant, base: string | null) {
-  return variant.imageUrl ?? variantPhoto(base, variant.attributes, variant.priceZar);
+  return storefrontPhoto(variant.imageUrl) ?? storefrontPhoto(base);
+}
+
+export function galleryLabel(matches: CatalogVariant[]) {
+  if (!matches.length) return "";
+  const { flavour, weight } = matches[0].attributes;
+  if (flavour && weight && matches.every(v => v.attributes.flavour === flavour && v.attributes.weight === weight)) {
+    return optionLabel(flavour) + ", " + weight;
+  }
+  if (matches.length === 1) return optionLabel(matches[0].label);
+  return weight && matches.every(v => v.attributes.weight === weight) ? weight : "";
 }
 
 // Compare whole packs of the same recipe only, using the current catalogue.

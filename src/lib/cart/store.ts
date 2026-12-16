@@ -1,3 +1,4 @@
+import { productName, storefrontPhoto } from "../storefront";
 import { useSyncExternalStore } from "react";
 import type { VariantSnapshot } from "@/lib/types";
 
@@ -43,7 +44,11 @@ function readStorage(): CartItem[] {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_CART;
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCartItem) : EMPTY_CART;
+    return Array.isArray(parsed) ? parsed.filter(isCartItem).map(item => ({
+      ...item,
+      imageUrl: storefrontPhoto(item.imageUrl),
+      productName: productName({ slug: item.productSlug, name: item.productName }),
+    })) : EMPTY_CART;
   } catch {
     return EMPTY_CART;
   }

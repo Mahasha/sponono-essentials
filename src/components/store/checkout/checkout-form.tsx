@@ -469,6 +469,7 @@ export function CheckoutForm({ settings }: { settings: PublicStoreSettings }) {
         </div>
 
         <CheckoutSummary
+          whatsapp={settings.whatsappNumber}
           items={items}
           count={count}
           subtotal={subtotal}

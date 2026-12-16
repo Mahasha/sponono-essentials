@@ -42,7 +42,7 @@ export function EftPaymentPanel({
       <PanelHeading id="eft-heading" icon={<Landmark className="size-5" aria-hidden="true" />} title="Pay by EFT">
         Pay <strong className="text-ink">{total}</strong> into the account below and use your order number{" "}
         <strong className="text-ink">{order.orderNumber}</strong> as the payment reference.
-        {order.deliveryMethod === "outside_area_quote" ? " We'll WhatsApp you the courier fee separately." : ""}
+        {order.deliveryMethod === "outside_area_quote" ? " The courier fee is quoted separately." : ""}
       </PanelHeading>
 
       <NextSteps

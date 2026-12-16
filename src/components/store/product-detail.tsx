@@ -4,18 +4,15 @@ import Link from "next/link";
 import { ChevronRight, ShoppingBag, Store, Truck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/components/ui/cn";
 import { StockBadge } from "@/components/ui/stock-badge";
-import { useBottomOverlay } from "@/lib/bottom-overlay";
 import { cart, MAX_LINE_QUANTITY, useCartItems } from "@/lib/cart/store";
 import { formatZAR, humanizeKey } from "@/lib/format";
 import { availabilitySummary, priceRange, pricesByAttribute, productAvailability } from "@/lib/product-facts";
 import type { CatalogVariant, ProductDetail as Product, VariantAttributes } from "@/lib/types";
-import { useMediaQuery } from "@/lib/use-media-query";
 import { attributeValues, findVariant } from "@/lib/variants";
 import { useCartUI } from "./cart-provider";
 import type { ProductInfo } from "@/lib/approved-content";
-import { bulkValue, optionLabel, selectedPhoto } from "@/lib/storefront";
+import { bulkValue, galleryLabel, mabeleSlug, optionLabel, selectedPhoto } from "@/lib/storefront";
 import { ProductShare } from "./product-share";
 import { ProductGallery } from "./product-gallery";
 import { QuantityStepper } from "./quantity-stepper";
@@ -45,32 +42,6 @@ function splitDescription(text: string | null): { lead: string | null; more: str
   return { lead: paragraphs[0] ?? null, more: paragraphs.slice(1) };
 }
 
-type BuyBarLayout = "inline" | "beside" | "above";
-
-// Quantity stepper widths: two buttons, a 48px field and their borders.
-const STEPPER_WIDTH = { md: 140, sm: 124 } as const;
-const BAR_GAP = 12;
-
-/**
- * Below md the buy bar sticks to the bottom of the screen, which is where a
- * host may fix an overlay: on Netlify's Free plan a "Powered by Netlify" badge
- * sits in the bottom-right corner (see src/lib/bottom-overlay.ts).
- *  - "beside": Add to cart takes the full width above the overlay and the
- *    quantity sits next to it (the compact stepper where space is tight);
- *  - "above": too narrow for that, so the whole bar sits above the overlay;
- *  - "inline": no overlay, or the bar isn't sticky (md and up).
- */
-function useBuyBarLayout(): { layout: BuyBarLayout; stepperSize: "sm" | "md" } {
-  const overlay = useBottomOverlay();
-  const sticky = useMediaQuery("(width < 48rem)");
-  const wideGutter = useMediaQuery("(width >= 40rem)");
-  if (!overlay || !sticky) return { layout: "inline", stepperSize: "md" };
-  const room = overlay.left - (wideGutter ? 24 : 16) - BAR_GAP;
-  if (room >= STEPPER_WIDTH.md) return { layout: "beside", stepperSize: "md" };
-  if (room >= STEPPER_WIDTH.sm) return { layout: "beside", stepperSize: "sm" };
-  return { layout: "above", stepperSize: "sm" };
-}
-
 export function ProductDetail({ product, initialVariant, info, freeDeliveryArea }: {
   product: Product;
   initialVariant: CatalogVariant;
@@ -96,15 +67,11 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
   const soldOut = variant.stockQuantity <= 0;
   const canAdd = !!match && !soldOut && maxAddable > 0;
   const imageUrl = selectedPhoto(variant, product.imageUrl);
-  const bulk = product.slug === "mango-atchar" ? bulkValue(variant, product.variants) : null;
+  const bulk = [mabeleSlug, "mango-atchar"].includes(product.slug) ? bulkValue(variant, product.variants) : null;
   const description = info?.descriptionsBySku?.[variant.sku];
   const images = galleryImages(product);
   const { lead, more } = splitDescription(product.description);
   const optionNames = keys.map((key) => humanizeKey(key).toLowerCase()).join(" or ");
-
-  const { layout: preferredLayout, stepperSize } = useBuyBarLayout();
-  // Nothing to put beside the overlay without the quantity stepper.
-  const barLayout = preferredLayout === "beside" && !canAdd ? "above" : preferredLayout;
 
   function handleSelect(key: string, value: string) {
     setViewing(null);
@@ -147,18 +114,11 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
   }
 
   const lineTotal = formatZAR(variant.priceZar * quantity);
-  const addLabel = (oneLine: boolean) =>
+  const addLabel =
     !match ? "Choose options" : soldOut ? (
       "Out of Stock"
     ) : maxAddable <= 0 ? (
       "All available stock is in your cart"
-    ) : oneLine ? (
-      // Full width above the overlay: room for one line.
-      <span className="flex items-center gap-1.5 whitespace-nowrap">
-        <span>Add to cart</span>
-        <span aria-hidden="true">·</span>
-        <span>{lineTotal}</span>
-      </span>
     ) : (
       // Stacked wherever the button is narrow: phones, and tablets (md), where the
       // purchase column sits beside the gallery. One line on sm and from lg.
@@ -179,7 +139,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
       max={maxAddable}
       onChange={setRequestedQuantity}
       label={`Quantity of ${product.name} ${variant.label}`}
-      size={barLayout === "inline" ? "md" : stepperSize}
+      size="md"
     />
   ) : null;
 
@@ -232,7 +192,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             }}
             labels={images.map(url => {
               const matches = product.variants.filter(v => v.imageUrl === url);
-              return matches.length === 1 ? optionLabel(matches[0].label) : matches[0]?.attributes.weight ?? "";
+              return galleryLabel(matches);
             })}
             productName={product.name}
             productSlug={product.slug}
@@ -282,34 +242,17 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             </div>
           ) : null}
 
+          <ProductShare name={product.name} slug={product.slug} variant={variant} />
           {/* On phones this bar sticks to the bottom of the screen until its place in the page is reached. */}
           <div
-            data-buy-bar={barLayout}
-            className={cn(
-              "sticky bottom-0 z-20 -mx-gutter mt-6 border-t border-line bg-cream/95 px-gutter py-3 backdrop-blur sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none",
-              barLayout !== "above" && "max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
-              barLayout === "above" && "pb-[calc(0.75rem+var(--bottom-overlay-height))]",
-            )}
+            data-buy-bar="inline"
+            className="sticky bottom-0 z-20 -mx-gutter mt-2 flex items-center gap-3 border-t border-line bg-cream px-gutter pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
           >
-            {barLayout === "beside" ? (
-              <div className="space-y-2">
-                <Button size="lg" fullWidth onClick={handleAdd} disabled={!canAdd}>
-                  <ShoppingBag className="size-5" aria-hidden="true" />
-                  {addLabel(true)}
-                </Button>
-                {/* As tall as the overlay, so Add to cart stays clear of it. */}
-                <div className="flex min-h-[calc(var(--bottom-overlay-height)-0.75rem)] items-center">{stepper}</div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                {/* Never squeezed: on the narrowest phones the button gives way instead (its icon goes). */}
-                {stepper ? <div className="shrink-0">{stepper}</div> : null}
-                <Button size="lg" onClick={handleAdd} disabled={!canAdd} className="min-w-0 flex-1">
-                  <ShoppingBag className="size-5 max-[22.5rem]:hidden" aria-hidden="true" />
-                  {addLabel(false)}
-                </Button>
-              </div>
-            )}
+            {stepper && <div className="shrink-0">{stepper}</div>}
+            <Button size="lg" onClick={handleAdd} disabled={!canAdd} className="min-w-0 flex-1">
+              <ShoppingBag className="size-5 max-[22.5rem]:hidden" aria-hidden="true" />
+              {addLabel}
+            </Button>
           </div>
 
           {inCart > 0 ? (
@@ -325,7 +268,6 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             </p>
           ) : null}
 
-          <ProductShare name={product.name} slug={product.slug} variant={variant} />
           <ul className="mt-3 divide-y divide-line rounded-card border border-line bg-white type-secondary text-ink">
             <InfoRow icon={<Truck className="size-5" aria-hidden="true" />}>Free delivery around {freeDeliveryArea}</InfoRow>
             <InfoRow icon={<Store className="size-5" aria-hidden="true" />}>Local collection available</InfoRow>

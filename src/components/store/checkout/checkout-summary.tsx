@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CourierNote } from "../courier-note";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/ui/product-image";
 import { lineTotal, type CartItem } from "@/lib/cart/store";
@@ -23,6 +24,7 @@ export function CheckoutSummary({
   subtotal,
   delivery,
   area,
+  whatsapp,
   review,
   onEditCart,
   children,
@@ -32,6 +34,7 @@ export function CheckoutSummary({
   subtotal: number;
   delivery: DeliveryMethod;
   area: string;
+  whatsapp: string | null;
   /** The details entered so far and the chosen payment method. */
   review?: { payment: PaymentMethod | null; details: ReviewDetails };
   onEditCart: () => void;
@@ -87,7 +90,7 @@ export function CheckoutSummary({
             </div>
           </dl>
           {delivery === "outside_area_quote" ? (
-            <p className="mt-2 type-secondary text-ink-soft">Plus the courier fee, which we&apos;ll quote on WhatsApp.</p>
+            <CourierNote whatsapp={whatsapp} />
           ) : null}
         </div>
 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StatusIndicator } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
@@ -38,12 +37,12 @@ export function ProductCard({ product, eager = false }: { product: ProductSummar
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="type-eyebrow text-ink-soft">{product.categoryName}</p>
         <h3 className="mt-1 type-card text-ink">
-          <Link
+          <a
             href={`/products/${product.slug}`}
             className="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-spice-800"
           >
             {product.name}
-          </Link>
+          </a>
         </h3>
 
         {product.fromPrice !== null && (

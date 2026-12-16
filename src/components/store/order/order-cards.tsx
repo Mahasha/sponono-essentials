@@ -51,7 +51,7 @@ export function OrderItemsCard({ order, area }: { order: CustomerOrder; area: st
       </dl>
       {order.deliveryMethod === "outside_area_quote" ? (
         <p className="px-5 pb-4 type-secondary text-ink-soft">
-          Courier fee not included. We&apos;ll send you a quote on WhatsApp.
+          The courier fee is quoted separately.
         </p>
       ) : null}
     </section>

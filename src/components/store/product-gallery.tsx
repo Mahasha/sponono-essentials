@@ -53,7 +53,7 @@ export function ProductGallery({
                     active ? "border-spice-700 ring-2 ring-spice-700" : "border-line hover:border-spice-600",
                   )}
                 >
-                  <ProductImage src={url} alt="" sizes="(max-width: 639px) 56px, 80px" className="object-contain p-1" />
+                  <ProductImage loading="eager" src={url} alt="" sizes="(max-width: 639px) 56px, 80px" className="object-contain p-1" />
                 </button>
               </li>
             );

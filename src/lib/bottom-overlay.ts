@@ -1,16 +1,9 @@
-import { useSyncExternalStore } from "react";
-
 // Overlays that a host or third party fixes to the bottom of the viewport, such
 // as the "Powered by Netlify" badge that Netlify adds to every page on its Free
 // plan. We never move, hide or restyle them: we only measure them, so our own
 // fixed and sticky bars can keep their controls clear.
 //
-// The footprint is published two ways:
-//  - CSS variables on <html>: --bottom-overlay-height and --bottom-overlay-width
-//    (0px when there is no overlay), for padding and offsets in class names;
-//  - useBottomOverlay(), for components that change their layout.
-// <BottomOverlayWatcher /> in the root layout starts the measuring.
-
+// The storefront reserves this strip below its scrollable area.
 /** Distance from the viewport's bottom edge (height) and right edge (width), plus the overlay's left x. */
 export type BottomOverlay = { width: number; height: number; left: number };
 
@@ -19,18 +12,19 @@ export type BottomOverlay = { width: number; height: number; left: number };
 const MAX_FOOTPRINT_HEIGHT = 160;
 
 let current: BottomOverlay | null = null;
-const listeners = new Set<() => void>();
 
 function sameFootprint(a: BottomOverlay | null, b: BottomOverlay | null) {
   return a === b || (!!a && !!b && a.width === b.width && a.height === b.height && a.left === b.left);
 }
+
+const overlaySelector = 'iframe, [id*="netlify" i], a[href*="netlify.com"]';
 
 function measure(previous: BottomOverlay | null): BottomOverlay | null {
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
   const viewportHeight = window.innerHeight;
   let found: BottomOverlay | null = null;
 
-  for (const frame of document.querySelectorAll("iframe")) {
+  for (const frame of document.querySelectorAll(overlaySelector)) {
     const style = getComputedStyle(frame);
     if (style.position !== "fixed" || style.display === "none" || style.visibility === "hidden") continue;
     // Clipped to nothing: injected but not shown yet.
@@ -68,11 +62,10 @@ function publish(next: BottomOverlay | null) {
     root.style.removeProperty("--bottom-overlay-width");
     delete root.dataset.bottomOverlay;
   }
-  for (const listener of listeners) listener();
 }
 
 const involvesFrame = (node: Node) =>
-  node instanceof HTMLIFrameElement || (node instanceof Element && node.querySelector("iframe") !== null);
+  node instanceof Element && (node.matches(overlaySelector) || node.querySelector(overlaySelector) !== null);
 
 /** Starts measuring; returns a function that stops it. */
 export function watchBottomOverlays(): () => void {
@@ -89,7 +82,7 @@ export function watchBottomOverlays(): () => void {
   const observer = new MutationObserver((records) => {
     const relevant = records.some((record) =>
       record.type === "attributes"
-        ? record.target instanceof HTMLIFrameElement
+        ? record.target instanceof Element && record.target.matches(overlaySelector)
         : [...record.addedNodes, ...record.removedNodes].some(involvesFrame),
     );
     if (relevant) schedule();
@@ -106,20 +99,4 @@ export function watchBottomOverlays(): () => void {
     if (scheduled) cancelAnimationFrame(scheduled);
     publish(null);
   };
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** The current bottom overlay footprint, or null (always null while rendering on the server). */
-export function useBottomOverlay(): BottomOverlay | null {
-  return useSyncExternalStore(
-    subscribe,
-    () => current,
-    () => null,
-  );
 }

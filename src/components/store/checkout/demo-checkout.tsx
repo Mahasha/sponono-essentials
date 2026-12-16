@@ -73,6 +73,7 @@ export function DemoCheckout({ settings }: { settings: PublicStoreSettings }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start xl:gap-10">
       {notice}
       <CheckoutSummary
+          whatsapp={settings.whatsappNumber}
         items={items}
         count={count}
         subtotal={subtotal}

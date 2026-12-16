@@ -90,7 +90,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
       {/* The bottom padding grows by the height of a host's bottom overlay (e.g. a
           "Powered by" badge), so the last line is never stuck underneath it. */}
       <div className="border-t border-spice-900">
-        <Container className="flex flex-col gap-1 pt-5 pb-[calc(1.25rem+var(--bottom-overlay-height))] type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-1 pt-5 pb-5 type-secondary text-spice-100 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {settings.storeName}
           </p>

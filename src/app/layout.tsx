@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-ZA" className={`${bodyFont.variable} ${headingFont.variable}`}>
-      <body className="min-h-dvh antialiased">
+      <body className="antialiased">
         {children}
         <BottomOverlayWatcher />
       </body>

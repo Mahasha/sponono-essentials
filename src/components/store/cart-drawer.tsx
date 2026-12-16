@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight, ShoppingBag, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -12,10 +11,11 @@ import { deliveryOption } from "@/lib/delivery";
 import { DEMO_STORE } from "@/lib/demo-mode";
 import { formatZAR } from "@/lib/format";
 import { useCartUI } from "./cart-provider";
+import { CourierNote } from "./courier-note";
 import { DeliveryOptions } from "./delivery-options";
 import { QuantityStepper } from "./quantity-stepper";
 
-export function CartDrawer({ freeDeliveryArea, demoMode }: { freeDeliveryArea: string; demoMode: boolean }) {
+export function CartDrawer({ freeDeliveryArea, demoMode, whatsapp }: { whatsapp: string | null; freeDeliveryArea: string; demoMode: boolean }) {
   const { isOpen, closeCart } = useCartUI();
   const items = useCartItems();
   const delivery = useDeliveryChoice();
@@ -72,7 +72,7 @@ export function CartDrawer({ freeDeliveryArea, demoMode }: { freeDeliveryArea: s
               </div>
             </dl>
             {delivery === "outside_area_quote" ? (
-              <p className="-mt-2 type-secondary text-ink-soft">Plus the courier fee, which we&apos;ll quote on WhatsApp.</p>
+              <CourierNote whatsapp={whatsapp} />
             ) : null}
             <p className="sr-only" aria-live="polite">
               {`Cart total ${formatZAR(subtotal)}`}
@@ -162,13 +162,13 @@ function CartLine({
       <div className="min-w-0 flex-1">
         <div className="flex flex-col items-start justify-between gap-1 sm:flex-row sm:gap-3">
           <div className="min-w-0">
-            <Link
+            <a
               href={`/products/${item.productSlug}`}
               onClick={onNavigate}
               className="line-clamp-2 type-label text-ink hover:text-spice-800 hover:underline"
             >
               {item.productName}
-            </Link>
+            </a>
             <p className="type-secondary text-ink-soft">{item.variantLabel}</p>
           </div>
           <p className="type-price whitespace-nowrap text-ink">{formatZAR(lineTotal(item))}</p>
