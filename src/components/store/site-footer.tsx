@@ -29,7 +29,7 @@ export async function SiteFooter({ settings, categories }: { settings: PublicSto
   const payments = FOOTER_PAYMENT_ORDER.filter((method) => offered.includes(method)).map((method) => PAYMENT_NAMES[method]);
 
   return (
-    <footer className="surface-inverse mt-section border-t border-brand bg-brand text-cream">
+    <footer className="surface-inverse mt-section border-t border-brand bg-brand pb-[var(--bottom-overlay-height)] text-cream">
       <Container className="grid gap-10 py-section sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
           <Logo name={settings.storeName} size="md" tone="inverse" />
