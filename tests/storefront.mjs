@@ -40,8 +40,16 @@ try {
       });
       await page.locator("html[data-bottom-overlay]").waitFor();
       await page.waitForTimeout(150);
+      // The document keeps scrolling (Back restores the position), and a product with
+      // choices keeps its buy bar below the options instead of floating over them.
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), "visible");
+      assert.equal(await page.locator("[data-buy-bar]").evaluate(bar => getComputedStyle(bar).position), "static");
+      await button(/Add to cart/).evaluate(add => add.scrollIntoView({ block: "center" }));
       const add = await button(/Add to cart/).boundingBox();
       assert.ok(add.y + add.height <= (await page.locator("iframe").last().boundingBox()).y);
+      const [padding, overlay] = await page.locator("footer").evaluate(el => [getComputedStyle(el).paddingBottom,
+        getComputedStyle(document.documentElement).getPropertyValue("--bottom-overlay-height").trim()]);
+      assert.equal(padding, overlay, "the end of the page clears the badge");
     }
     await button(/Add to cart/).click();
     await page.getByRole("dialog").waitFor();
@@ -58,7 +66,7 @@ try {
         });
         await page.locator("html[data-bottom-overlay]").waitFor();
         const line = page.locator("aside li").first();
-        await line.scrollIntoViewIfNeeded();
+        await line.evaluate(el => el.scrollIntoView({ block: "center" }));
         const row = await line.boundingBox();
         const badge = await page.locator("iframe").last().boundingBox();
         assert.ok(row.y + row.height <= badge.y, "line total clear at " + width);
