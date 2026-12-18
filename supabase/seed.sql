@@ -196,3 +196,10 @@ update public.products set search_keywords =
   case when name ilike '%mabele%' then array['sorghum','mabele'] else '{}'::text[] end ||
   case when name ilike '%atchar%' then array['achar','achaar','pickle'] else '{}'::text[] end
 where search_keywords = '{}' and name ilike any(array['%maize meal%','%mabele%','%atchar%']);
+
+-- 20261222000000_mabele_product_name.sql renames the starter mabele listing.
+-- Repeat it after the keyword aliases above, which match on the starter name.
+update public.products
+   set name = 'Boyne Roller Mills Mabele Fine'
+ where slug = 'boyne-mabele-maize-meal'
+   and name = 'Boyne Roller Mills Mabele Maize Meal';

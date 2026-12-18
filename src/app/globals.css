@@ -218,20 +218,11 @@
     background: rgb(51 37 31 / 0.55);
   }
 
-  /* Stop the page scrolling behind an open drawer or modal. */
-  /* A host-controlled badge stays visible outside the shopping viewport.
-     Bound the page itself so even scrolling line totals cannot pass behind it. */
-  html[data-bottom-overlay]:has(body #main) {
-    overflow: hidden;
-  }
-
-  html[data-bottom-overlay] body:has(#main) {
-    min-height: 0;
-    height: calc(100dvh - var(--bottom-overlay-height));
-    overflow-y: auto;
-  }
-
-  html[data-bottom-overlay] body:has(dialog[open]),
+  /* Stop the page scrolling behind an open drawer or modal.
+     The document itself always scrolls, so the browser and the router keep the
+     scroll position on Back, and mobile browsers can collapse their toolbars.
+     A host badge (--bottom-overlay-height) is cleared by padding, not by
+     moving scrolling onto <body>. */
   html:has(dialog[open]) {
     overflow: hidden;
   }

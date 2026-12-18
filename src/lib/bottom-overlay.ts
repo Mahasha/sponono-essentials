@@ -3,7 +3,8 @@
 // plan. We never move, hide or restyle them: we only measure them, so our own
 // fixed and sticky bars can keep their controls clear.
 //
-// The storefront reserves this strip below its scrollable area.
+// Pages clear it with padding (footer, admin content) and fixed or sticky bars
+// extend their background under it. The document keeps scrolling normally.
 /** Distance from the viewport's bottom edge (height) and right edge (width), plus the overlay's left x. */
 export type BottomOverlay = { width: number; height: number; left: number };
 

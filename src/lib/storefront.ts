@@ -33,8 +33,9 @@ export function matchesListing(slug: string, attributes: VariantAttributes) {
 
 export const mabeleSlug = "boyne-mabele-maize-meal";
 
+// Display names belong in the database: checkout and order snapshots read it
+// directly. The mabele name moved there in 20261222000000_mabele_product_name.sql.
 export function productName({ slug, name }: { slug: string; name: string }) {
-  if (slug === mabeleSlug && name === "Boyne Roller Mills Mabele Maize Meal") return "Boyne Roller Mills Mabele Fine";
   if (slug === vestSlug && name === "Religious Vests") return "Leopard Print Religious Vest";
   return slug === "church-boots" && name === "Boots" ? "Church Boots" : name;
 }
