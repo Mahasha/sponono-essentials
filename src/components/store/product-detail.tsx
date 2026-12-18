@@ -52,6 +52,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
   const cartItems = useCartItems();
   const keys = product.attributeKeys;
   const multi = product.variants.length > 1;
+  const hasChoices = keys.length > 0 && multi;
 
   const [selection, setSelection] = useState<VariantAttributes>(() => pickAttributes(initialVariant, keys));
   const [requestedQuantity, setRequestedQuantity] = useState(1);
@@ -233,7 +234,7 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
             <p className="mt-2 type-secondary text-ink">This option is out of stock. Choose another {optionNames}.</p>
           ) : null}
 
-          {keys.length > 0 && multi ? (
+          {hasChoices ? (
             <div className="mt-6 border-t border-line pt-6">
               <VariantSelector
                 productId={product.id}
@@ -246,10 +247,13 @@ export function ProductDetail({ product, initialVariant, info, freeDeliveryArea 
           ) : null}
 
           <ProductShare name={product.name} slug={product.slug} variant={variant} />
-          {/* On phones this bar sticks to the bottom of the screen until its place in the page is reached. */}
+          {/* Phones: a product without choices keeps the bar stuck to the bottom of the screen until
+              its place in the page is reached, reaching under any host badge. A product with choices
+              keeps it in place below the options: a floating bar would cover them and let a shopper
+              add the default option without seeing that there was a choice. */}
           <div
             data-buy-bar="inline"
-            className="sticky bottom-0 z-20 -mx-gutter mt-2 flex items-center gap-3 border-t border-line bg-cream px-gutter pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-gutter-wide sm:px-gutter-wide md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
+            className={`${hasChoices ? "" : "max-md:sticky max-md:bottom-0 max-md:z-20 max-md:border-t max-md:border-line max-md:bg-cream max-md:pt-3 max-md:pb-[calc(0.75rem+max(env(safe-area-inset-bottom),var(--bottom-overlay-height)))] "}-mx-gutter mt-2 flex items-center gap-3 px-gutter sm:-mx-gutter-wide sm:px-gutter-wide md:mx-0 md:px-0`}
           >
             {stepper && <div className="shrink-0">{stepper}</div>}
             <Button variant="buy" size="lg" onClick={handleAdd} disabled={!canAdd} className="min-w-0 flex-1">
